@@ -1,0 +1,173 @@
+@startuml
+class Medico {
+- nombre: String
+- matricula: String
+- disponibilidades: List<Disponibilidad>
+- especialidades: List<Especialidad>
+- practicas: List<Practica>
+- sedes: List<Sede>
+- usuario: Usuario
+
++ agregarDisponibilidad(Disponibilidad disponibilidad): Void
++ removerDisponibilidad(Disponibilidad disponibilidad): Void
++ cancelarTurno(Turno turno): Void
++ consultarHistorial(Paciente paciente): List<Turno>
++ proponerModificacionTurno(Turno turno): Boolean
++ marcarTurnoRealizado(Turno turno): Void
++ tieneEspecialidad(Especialidad especialidad): Boolean
++ tienePractica(Practica practica): Boolean
++ agregarEspecialidad(Especialidad especialidad): Void
++ removerEspecialidad(Especialidad especialidad): Void
++ modificarEspecialidad(Especialidad especialidad): Void
++ agregarPractica(Practica practica): Void
++ removerPractica(Practica practica): Void
++ modificarPractica(Practica practica): Void
+}
+
+Medico --> "*" Disponibilidad
+Medico --> "*" Especialidad
+Medico --> "*" Practica
+Medico --> "*" Sede
+Medico --> Usuario
+
+class Usuario {
+- nombre: String
+- correo: String
+- contraseña: String
+}
+
+class Disponibilidad {
+- diaSemana: DiaSemana
+- horaInicio: String
+- horaFin: String
+}
+
+Disponibilidad --> DiaSemana
+
+enum DiaSemana{
+DOMINGO, LUNES, MARTES,
+MIERCOLES, JUEVES,
+VIERNES, SABADO
+}
+
+class Especialidad{
+- descripcion: String
+}
+
+class Practica {
+- descripcion: String
+}
+
+class Sede {
+- descripcion: String
+- direccion: Direccion
+}
+
+Sede --> Direccion
+
+class Direccion {
+- provincia: String
+- ciudad: String
+- direccion: String
+- codigoPostal: String
+}
+
+class Paciente {
+- nombre: String
+- obraSocial: ObraSocial
+- plan: Plan
+- historialTurnos: List<Turno>
+- usuario: Usuario
+
++ reservarTurno(Turno turno): Turno
++ cancelarTurno(Turno turno): Turno
++ proponerModificacionTurno(Turno turno): Boolean
++ verHistorialTurnos(): List<Turno>
++ buscarTurno(Medico medico, Especialidad especialidad,
+  Practica practica, Sede sede, fechaDesde Date, fechaHasta Date): List<Turno>
+}
+
+Paciente --> ObraSocial
+Paciente --> Plan
+Paciente --> Usuario
+
+class ObraSocial {
+- nombre: String
+- planes: List<Plan>
+}
+
+ObraSocial --> "*" Plan
+
+class Plan {
+- nombre: String
+- coberturaEspecialidades: List<CoberturaEspecialidad>
+- coberturaPracticas: List<CoberturaPractica>
+}
+
+Plan --> "*" CoberturaEspecialidad
+Plan --> "*" CoberturaPractica
+
+class CoberturaEspecialidad {
+- especialidad: Especialidad
+- nivelCobertura: NivelCobertura
+}
+
+CoberturaEspecialidad --> Especialidad
+CoberturaEspecialidad --> NivelCobertura
+
+class CoberturaPractica {
+- practica: Practica
+- nivelCobertura: NivelCobertura
+}
+
+CoberturaPractica --> Practica
+CoberturaPractica --> NivelCobertura
+
+enum NivelCobertura{
+TOTAL, PARCIAL, NINGUNA
+}
+
+class Turno {
+- medico: Medico
+- paciente: Paciente
+- fechaHora: Date
+- sede: Sede
+- practica: Practica
+- estado: EstadoTurno
+- historialEstados: List<ModificacionEstadoTurno>
+- monto: number
+
++ notificar(Medico medico, Paciente paciente): Void
+}
+
+Turno --> Medico
+Turno --> Paciente
+Turno --> Sede
+Turno --> Practica
+Turno --> EstadoTurno
+Turno --> "*" ModificacionEstadoTurno
+
+enum EstadoTurno {
+DISPONIBLE, RESERVADO, CONFIRMADO,
+CANCELADO, REALIZADO
+}
+
+class ModificacionEstadoTurno {
+- fechaModificacion: Date
+- turno: Turno
+- motivo
+}
+
+ModificacionEstadoTurno --> Turno
+
+class Notificacion {
+- receptor: Usuario
+- emisor: Usuario
+- mensaje: String
+- leida: Boolean
+- horaEntrega: Date
+- horaLeida: Date
+
++ marcarComoLeida(): Void
+}
+@enduml

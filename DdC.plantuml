@@ -26,14 +26,15 @@ class Medico {
 
 Medico --> "*" Disponibilidad
 Medico --> "*" Especialidad
-Medico --> "*" Practica
+Medico -> "*" Practica
 Medico --> "*" Sede
-Medico --> Usuario
+Medico -> Usuario
+Medico ---> "*" Especialidad
 
 class Usuario {
-- nombre: String
-- correo: String
-- contraseña: String
+- nombreUsuario: String
+- email: String
+- contrasenia: String
 }
 
 class Disponibilidad {
@@ -59,6 +60,7 @@ class Practica {
 }
 
 class Sede {
+-nombre: String
 - descripcion: String
 - direccion: Direccion
 }
@@ -84,7 +86,7 @@ class Paciente {
 + proponerModificacionTurno(Turno turno): Boolean
 + verHistorialTurnos(): List<Turno>
 + buscarTurno(Medico medico, Especialidad especialidad,
-  Practica practica, Sede sede, fechaDesde Date, fechaHasta Date): List<Turno>
+  Practica practica, Sede sede, fechaDesde DateTime, fechaHasta DateTime): List<Turno>
 }
 
 Paciente --> ObraSocial
@@ -130,7 +132,7 @@ TOTAL, PARCIAL, NINGUNA
 class Turno {
 - medico: Medico
 - paciente: Paciente
-- fechaHora: Date
+- fechaHora: DateTime
 - sede: Sede
 - practica: Practica
 - estado: EstadoTurno
@@ -153,7 +155,7 @@ CANCELADO, REALIZADO
 }
 
 class ModificacionEstadoTurno {
-- fechaModificacion: Date
+- fechaModificacion: DateTime
 - turno: Turno
 - motivo
 }
@@ -165,8 +167,8 @@ class Notificacion {
 - emisor: Usuario
 - mensaje: String
 - leida: Boolean
-- horaEntrega: Date
-- horaLeida: Date
+- horaEntrega: DateTime
+- horaLeida: DateTime
 
 + marcarComoLeida(): Void
 }

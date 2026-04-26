@@ -1,17 +1,17 @@
 import {values} from "lodash-es";
 
 export class EstadoTurnoEnumEnum {
-    nombre;
-    orden;
+  nombre;
+  orden;
 
-    static fromString(token) {
-        return values(EstadoTurnoEnum).find(est => est.nombre === token);
-    }
+  static fromString(token) {
+    return values(EstadoTurnoEnum).find(est => est.nombre === token);
+  }
 
-    constructor(estado, orden) {
-        this.estado = estado;
-        this.orden = orden;
-    }
+  constructor(estado, orden) {
+    this.estado = estado;
+    this.orden = orden;
+  }
 }
 
 EstadoTurnoEnumEnum.DISPONIBLE = new EstadoTurnoEnumEnum("DISPONIBLE", 0);
@@ -25,17 +25,17 @@ export const EstadoTurnoEnumValores = Object.values(EstadoTurnoEnum)
     .map(e => e.nombre);
 
 export class NivelCoberturaEnum {
-    nombre;
-    orden;
+  nombre;
+  orden;
 
-    static fromString(token) {
-        return values(NivelCoberturaEnum).find(est => est.nombre === token);
-    }
+  static fromString(token) {
+    return values(NivelCoberturaEnum).find(est => est.nombre === token);
+  }
 
-    constructor(estado, orden) {
-        this.estado = estado;
-        this.orden = orden;
-    }
+  constructor(estado, orden) {
+    this.estado = estado;
+    this.orden = orden;
+  }
 }
 
 NivelCoberturaEnum.DISPONIBLE = new NivelCoberturaEnum("TOTAL", 0);
@@ -47,17 +47,17 @@ export const NivelCoberturaEnumValores = Object.values(NivelCoberturaEnum)
     .map(e => e.nombre);
 
 export class DiaSemanaEnum {
-    nombre;
-    orden;
+  nombre;
+  orden;
 
-    static fromString(token) {
-        return values(EstadoTurnoEnum).find(est => est.nombre === token);
-    }
+  static fromString(token) {
+    return values(EstadoTurnoEnum).find(est => est.nombre === token);
+  }
 
-    constructor(estado, orden) {
-        this.estado = estado;
-        this.orden = orden;
-    }
+  constructor(estado, orden) {
+    this.estado = estado;
+    this.orden = orden;
+  }
 }
 
 DiaSemanaEnum.LUNES = new DiaSemanaEnum("LUNES", 0);

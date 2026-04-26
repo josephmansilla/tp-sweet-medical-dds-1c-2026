@@ -1,15 +1,22 @@
-import { z } from "zod"
+import {z} from "zod"
+import {pacienteSchema} from "../paciente/paciente";
 
 export const disponibilidadHorariaSchema = z.object({
-    diaSemana: z.enum(DiaSemanaEnumValores),
-    horaDesde: z.string().min(2).max(10),
-    horaHasta: z.string().min(2).max(10),
+  diaSemana: z.enum(DiaSemanaEnumValores),
+  horaDesde: z.coerce.date(),
+  horaHasta: z.coerce.date(),
 });
 
 class DisponbilidadHoraria {
-    constructor(diaSemana, horaDesde, horaHasta) {
-        this.diaSemana = diaSemana;
-        this.horaDesde = horaDesde;
-        this.horaHasta = horaHasta;
-    }
+  diaSemana;
+  horaDesde;
+  horaHasta;
+
+  constructor(props) {
+    Object.assign(this, props);
+  }
+
+  static from(data) {
+    return new DisponbilidadHoraria(disponibilidadHorariaSchema.parse(data));
+  }
 }

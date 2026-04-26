@@ -1,15 +1,19 @@
-import { z } from "zod"
+import {z} from "zod"
 
 export const especialidadSchema = z.object({
-    nombre: z.string().min(3).max(40),
-    duracionTurnoEnMinutos: z.int().nonnegative(),
-    costoConsulta: z.number().nonnegative(),
+  nombre: z.string().min(3).max(40),
+  descripcion: z.string().min(1).max(250),
 });
 
 class Especialidad {
-    constructor(nombre, duracionTurnoEnMinutos, costoConsulta) {
-        this.nombre = nombre;
-        this.duracionTurnoEnMinutos = duracionTurnoEnMinutos;
-        this.costoConsulta = costoConsulta;
-    }
+  nombre;
+  descripcion;
+
+  constructor(props) {
+    Object.assign(this, props);
+  }
+
+  static from(data) {
+    return new Especialidad(especialidadSchema.parse(data));
+  }
 }

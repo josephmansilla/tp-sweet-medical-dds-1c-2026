@@ -3,10 +3,13 @@ import {especialidadSchema} from "./especialidad.js"
 import {practicaSchema} from "./practica.js"
 import {sedeSchema} from "./sede.js"
 import {disponibilidadHorariaSchema} from "./disponibilidadHoraria.js"
+import {usuarioSchema} from "../usuario.js"
 
 export const medicoSchema = z.object({
-  matricula: z.string().min(5).max(20),
+  usuario: z.usuarioSchema,
   nombre: z.string().min(3).max(50),
+  apellido: z.string().min(3).max(50),
+  matricula: z.string().min(5).max(20),
   especialidades: z.array(especialidadSchema),
   practicas: z.array(practicaSchema),
   sedes: z.array(sedeSchema),
@@ -14,8 +17,10 @@ export const medicoSchema = z.object({
 });
 
 export class Medico {
-  matricula;
+  usuario;
   nombre;
+  apellido;
+  matricula;
   especialidades = [];
   practicas = [];
   sedes = [];
@@ -28,4 +33,26 @@ export class Medico {
   static from(data) {
     return new Medico(medicoSchema.parse(data));
   }
+
+  consultarHistorial(paciente) {}
+
+  cambiarEstadoTurno(turno, estado) {} // marcar como realizado y cancelarTurno
+
+  tieneEspecialidad(especialidad) {}
+  tienePractica(practica) {}
+
+  proponerModificacionTurno(turno, modificacion) {
+    turno.proponerCambioFecha(modificacion)
+  }
+
+//   agregarDisponibilidad(Disponibilidad disponibilidad): Void
+// + removerDisponibilidad(Disponibilidad disponibilidad): Void
+//
+//
+// + agregarEspecialidad(Especialidad especialidad): Void
+// + removerEspecialidad(Especialidad especialidad): Void
+// + modificarEspecialidad(Especialidad especialidad): Void
+// + agregarPractica(Practica practica): Void
+// + removerPractica(Practica practica): Void
+// + modificarPractica(Practica practica): Void
 }

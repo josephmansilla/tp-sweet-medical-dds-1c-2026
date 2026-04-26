@@ -1,4 +1,8 @@
-export {invalidTurno};
+export {FechaInvalidaError};
 
-const invalidTurno = Error.create("Input for turno is not valid");
-
+class FechaInvalidaError extends Error {
+  constructor(valor) {
+    super(`Fecha inválida: ${valor}`);
+    this.name = "FechaInvalidaError";
+  }
+}

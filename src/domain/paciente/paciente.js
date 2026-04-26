@@ -16,7 +16,7 @@ class Paciente {
   dni;
   obraSocial;
   plan;
-  historialTurnos;
+  historialTurnos = [];
   usuario;
 
   constructor(props) {
@@ -25,5 +25,15 @@ class Paciente {
 
   static from(data) {
     return new Paciente(pacienteSchema.parse(data));
+  }
+
+  reservarTurno(turno) {}
+  cancelarTurno(turno) {}
+  proponerModificacionTurno(turno) {}
+  verHistorialTurnos() {
+    return historialTurnos;
+  }
+  buscarTurno(busquedaTurno) {
+    // return list<Turnos>
   }
 }

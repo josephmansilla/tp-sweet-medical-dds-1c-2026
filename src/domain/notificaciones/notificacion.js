@@ -14,7 +14,7 @@ class Notificacion {
   receptor;
   emisor;
   mensaje;
-  leida;
+  leida = false;
   horaEntrega;
   horaLeida;
   constructor(props) {
@@ -23,5 +23,8 @@ class Notificacion {
 
   static from(data) {
     return new Notificacion(notificacionSchema.parse(data));
+  }
+  marcarComoLeida() {
+    leida = true;
   }
 }

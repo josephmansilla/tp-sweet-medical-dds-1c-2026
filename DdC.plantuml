@@ -1,6 +1,7 @@
 @startuml
 class Medico {
 - nombre: String
+- apellido: String
 - matricula: String
 - disponibilidades: List<Disponibilidad>
 - especialidades: List<Especialidad>

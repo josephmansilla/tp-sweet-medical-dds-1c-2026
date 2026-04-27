@@ -1,8 +1,8 @@
-import express from 'express'
+import express from 'express';
 
 const app = express();
-const port = process.env.PORT || 20000
-const host = 'localhost'
+const port = process.env.PORT || 20000;
+const host = 'localhost';
 // const spec = parse(readFileSync("./docs.yaml", "utf-8"));
 const PATH_MEDICAL_V1 = "/v1/sweet_medical";
 

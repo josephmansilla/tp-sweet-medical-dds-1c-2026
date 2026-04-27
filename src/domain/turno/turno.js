@@ -44,14 +44,14 @@ class Turno {
     if (!(modificacion instanceof Date) || isNan(modificaion.getTime())) {
       throw new FechaInvalidaError(modificacion);
     }
-    cambiosPendientes = modificacion
+    cambiosPendientes = modificacion;
   }
   aceptarCambioFecha() {
-    cambiosPendientes = null
+    cambiosPendientes = null;
     historialEstado.add(new ModificacionEstadoTurno(
         this,
         this.estado,
         new Date(Date.now()),
-        "Cambio de fecha"))
+        "Cambio de fecha"));
   }
 }

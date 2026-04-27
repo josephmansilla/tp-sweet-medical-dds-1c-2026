@@ -34,11 +34,13 @@ export class Medico {
     return new Medico(medicoSchema.parse(data));
   }
 
-  consultarHistorial(paciente) {}
+  consultarHistorial(paciente) { return paciente.verHistorialTurnos(); }
 
-  cambiarEstadoTurno(turno, estado) {} // marcar como realizado y cancelarTurno
+  cambiarEstadoTurno(turno, estado) {
+    turno.estado(estado)
+  } // marcar como realizado y cancelarTurno
 
-  tieneEspecialidad(especialidad) {}
+  tieneEspecialidad(especialidad) { }
   tienePractica(practica) {}
 
   proponerModificacionTurno(turno, modificacion) {

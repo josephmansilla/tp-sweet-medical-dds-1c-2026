@@ -2,7 +2,7 @@ import {z} from "zod";
 import {EstadoTurnoEnumValores} from "../turno/estadoTurnoEnum.js";
 
 
-export const modificacionEstadoTurnoSchema = z.object({
+export const modificacionTurnoSchema = z.object({
   estadoAnterior: z.enum(EstadoTurnoEnumValores),
   fechaModificacion: z.coerce.date(),
   motivo: z.string().min(2).max(40),

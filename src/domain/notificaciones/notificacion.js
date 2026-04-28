@@ -27,4 +27,7 @@ export class Notificacion {
   marcarComoLeida() {
     leida = true;
   }
+  notificar(usuario) {
+    // TODO
+  }
 }

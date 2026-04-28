@@ -5,8 +5,8 @@ import {practicaSchema} from "../medico/practica.js";
 import {pacienteSchema} from "../paciente/paciente.js";
 import {FechaInvalidaError} from "../../exceptions/exceptions";
 import {medicoSchema} from "../medico/medico.js"
-import {modificacionEstadoTurnoSchema} from "./modificacionEstadoTurno.js"
-
+import {modificacionTurnoSchema} from "./modificacionTurno.js"
+import {especialidadSchema} from "../medico/especialidad.js";
 
 export const turnoSchema = z.object({
   medico: medicoSchema,
@@ -14,8 +14,9 @@ export const turnoSchema = z.object({
   fechaHora: z.coerce.date(),
   sede: sedeSchema,
   practica: practicaSchema,
+  especialidad: especialidadSchema,
   estado: z.enum(EstadoTurnoEnumValores),
-  historialEstado: z.array(modificacionEstadoTurnoSchema),
+  historial: z.array(modificacionTurnoSchema),
   cambiosPendientes: z.coerce.date(),
   costo: z.number().nonnegative(),
 });
@@ -26,8 +27,9 @@ export class Turno {
   fechaHora;
   sede;
   practica;
+  especialidad;
   estado;
-  historialEstado = [];
+  historial = [];
   cambiosPendientes = null;
   costo;
 
@@ -39,9 +41,9 @@ export class Turno {
     return new Turno(turnoSchema.parse(data));
   }
 
-  notificar(medico, paciente) {
-    // TODO: logica
-  }
+  // notificar(medico, paciente) {
+  //   // TODO: logica
+  // }
 
   proponerCambioFecha(modificacion) {
     if (!(modificacion instanceof Date) || isNan(modificaion.getTime())) {
@@ -51,7 +53,7 @@ export class Turno {
   }
   aceptarCambioFecha() {
     cambiosPendientes = null;
-    historialEstado.add(new ModificacionEstadoTurno(
+    historialEstado.add(new ModificacionTurno(
         this,
         this.estado,
         new Date(Date.now()),

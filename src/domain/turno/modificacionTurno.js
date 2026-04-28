@@ -6,12 +6,12 @@ export const modificacionTurnoSchema = z.object({
   estadoAnterior: z.enum(EstadoTurnoEnumValores),
   fechaModificacion: z.coerce.date(),
   motivo: z.string().min(2).max(40),
-  turno: z.number().nonnegative, // ID DDEL TURNO
+  turnoID: z.number().nonnegative(), // ID DDEL TURNO
 });
 
 
-export class ModificacionEstadoTurno {
-  turno;
+export class ModificacionTurno {
+  turnoID;
   estadoAnterior;
   fechaModificacion;
   motivo;
@@ -21,6 +21,6 @@ export class ModificacionEstadoTurno {
   }
 
   static from(data) {
-    return new ModificacionEstadoTurno(modificacionEstadoTurnoSchema.parse(data));
+    return new ModificacionTurno(modificacionTurnoSchema.parse(data));
   }
 }

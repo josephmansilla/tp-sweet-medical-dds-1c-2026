@@ -7,6 +7,7 @@ import {FechaInvalidaError} from "../../exceptions/exceptions";
 import {medicoSchema} from "../medico/medico.js"
 import {modificacionEstadoTurnoSchema} from "./modificacionEstadoTurno.js"
 
+
 export const turnoSchema = z.object({
   medico: medicoSchema,
   paciente: pacienteSchema,

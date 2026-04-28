@@ -9,56 +9,46 @@ class Medico {
 - sedes: List<Sede>
 - usuario: Usuario
 
-+ agregarDisponibilidad(Disponibilidad disponibilidad): Void
-+ removerDisponibilidad(Disponibilidad disponibilidad): Void
-+ cancelarTurno(Turno turno): Void
++ agregarDisponibilidad(Disponibilidad disponibilidad): void
++ removerDisponibilidad(Disponibilidad disponibilidad): void
++ cancelarTurno(Turno turno): void
 + consultarHistorial(Paciente paciente): List<Turno>
 + proponerModificacionTurno(Turno turno): Boolean
-+ marcarTurnoRealizado(Turno turno): Void
++ marcarTurnoRealizado(Turno turno): void
 + tieneEspecialidad(Especialidad especialidad): Boolean
 + tienePractica(Practica practica): Boolean
-+ agregarEspecialidad(Especialidad especialidad): Void
-+ removerEspecialidad(Especialidad especialidad): Void
-+ modificarEspecialidad(Especialidad especialidad): Void
-+ agregarPractica(Practica practica): Void
-+ removerPractica(Practica practica): Void
-+ modificarPractica(Practica practica): Void
+'+ agregarEspecialidad(Especialidad especialidad): void
+'+ removerEspecialidad(Especialidad especialidad): void
+'+ modificarEspecialidad(Especialidad especialidad): void
+'+ agregarPractica(Practica practica): void
+'+ removerPractica(Practica practica): void
+'+ modificarPractica(Practica practica): void
 }
-
-Medico --> "*" Disponibilidad
-Medico --> "*" Especialidad
-Medico -> "*" Practica
-Medico --> "*" Sede
-Medico -> Usuario
-Medico ---> "*" Especialidad
 
 class Usuario {
 - nombreUsuario: String
 - email: String
 - contrasenia: String
+-telefono: Number
+-rol: Rol
+}
+
+class Rol {
+    -rol: RolEnum
+    -permisos: List<Permiso>
+}
+
+Class Permiso {
+    -nombre: String
 }
 
 class Disponibilidad {
-- diaSemana: DiaSemana
+- diaSemana: DiaSemanaEnum
 - horaInicio: String
 - horaFin: String
 }
 
-Disponibilidad --> DiaSemana
 
-enum DiaSemana{
-DOMINGO, LUNES, MARTES,
-MIERCOLES, JUEVES,
-VIERNES, SABADO
-}
-
-class Especialidad{
-- descripcion: String
-}
-
-class Practica {
-- descripcion: String
-}
 
 class Sede {
 -nombre: String
@@ -66,7 +56,6 @@ class Sede {
 - direccion: Direccion
 }
 
-Sede --> Direccion
 
 class Direccion {
 - provincia: String
@@ -77,7 +66,9 @@ class Direccion {
 
 class Paciente {
 - nombre: String
-- obraSocial: ObraSocial
+-apellido: String
+-dni: String
+-fechaNacimiento: DateTime
 - plan: Plan
 - historialTurnos: List<Turno>
 - usuario: Usuario
@@ -90,45 +81,38 @@ class Paciente {
   Practica practica, Sede sede, fechaDesde DateTime, fechaHasta DateTime): List<Turno>
 }
 
-Paciente --> ObraSocial
-Paciente --> Plan
-Paciente --> Usuario
 
-class ObraSocial {
-- nombre: String
-- planes: List<Plan>
-}
-
-ObraSocial --> "*" Plan
+'class ObraSocial {
+'- nombre: String
+'- planes: List<Plan>
+'}
 
 class Plan {
 - nombre: String
+- obraSocial: String
 - coberturaEspecialidades: List<CoberturaEspecialidad>
 - coberturaPracticas: List<CoberturaPractica>
 }
-
-Plan --> "*" CoberturaEspecialidad
-Plan --> "*" CoberturaPractica
-
-class CoberturaEspecialidad {
+class Cobertura {
+- nivelCobertura: NivelCobertura
+}
+class CoberturaEspecialidad extends Cobertura {
 - especialidad: Especialidad
-- nivelCobertura: NivelCobertura
 }
-
-CoberturaEspecialidad --> Especialidad
-CoberturaEspecialidad --> NivelCobertura
-
-class CoberturaPractica {
+class CoberturaPractica extends Cobertura {
 - practica: Practica
-- nivelCobertura: NivelCobertura
 }
 
-CoberturaPractica --> Practica
-CoberturaPractica --> NivelCobertura
-
-enum NivelCobertura{
-TOTAL, PARCIAL, NINGUNA
+class Especialidad{
+-nombre: String
+- descripcion: String
 }
+class Practica {
+-nombre: String
+- descripcion: String
+}
+
+
 
 class Turno {
 - medico: Medico
@@ -139,29 +123,26 @@ class Turno {
 - estado: EstadoTurno
 - historialEstados: List<ModificacionEstadoTurno>
 - monto: number
-
-+ notificar(Medico medico, Paciente paciente): Void
++ notificar(Medico medico, Paciente paciente): void
 }
 
-Turno --> Medico
-Turno --> Paciente
-Turno --> Sede
-Turno --> Practica
-Turno --> EstadoTurno
-Turno --> "*" ModificacionEstadoTurno
-
-enum EstadoTurno {
-DISPONIBLE, RESERVADO, CONFIRMADO,
-CANCELADO, REALIZADO
+class BusquedaTurno {
+-  medico: Medico
+-especialidad: Especialidad
+-practica: Practica
+- sede: Sede
+-  fechaDesde: DateTime
+-   fechaHasta: DateTime
 }
+
 
 class ModificacionEstadoTurno {
-- fechaModificacion: DateTime
-- turno: Turno
-- motivo
+-turnoID: Number
+-estado: EstadoTurno
+-fechaModificacion: DateTime
+- motivo: String
 }
 
-ModificacionEstadoTurno --> Turno
 
 class Notificacion {
 - receptor: Usuario
@@ -170,7 +151,73 @@ class Notificacion {
 - leida: Boolean
 - horaEntrega: DateTime
 - horaLeida: DateTime
-
-+ marcarComoLeida(): Void
++ marcarComoLeida(): void
++notificar(usuario: Usuario): void
 }
+
+enum NivelCoberturaEnum {
+TOTAL
+PARCIAL
+NINGUNA
+}
+
+enum DiaSemanaEnum {
+DOMINGO
+LUNES
+MARTES
+MIERCOLES
+JUEVES
+VIERNES
+SABADO
+}
+enum RolEnum {
+    USUARIO
+    ADMINISTRADOR
+}
+enum EstadoTurnoEnum {
+DISPONIBLE
+RESERVADO
+CONFIRMADO
+CANCELADO
+REALIZADO
+}
+
+Medico -> "*" Disponibilidad
+Medico ---> "*" Practica
+Medico --> "*" Sede
+Medico ---> Usuario
+Medico -> "*" Especialidad
+Disponibilidad -> DiaSemanaEnum
+Sede --> Direccion
+Paciente --> Plan
+Paciente ----> Usuario
+Plan ---> "*" CoberturaEspecialidad
+Plan ---> "*" CoberturaPractica
+'Plan -> ObraSocial
+Cobertura ---> NivelCoberturaEnum
+CoberturaEspecialidad ---> Especialidad
+CoberturaPractica ---> Practica
+
+Turno ---> Medico
+Turno ---> Paciente
+Turno ---> Sede
+Turno ---> Practica
+Turno -> EstadoTurnoEnum
+Turno -> "*" ModificacionEstadoTurno
+Notificacion --> Usuario
+
+Rol --> RolEnum
+Rol -> "*" Permiso
+Usuario -> Rol
+
+BusquedaTurno ---> Medico
+BusquedaTurno -> Practica
+BusquedaTurno --> Especialidad
+BusquedaTurno --> Sede
+
+Medico .> Turno
+Paciente ..> Turno
+Notificacion .> Usuario
+
+'ObraSocial -> "*" Plan
 @enduml

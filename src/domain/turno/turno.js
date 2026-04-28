@@ -1,18 +1,19 @@
 import {z} from "zod";
-import {EstadoTurnoEnumValores} from "../enum/enum.js";
+import {EstadoTurnoEnumValores} from "./estadoTurnoEnum.js";
 import {sedeSchema} from "../medico/sede.js";
 import {practicaSchema} from "../medico/practica.js";
 import {pacienteSchema} from "../paciente/paciente.js";
-import {fechaInvalida} from "../../exceptions/exceptions";
+import {FechaInvalidaError} from "../../exceptions/exceptions";
+import {medicoSchema} from "../medico/medico.js"
 
 export const turnoSchema = z.object({
-  medico: medicoSchema,
-  paciente: pacienteSchema,
+  medico: z.object(medicoSchema),
+  paciente: z.object(pacienteSchema),
   fechaHora: z.coerce.date(),
-  sede: sedeSchema,
-  practica: practicaSchema,
+  sede: z.object(sedeSchema),
+  practica: z.object(practicaSchema),
   estado: z.enum(EstadoTurnoEnumValores),
-  historialEstado: z.array(z.modificacionEstadoTurnoSchema),
+  historialEstado: z.array(modificacionEstadoTurnoSchema),
   cambiosPendientes: z.coerce.date(),
   costo: z.number().nonnegative(),
 });

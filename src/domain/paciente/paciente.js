@@ -1,13 +1,17 @@
 import {z} from "zod";
+import {obraSocialSchema} from "../plan/obraSocial.js";
+import {planSchema} from "../plan/plan.js";
+import {modificacionEstadoTurnoSchema} from "../turno/modificacionEstadoTurno.js";
+import {usuarioSchema} from "../usuario/usuario.js";
 
 export const pacienteSchema = z.object({
   nombre: z.string().min(2).max(40),
   apellido: z.string().min(2).max(40),
   dni: z.string().min(6).max(9),
-  obraSocial: z.obraSocialSchema,
-  plan: z.planSchema,
-  historialTurnos: z.array(historialTurnoSchema),
-  usuario: z.usuarioSchema,
+  obraSocial: z.object(obraSocialSchema),
+  plan: z.object(planSchema),
+  historialTurnos: z.array(modificacionEstadoTurnoSchema),
+  usuario: z.object(usuarioSchema),
 });
 
 class Paciente {

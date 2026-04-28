@@ -3,10 +3,10 @@ import {especialidadSchema} from "./especialidad.js"
 import {practicaSchema} from "./practica.js"
 import {sedeSchema} from "./sede.js"
 import {disponibilidadHorariaSchema} from "./disponibilidadHoraria.js"
-import {usuarioSchema} from "../usuario.js"
+import {usuarioSchema} from "../usuario/usuario.js"
 
 export const medicoSchema = z.object({
-  usuario: z.usuarioSchema,
+  usuario: z.object(usuarioSchema),
   nombre: z.string().min(3).max(50),
   apellido: z.string().min(3).max(50),
   matricula: z.string().min(5).max(20),

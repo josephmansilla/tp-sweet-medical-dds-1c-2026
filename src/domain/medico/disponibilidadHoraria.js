@@ -1,5 +1,5 @@
 import {z} from "zod"
-import {pacienteSchema} from "../paciente/paciente";
+import {DiaSemanaEnumValores} from "./diaSemanaEnum.js";
 
 export const disponibilidadHorariaSchema = z.object({
   diaSemana: z.enum(DiaSemanaEnumValores),

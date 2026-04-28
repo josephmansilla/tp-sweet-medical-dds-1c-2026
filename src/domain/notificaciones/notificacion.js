@@ -1,9 +1,9 @@
 import {z} from "zod";
-import {usuarioSchema} from "../usuario.js";
+import {usuarioSchema} from "../usuario/usuario.js";
 
 export const notificacionSchema = z.object({
-  receptor: z.usuarioSchema,
-  emisor: z.usuarioSchema,
+  receptor: z.object(usuarioSchema),
+  emisor: z.object(usuarioSchema),
   mensaje: z.string().min(4).max(1000),
   leida: z.stringbool(),
   horaEntrega: z.coerce.date(),

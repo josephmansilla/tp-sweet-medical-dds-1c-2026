@@ -1,4 +1,22 @@
 @startuml
+
+class Usuario {
+- nombreUsuario: String
+- email: String
+- contrasenia: String
+-telefono: Number
+-rol: Rol
+}
+
+class Rol {
+    -rol: RolEnum
+    -permisos: List<Permiso>
+}
+
+Class Permiso {
+    -nombre: String
+}
+
 class Medico {
 - nombre: String
 - apellido: String
@@ -25,36 +43,18 @@ class Medico {
 '+ modificarPractica(Practica practica): void
 }
 
-class Usuario {
-- nombreUsuario: String
-- email: String
-- contrasenia: String
--telefono: Number
--rol: Rol
-}
-
-class Rol {
-    -rol: RolEnum
-    -permisos: List<Permiso>
-}
-
-Class Permiso {
-    -nombre: String
-}
-
 class Disponibilidad {
 - diaSemana: DiaSemanaEnum
 - horaInicio: String
 - horaFin: String
 }
 
-
-
 class Sede {
 -nombre: String
 - descripcion: String
 - direccion: Direccion
 }
+
 
 
 class Direccion {
@@ -113,19 +113,24 @@ class Practica {
 }
 
 
-
 class Turno {
 - medico: Medico
 - paciente: Paciente
 - fechaHora: DateTime
 - sede: Sede
 - practica: Practica
-- estado: EstadoTurno
+- estado: EstadoTurnoEnum
 - historialEstados: List<ModificacionEstadoTurno>
 - monto: number
 + notificar(Medico medico, Paciente paciente): void
 }
 
+class ModificacionEstadoTurno {
+-turnoID: Number
+-estado: EstadoTurnoEnum
+-fechaModificacion: DateTime
+- motivo: String
+}
 class BusquedaTurno {
 -  medico: Medico
 -especialidad: Especialidad
@@ -133,14 +138,6 @@ class BusquedaTurno {
 - sede: Sede
 -  fechaDesde: DateTime
 -   fechaHasta: DateTime
-}
-
-
-class ModificacionEstadoTurno {
--turnoID: Number
--estado: EstadoTurno
--fechaModificacion: DateTime
-- motivo: String
 }
 
 
@@ -187,12 +184,17 @@ Medico ---> "*" Practica
 Medico --> "*" Sede
 Medico ---> Usuario
 Medico -> "*" Especialidad
+Medico .> Turno
+
 Disponibilidad -> DiaSemanaEnum
 Sede --> Direccion
+
 Paciente --> Plan
 Paciente ----> Usuario
+Paciente ..> Turno
 Plan ---> "*" CoberturaEspecialidad
 Plan ---> "*" CoberturaPractica
+
 'Plan -> ObraSocial
 Cobertura ---> NivelCoberturaEnum
 CoberturaEspecialidad ---> Especialidad
@@ -204,19 +206,17 @@ Turno ---> Sede
 Turno ---> Practica
 Turno -> EstadoTurnoEnum
 Turno -> "*" ModificacionEstadoTurno
-Notificacion --> Usuario
-
-Rol --> RolEnum
-Rol -> "*" Permiso
-Usuario -> Rol
 
 BusquedaTurno ---> Medico
 BusquedaTurno -> Practica
 BusquedaTurno --> Especialidad
 BusquedaTurno --> Sede
 
-Medico .> Turno
-Paciente ..> Turno
+Rol --> RolEnum
+Rol -> "*" Permiso
+Usuario -> Rol
+
+Notificacion --> Usuario
 Notificacion .> Usuario
 
 'ObraSocial -> "*" Plan

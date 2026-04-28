@@ -1,16 +1,14 @@
-import {values} from "lodash-es";
-
 
 export class DiaSemanaEnum {
   nombre;
   orden;
 
   static fromString(token) {
-    return values(EstadoTurnoEnum).find(est => est.nombre === token);
+    return EstadoTurnoEnum.values().find(est => est.nombre === token);
   }
 
-  constructor(estado, orden) {
-    this.estado = estado;
+  constructor(nombre, orden) {
+    this.nombre = nombre;
     this.orden = orden;
   }
 }
@@ -23,6 +21,6 @@ DiaSemanaEnum.VIERNES = new DiaSemanaEnum("VIERNES", 4);
 DiaSemanaEnum.SABADO = new DiaSemanaEnum("SABADO", 5);
 DiaSemanaEnum.DOMINGO = new DiaSemanaEnum("DOMINGO", 6);
 
-export const DiaSemanaEnumValores = Object.values(DiaSemanaEnum)
-    .filter(e => e instanceof DiaSemanaEnum)
+export const DiaSemanaEnumValores = Object
+    .values()
     .map(e => e.nombre);

@@ -1,11 +1,12 @@
 import {z} from "zod";
+import { planSchema } from "./plan";
 
 export const obraSocialSchema = z.object({
   nombre: z.string().min(2).max(40),
   planes: z.array(planSchema),
 });
 
-class ObraSocial {
+export class ObraSocial {
   nombre;
   planes = [];
 

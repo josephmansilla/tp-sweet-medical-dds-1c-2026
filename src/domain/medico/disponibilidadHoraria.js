@@ -7,7 +7,7 @@ export const disponibilidadHorariaSchema = z.object({
   horaHasta: z.coerce.date(),
 });
 
-class DisponbilidadHoraria {
+export class DisponbilidadHoraria {
   diaSemana;
   horaDesde;
   horaHasta;

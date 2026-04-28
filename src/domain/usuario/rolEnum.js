@@ -1,20 +1,27 @@
-export class UsuarioRolEnum {
+export class RolEnum {
   nombre;
   orden;
 
-  static fromString(token) {
-    return values(UsuarioRolEnum).find(est => est.nombre === token);
+  constructor(nombre, orden) {
+    this.nombre = nombre;
+    this.orden = orden;
   }
 
-  constructor(estado, orden) {
-    this.estado = estado;
-    this.orden = orden;
+  static fromString(token) {
+    return RolEnum.values().find(est => est.nombre === token);
+  }
+
+  static values() {
+    return [
+      RolEnum.USUARIO,
+      RolEnum.ADMINISTRADOR,
+    ]
   }
 }
 
-UsuarioRolEnum.USUARIO = new UsuarioRolEnum("USUARIO", 0);
-UsuarioRolEnum.ADMINISTRADOR = new UsuarioRolEnum("ADMINISTRADOR", 1);
+RolEnum.USUARIO = new RolEnum("USUARIO", 0);
+RolEnum.ADMINISTRADOR = new RolEnum("ADMINISTRADOR", 1);
 
-export const UsuarioRolEnumValores = Object.values(UsuarioRolEnum)
-    .filter(e => e instanceof UsuarioRolEnum)
+export const RolEnumValores = Object.values()
+    .values()
     .map(e => e.nombre);

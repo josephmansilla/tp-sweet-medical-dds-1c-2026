@@ -7,7 +7,7 @@ export const planSchema = z.object({
   coberturasPracticas: z.array(coberturaPracticaSchema),
 });
 
-class Plan {
+export class Plan {
   nombre;
   coberturasEspecialidades = [];
   coberturasEspecialidades = [];

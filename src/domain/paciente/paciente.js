@@ -8,13 +8,13 @@ export const pacienteSchema = z.object({
   nombre: z.string().min(2).max(40),
   apellido: z.string().min(2).max(40),
   dni: z.string().min(6).max(9),
-  obraSocial: z.object(obraSocialSchema),
-  plan: z.object(planSchema),
+  obraSocial: obraSocialSchema,
+  plan: planSchema,
   historialTurnos: z.array(modificacionEstadoTurnoSchema),
-  usuario: z.object(usuarioSchema),
+  usuario: usuarioSchema,
 });
 
-class Paciente {
+export class Paciente {
   nombre;
   apellido;
   dni;

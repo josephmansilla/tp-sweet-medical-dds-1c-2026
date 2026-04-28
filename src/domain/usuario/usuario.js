@@ -1,13 +1,14 @@
 import {z} from "zod";
+import { rolSchema } from "./rol";
 
 export const usuarioSchema = z.object({
   nombreUsuario: z.string().min(3).max(40),
   email: z.string().min(5).max(60),
   contrasenia: z.string().min(7).max(40),
-  rol: z.object(rolSchema)
+  rol: rolSchema
 });
 
-class Usuario {
+export class Usuario {
   nombre;
   correo;
   contrasenia;

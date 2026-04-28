@@ -5,7 +5,7 @@ export const practicaSchema = z.object({
   descripcion: z.string().min(1).max(250)
 });
 
-class Practica {
+export class Practica {
   nombre;
   descripcion;
 

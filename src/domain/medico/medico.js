@@ -6,7 +6,7 @@ import {disponibilidadHorariaSchema} from "./disponibilidadHoraria.js"
 import {usuarioSchema} from "../usuario/usuario.js"
 
 export const medicoSchema = z.object({
-  usuario: z.object(usuarioSchema),
+  usuario: usuarioSchema,
   nombre: z.string().min(3).max(50),
   apellido: z.string().min(3).max(50),
   matricula: z.string().min(5).max(20),

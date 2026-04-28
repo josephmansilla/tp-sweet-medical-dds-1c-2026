@@ -4,10 +4,10 @@ import {direccionSchema} from "./direccion.js";
 export const sedeSchema = z.object({
   nombre: z.string().min(3).max(20),
   descripcion: z.string().min(3).max(20),
-  direccion: z.object(direccionSchema),
+  direccion: direccionSchema,
 });
 
-class Sede {
+export class Sede {
   nombre;
   descripcion;
   direccion;

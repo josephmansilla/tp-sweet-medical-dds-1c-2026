@@ -6,14 +6,14 @@ import {medicoSchema} from "../medico/medico.js";
 
 
 export const busquedaTurnoSchema = z.object({
-  medico: z.object(medicoSchema),
-  especialidad: z.object(especialidadSchema),
-  practica: z.object(practicaSchema),
-  sede: z.object(sedeSchema),
+  medico: medicoSchema,
+  especialidad: especialidadSchema,
+  practica: practicaSchema,
+  sede: sedeSchema,
   fechaDesde: z.coerce.date(),
   fechaHasta: z.coerce.date(),
 });
-class BusquedaTurno {
+export class BusquedaTurno {
   medico;
   especialidad;
   practica;

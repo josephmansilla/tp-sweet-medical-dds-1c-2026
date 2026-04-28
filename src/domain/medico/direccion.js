@@ -7,7 +7,7 @@ export const direccionSchema = z.object({
   codigoPostal: z.string().min(3).max(50),
 });
 
-class Direccion {
+export class Direccion {
   provincia;
   ciudad;
   direccion;

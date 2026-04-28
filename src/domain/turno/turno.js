@@ -5,20 +5,21 @@ import {practicaSchema} from "../medico/practica.js";
 import {pacienteSchema} from "../paciente/paciente.js";
 import {FechaInvalidaError} from "../../exceptions/exceptions";
 import {medicoSchema} from "../medico/medico.js"
+import {modificacionEstadoTurnoSchema} from "./modificacionEstadoTurno.js"
 
 export const turnoSchema = z.object({
-  medico: z.object(medicoSchema),
-  paciente: z.object(pacienteSchema),
+  medico: medicoSchema,
+  paciente: pacienteSchema,
   fechaHora: z.coerce.date(),
-  sede: z.object(sedeSchema),
-  practica: z.object(practicaSchema),
+  sede: sedeSchema,
+  practica: practicaSchema,
   estado: z.enum(EstadoTurnoEnumValores),
   historialEstado: z.array(modificacionEstadoTurnoSchema),
   cambiosPendientes: z.coerce.date(),
   costo: z.number().nonnegative(),
 });
 
-class Turno {
+export class Turno {
   medico;
   paciente = null;
   fechaHora;

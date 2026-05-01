@@ -8,6 +8,7 @@ export const notificacionSchema = z.object({
   leida: z.stringbool(),
   horaEntrega: z.coerce.date(),
   horaLeida: z.coerce.date(),
+  eliminado: z.stringbool(),
 });
 
 export class Notificacion {
@@ -17,6 +18,7 @@ export class Notificacion {
   leida = false;
   horaEntrega;
   horaLeida;
+  eliminado = false;
   constructor(props) {
     Object.assign(this, props);
   }
@@ -25,7 +27,7 @@ export class Notificacion {
     return new Notificacion(notificacionSchema.parse(data));
   }
   marcarComoLeida() {
-    leida = true;
+    this.leida = true;
   }
   notificar(usuario) {
     // TODO

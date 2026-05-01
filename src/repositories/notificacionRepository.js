@@ -15,14 +15,12 @@ export class NotificacionRepository {
     return Object.values(this.notificaciones).filter((notificacion) => !notificacion.eliminado)
   }
 
-  obtenerPaginados(numeroPagina, limitePorPagina, filtros = {}) {
-    let notificaciones = this.obtenerTodos()
+  obtenerTodasNotificacionesUsuario(usuario) {
+    // TODO: falta implementación de
+  }
 
-    // TODO: queda a definir posibles filtros
-    // if (filtros.categoria !== undefined) {
-    //   const categoriaNormalizada = filtros.categoria.trim().toLowerCase()
-    //   notificaciones = notificaciones.filter((p) => p.categoria.trim().toLowerCase() === categoriaNormalizada)
-    // }
+  obtenerPaginados(numeroPagina, limitePorPagina, filtros = {}) {
+    let notificaciones = this.obtenerTodasNotificacionesUsuario()
 
     const inicio = (numeroPagina - 1) * limitePorPagina
     const fin = inicio + limitePorPagina

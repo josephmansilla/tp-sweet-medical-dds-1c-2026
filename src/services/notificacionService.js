@@ -39,13 +39,12 @@ export class NotificacionService {
   obtenerPorId(id) {
     this.validarEnteroPositivo(id, "Id")
 
-    const producto = this.productoRepository.obtenerPorId(id)
+    const notificacion = this.notificacionRepository.obtenerPorId(id)
 
-    if (!producto) {
-      throw new NotFoundError("Producto no encontrado")
+    if (!notificacion) {
+      throw new NotFoundError("Notificacion no encontrada")
     }
-
-    return producto
+    return notificacion
   }
 
   crear(datosNotificacion) {
@@ -58,79 +57,58 @@ export class NotificacionService {
     return this.notificacionRepository.guardar(notificacion)
   }
 
-  crearVarios(listaProductos) {
-    if (!Array.isArray(listaProductos) || listaProductos.length === 0) {
-      throw new BadRequestError("Debe enviar una lista de productos no vacía")
+  crearVarios(listaNotificaciones) {
+    if (!Array.isArray(listaNotificaciones) || listaNotificaciones.length === 0) {
+      throw new BadRequestError("Debe enviar una lista de notificacion no vacía")
     }
 
-    const productos = listaProductos.map((datos) => {
-      this.validarDatosProducto(datos)
-      this.validarNombreDisponible(datos.nombre)
-      return new Producto(datos.nombre, datos.precio, datos.cantidad, datos.categoria)
+    const notificaciones = listaNotificaciones.map((datos) => {
+      this.validarDatosNotificaciones(datos)
+      return new Notificacion(datos.receptor,
+          datos.emisor, datos.mensaje, datos.leida,
+          datos.horaEntrega, datos.horaLeida, datos.eliminado)
     })
 
-    return this.productoRepository.guardarTodos(productos)
+    return this.notificacionRepository.guardarTodos(notificaciones)
   }
 
-  actualizar(id, datosProducto) {
+  actualizar(id, datosNotificacion) {
     this.validarEnteroPositivo(id, "Id")
+    this.validarDatosNotificaciones(datosNotificacion)
+    const notificacionExistente = this.obtenerPorId(id)
 
-    this.validarDatosProducto(datosProducto)
-
-    const productoExistente = this.obtenerPorId(id)
-    this.validarNombreDisponible(datosProducto.nombre, id)
-
-    const productoActualizado = new Producto(
-        datosProducto.nombre,
-        datosProducto.precio,
-        datosProducto.cantidad,
-        datosProducto.categoria
+    const notificacionActualizada = new Notificacion(
+        datosNotificacion.receptor,
+        datosNotificacion.emisor,
+        datosNotificacion.mensaje,
+        datosNotificacion.leida,
+        datosNotificacion.horaEntrega,
+        datosNotificacion.horaLeida,
+        datosNotificacion.eliminado
     )
 
-    productoActualizado.id = productoExistente.id
-    return this.notificacionRepository.guardar(productoActualizado)
+    notificacionActualizada.id = notificacionExistente.id
+    return this.notificacionRepository.guardar(notificacionActualizada)
   }
 
   eliminar(id) {
     this.validarEnteroPositivo(id, "Id")
     const producto = this.obtenerPorId(id)
-
     producto.eliminado = true
-
     return this.notificacionRepository.guardar(producto)
   }
 
-  validarDatosProducto(datosProducto) {
-    if (!datosProducto || typeof datosProducto !== "object" || Array.isArray(datosProducto)) {
+  validarDatosNotificaciones(datosNotificacion) {
+    if (!datosNotificacion || typeof datosNotificacion !== "object" || Array.isArray(datosNotificacion)) {
       throw new BadRequestError("Los datos del producto son inválidos")
     }
 
-    const { nombre, precio, cantidad, categoria } = datosProducto
+    const { receptor, emisor, mensaje, leida, horaEntrega, horaLeida, eliminado } = datosNotificacion
 
-    if (typeof nombre !== "string" || nombre.trim().length < 3) {
-      throw new UnprocessableEntityError("El nombre del producto debe tener al menos 3 caracteres")
+    if (typeof mensaje !== "string" || mensaje.trim().length < 5) {
+      throw new UnprocessableEntityError("El mensaje de la notificacion debe tener al menos 4 caracteres")
     }
-
-    if (!Number.isFinite(precio) || precio <= 0) {
-      throw new UnprocessableEntityError("El precio debe ser mayor a 0")
-    }
-
-    if (!Number.isInteger(cantidad) || cantidad <= 0) {
-      throw new UnprocessableEntityError("La cantidad debe ser un entero mayor a 0")
-    }
-
-    if (typeof categoria !== "string" || categoria.trim().length < 3) {
-      throw new UnprocessableEntityError("La categoría debe tener al menos 3 caracteres")
-    }
-  }
-
-  validarNombreDisponible(nombre, idActual = null) {
-    const productoExistente = this.productoRepository.obtenerPorNombre(nombre)
-    const existeProductoConMismoNombre = productoExistente && productoExistente.id !== idActual
-
-    if (existeProductoConMismoNombre) {
-      throw new ConflictError("Ya existe un producto con el mismo nombre")
-    }
+    // TODO: validar usuarios??
   }
 
   validarFiltros({ receptor, leida } = {}) {

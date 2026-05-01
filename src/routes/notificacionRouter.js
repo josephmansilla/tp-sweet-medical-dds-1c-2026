@@ -13,6 +13,7 @@ router.route('/')
 //     .post((req, res, next) => productoController.seed(req, res, next))
 
 router.route('/:id')
-    .put((req, res, next) => notificacionController.update(req, res, next)) // para marcar como leidas
+    .put((req, res, next) => notificacionController.update(req, res, next))
+    // para marcar como leidas
 
 export default router

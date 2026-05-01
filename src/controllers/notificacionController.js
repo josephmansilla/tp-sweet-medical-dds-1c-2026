@@ -10,7 +10,6 @@ export class NotificacionController {
     this.notificacionService = notificacionService;
   }
 
-
   findAll = async (req, res, next) => {
     try {
       const paginacion = this.extraerPaginacion(req.query)
@@ -115,14 +114,12 @@ export class NotificacionController {
 
   extraerFiltros(query) {
     const filtros = {}
-
     if (query.receptor !== undefined) {
       filtros.receptor = query.receptor
     }
     if (query.leida !== undefined) {
       filtros.leida = query.leida
     }
-
     return filtros
   }
 

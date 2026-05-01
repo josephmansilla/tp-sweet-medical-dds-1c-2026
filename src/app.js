@@ -11,8 +11,4 @@ app.use(express.json())
 app.use(cors())
 app.use(router)
 
-app.get('/healthCheck', (req, res) => {
-    res.status(200).json({mensaje:'Todo marcha bien!'})
-})
-
 export default app

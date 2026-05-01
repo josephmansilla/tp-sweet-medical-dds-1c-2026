@@ -28,7 +28,7 @@ export class Turno {
   sede;
   practica;
   especialidad;
-  estado;
+  estado = EstadoTurnoEnum.DISPONIBLE;
   historial = [];
   cambiosPendientes = null;
   costo;
@@ -51,6 +51,7 @@ export class Turno {
     }
     cambiosPendientes = modificacion;
   }
+
   aceptarCambioFecha() {
     cambiosPendientes = null;
     historialEstado.add(new ModificacionTurno(
@@ -59,4 +60,22 @@ export class Turno {
         new Date(Date.now()),
         "Cambio de fecha"));
   }
+
+  reservarse(){
+    if(this.estado !== EstadoTurnoEnum.DISPONIBLE){
+      throw new Error("El turno no se puede reservar")
+    }
+    this.estado = EstadoTurnoEnum.RESERVADO 
+  }
+  
+  cancelarse(paciente){
+    if(this.paciente.dni !== paciente.dni){
+      throw new Error(`Este turno no pertenece a ${paciente}`)
+    } else if(this.estado !== EstadoTurnoEnum.RESERVADO){
+      throw new Error("Solo se puede cancelar un turno si esta reservado")
+    }
+    this.estado = EstadoTurnoEnum.CANCELADO
+  }
+
+  
 }

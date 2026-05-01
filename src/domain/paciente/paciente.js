@@ -33,12 +33,28 @@ export class Paciente {
     return new Paciente(pacienteSchema.parse(data));
   }
 
-  reservarTurno(turno) {}
-  cancelarTurno(turno) {}
+  reservarTurno(turno) {
+    try{
+      turno.reservarse()
+    } catch(error){
+    console.log("Error:", error.message)  //TODO ver como manejar el error 
+  }
+}
+
+  cancelarTurno(turno) {
+    try{
+        turno.cancelarse(self)
+    } catch(error){
+      console.log("Error", error.message) //TODO ver como manejar el error 
+    }  
+  }
+  
   proponerModificacionTurno(turno) {}
+  
   verHistorialTurnos() {
     return historialTurnos;
   }
+  
   buscarTurno(busquedaTurno) {
     // return list<Turnos>
   }

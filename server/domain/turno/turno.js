@@ -70,12 +70,10 @@ export class Turno {
   
   cancelarse(paciente){
     if(this.paciente.dni !== paciente.dni){
-      throw new Error(`Este turno no pertenece a ${paciente}`)
+      throw new Error(`Este turno no pertenece a ${paciente}`) // TODO: HACER ERROR PERSONALIZADO
     } else if(this.estado !== EstadoTurnoEnum.RESERVADO){
-      throw new Error("Solo se puede cancelar un turno si esta reservado")
+      throw new Error("Solo se puede cancelar un turno si esta reservado") // TODO: HACER ERROR PERSONALIZADO
     }
     this.estado = EstadoTurnoEnum.CANCELADO
   }
-
-  
 }

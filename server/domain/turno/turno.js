@@ -1,11 +1,11 @@
 import {z} from "zod";
-import {EstadoTurnoEnumValores} from "./estadoTurnoEnum.js";
+import {EstadoTurnoEnum, EstadoTurnoEnumValores} from "./estadoTurnoEnum.js";
 import {sedeSchema} from "../medico/sede.js";
 import {practicaSchema} from "../medico/practica.js";
 import {pacienteSchema} from "../paciente/paciente.js";
-import {FechaInvalidaError} from "../../exceptions/exceptions";
+import {FechaInvalidaError} from "../../errors/appError.js";
 import {medicoSchema} from "../medico/medico.js"
-import {modificacionTurnoSchema} from "./modificacionTurno.js"
+import {ModificacionTurno, modificacionTurnoSchema} from "./modificacionTurno.js"
 import {especialidadSchema} from "../medico/especialidad.js";
 
 export const turnoSchema = z.object({
@@ -28,7 +28,7 @@ export class Turno {
   sede;
   practica;
   especialidad;
-  estado = EstadoTurnoEnum.DISPONIBLE;
+  estado;
   historial = [];
   cambiosPendientes = null;
   costo;
@@ -46,15 +46,15 @@ export class Turno {
   // }
 
   proponerCambioFecha(modificacion) {
-    if (!(modificacion instanceof Date) || isNan(modificaion.getTime())) {
+    if (!(modificacion instanceof Date) || isNan(modificacion.getTime())) {
       throw new FechaInvalidaError(modificacion);
     }
-    cambiosPendientes = modificacion;
+    this.cambiosPendientes = modificacion;
   }
 
   aceptarCambioFecha() {
-    cambiosPendientes = null;
-    historialEstado.add(new ModificacionTurno(
+    this.cambiosPendientes = null;
+    this.historial.add(new ModificacionTurno(
         this,
         this.estado,
         new Date(Date.now()),

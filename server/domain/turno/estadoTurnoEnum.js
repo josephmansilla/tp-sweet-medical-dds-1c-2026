@@ -1,6 +1,6 @@
 import {values} from "lodash-es";
 
-export class EstadoTurnoEnumEnum {
+export class EstadoTurnoEnum {
   nombre;
   orden;
 

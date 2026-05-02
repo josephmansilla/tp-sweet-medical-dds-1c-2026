@@ -7,21 +7,19 @@ export class NotificacionRepository {
     this.nextId = 1
   }
   obtenerTodos() {
-    return Object.values(this.notificaciones).filter((notificacion) => !notificacion.eliminado)
+    return Object.values(this.notificaciones)
   }
 
   obtenerPaginados(numeroPagina, limitePorPagina, filtros = {}) {
     let notificaciones = this.obtenerTodos()
 
-    if (filtros.precioMin !== undefined) {
-      notificaciones = notificaciones.filter((p) => p.precio >= filtros.precioMin)
+    if (filtros.receptor !== undefined /*&& typeof filtros.receptor === "object"*/) {
+      notificaciones = notificaciones.filter((n) => n.receptor === filtros.receptor)
     }
-    if (filtros.precioMax !== undefined) {
-      notificaciones = notificaciones.filter((p) => p.precio <= filtros.precioMax)
-    }
-    if (filtros.categoria !== undefined) {
-      const categoriaNormalizada = filtros.categoria.trim().toLowerCase()
-      notificaciones = notificaciones.filter((p) => p.categoria.trim().toLowerCase() === categoriaNormalizada)
+    if (filtros.leida !== undefined && filtros.leida === true) {
+      notificaciones = notificaciones.filter((n) => n.leida === true)
+    } else {
+      notificaciones = notificaciones.filter((n) => n.leida === false)
     }
 
     const inicio = (numeroPagina - 1) * limitePorPagina

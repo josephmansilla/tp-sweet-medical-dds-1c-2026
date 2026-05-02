@@ -8,7 +8,6 @@ export class TurnoController {
     this.turnoService= turnoService;
   }
 
-
   generarTurno = async (req, res, next) => {}
   modificarTurno = async (req, res, next) => {}
 

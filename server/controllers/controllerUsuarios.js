@@ -8,7 +8,9 @@ export class UsuarioController {
     this.usuarioService = usuarioService;
   }
 
-  buscarNotificaciones = async (req, res, next) => {}
+  buscarNotificaciones = async (req, res, next) => {
+
+  }
 
   extraerPaginacion(query) {
     const numeroPagina = query?.page === undefined ? 1 : Number(query.page)

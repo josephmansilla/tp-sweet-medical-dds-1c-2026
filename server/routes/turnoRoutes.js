@@ -14,7 +14,6 @@ router.route(PATH+"/")
 
 router.route(PATH+"/:turnoId")
     .patch((req, res, next) => {turnoController.modificarTurno(req, res, next)})
-    // para cambiar la fecha (requiere confirmacion), cancelar el turno (1hora de anticipacion), marcar como realizado
-    .put((req, res, next) => {turnoController.reservarTurno(req, res, next)})
+    // para cambiar la fecha (requiere confirmacion), cancelar el turno (1hora de anticipacion), marcar como realizado, reservarTurno
 
 export default router

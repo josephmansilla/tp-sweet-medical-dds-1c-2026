@@ -1,2 +1,138 @@
+import {TurnoService} from "../services/serviceTurnos.js";
+import {BadRequestError} from "../errors/appError.js";
 
-export class TurnoController {}
+export class TurnoController {
+  constructor({
+                turnoService = new TurnoService()
+              } = {}) {
+    this.turnoService= turnoService;
+  }
+
+
+  generarTurno = async (req, res, next) => {}
+  modificarTurno = async (req, res, next) => {}
+
+  findAll = async (req, res, next) => {
+    try {
+      const paginacion = this.extraerPaginacion(req.query)
+      const filtros = this.extraerFiltros(req.query)
+      const resultado = this.turnoService.obtenerTodos({ ...paginacion, filtros })
+
+      return res.status(200).json({
+        status: "success",
+        data: resultado.turnos,
+        paginacion: {
+          numeroPagina: resultado.numeroPagina,
+          limitePorPagina: resultado.limitePorPagina,
+          totalPaginas: resultado.totalPaginas,
+          totalTurnos: resultado.totalTurnos
+        }
+      })
+    } catch (error) {
+      return next(error)
+    }
+  }
+
+  extraerYValidarBodyProducto(body) {
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      throw new BadRequestError("El cuerpo de la request es inválido")
+    }
+
+    const camposPermitidos = ["medico", "sede", "fechaHora", "duracion", "especialidad", "practica", "costo"]
+    const camposBody = Object.keys(body)
+    const camposNoPermitidos = camposBody.filter((campo) => !camposPermitidos.includes(campo))
+
+    if (camposNoPermitidos.length > 0) {
+      throw new BadRequestError(`Campos no permitidos en la request: ${camposNoPermitidos.join(", ")}`)
+    }
+
+    const camposFaltantes = camposPermitidos.filter((campo) => body[campo] === undefined)
+
+    if (camposFaltantes.length > 0) {
+      throw new BadRequestError(`Faltan campos obligatorios en la request: ${camposFaltantes.join(", ")}`)
+    }
+
+    return {
+      medico: body.medico,
+      sede: body.sede,
+      fechaHora: body.fechaHora,
+      duracion: body.duracion,
+      especialidad: body.especialidad,
+      practica: body.practica,
+      costo: body.costo
+    }
+  }
+
+  extraerFiltros(query) {
+    const filtros = {}
+
+    if (query.medico !== undefined) {
+      const medico = Number(query.medico)
+
+      if (!Number.isFinite(medico)) {
+        throw new BadRequestError("medico debe ser un número válido")
+      }
+      filtros.medico = medico
+    }
+
+    if (query.especialidad !== undefined) {
+      if (typeof query.especialidad !== "string") {
+        throw new BadRequestError("especialidad debe ser un string")
+      }
+      filtros.especialidad = query.especialidad
+    }
+
+    if (query.practica !== undefined) {
+      if (typeof query.practica !== "string") {
+        throw new BadRequestError("practica debe ser un string")
+      }
+      filtros.practica = query.practica
+    }
+
+    if (query.sede !== undefined) {
+      if (typeof query.sede !== "string") {
+        throw new BadRequestError("sede debe ser un string")
+      }
+      filtros.sede = query.sede
+    }
+
+    if (query.fecha_desde !== undefined) {
+      const fechaDesde = new Date(query.fecha_desde)
+      if (isNaN(fechaDesde.getTime())) {
+        throw new BadRequestError("fecha_desde debe ser una fecha válida")
+      }
+      filtros.fecha_desde = fechaDesde
+    }
+
+    if (query.fecha_hasta !== undefined) {
+      const fechaHasta = new Date(query.fecha_hasta)
+      if (isNaN(fechaHasta.getTime())) {
+        throw new BadRequestError("fecha_hasta debe ser una fecha válida")
+      }
+      filtros.fecha_hasta = fechaHasta
+    }
+    return filtros
+  }
+
+  extraerPaginacion(query) {
+    const numeroPagina = query?.page === undefined ? 1 : Number(query.page)
+    const limitePorPagina = query?.limit === undefined ? 10 : Number(query.limit)
+
+    this.validarEnteroPositivo(numeroPagina, "page")
+    this.validarEnteroPositivo(limitePorPagina, "limit")
+
+    return { numeroPagina, limitePorPagina }
+  }
+
+  parsearId(idParam) {
+    const id = Number(idParam)
+    this.validarEnteroPositivo(id, "id")
+    return id
+  }
+
+  validarEnteroPositivo(numero, parametro) {
+    if (!Number.isInteger(numero) || numero <= 0) {
+      throw new BadRequestError(`El parámetro ${parametro} debe ser un entero positivo`)
+    }
+  }
+}

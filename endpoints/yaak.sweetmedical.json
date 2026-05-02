@@ -1,7 +1,7 @@
 {
   "yaakVersion": "2026.3.1",
   "yaakSchema": 4,
-  "timestamp": "2026-05-02T04:32:55.388076400",
+  "timestamp": "2026-05-02T07:27:24.162127900",
   "resources": {
     "workspaces": [
       {
@@ -136,7 +136,7 @@
         "model": "http_request",
         "id": "rq_6Z2uQiqgif",
         "createdAt": "2026-05-02T04:31:24.438801300",
-        "updatedAt": "2026-05-02T04:32:12.542322900",
+        "updatedAt": "2026-05-02T04:54:27.458916100",
         "workspaceId": "wk_rVKn8z2mQD",
         "folderId": "fl_CiMQUXvPuF",
         "authentication": {},
@@ -156,7 +156,7 @@
         ],
         "method": "DELETE",
         "name": ":id/especialidades/:id - BORRAR ESPECIALIDAD",
-        "sortPriority": -1777691749231.996,
+        "sortPriority": 2000.0,
         "url": "${[ baseUrl ]}/:medicoId/especialidades/:especialidadId",
         "urlParameters": []
       },
@@ -164,7 +164,7 @@
         "model": "http_request",
         "id": "rq_mhMvxvj2Wr",
         "createdAt": "2026-05-02T04:30:00.694481300",
-        "updatedAt": "2026-05-02T04:31:43.705515100",
+        "updatedAt": "2026-05-02T04:54:27.451636",
         "workspaceId": "wk_rVKn8z2mQD",
         "folderId": "fl_CiMQUXvPuF",
         "authentication": {},
@@ -184,7 +184,7 @@
         ],
         "method": "PUT",
         "name": ":id/especialidades/:id - MODIFICAR ESPECIALIDAD",
-        "sortPriority": -1777691749231.997,
+        "sortPriority": 1000.0,
         "url": "${[ baseUrl ]}/:medicoId/especialidades/:especialidadId",
         "urlParameters": []
       },
@@ -192,7 +192,7 @@
         "model": "http_request",
         "id": "rq_GzsvZSb4to",
         "createdAt": "2026-05-02T04:27:07.575029",
-        "updatedAt": "2026-05-02T04:28:57.210095900",
+        "updatedAt": "2026-05-02T04:54:27.442648900",
         "workspaceId": "wk_rVKn8z2mQD",
         "folderId": "fl_CiMQUXvPuF",
         "authentication": {},
@@ -212,7 +212,7 @@
         ],
         "method": "POST",
         "name": ":id/especialidades - AGREGAR ESPECIALIDAD",
-        "sortPriority": -1777691749231.998,
+        "sortPriority": 0.0,
         "url": "${[ baseUrl ]}/:medicoId/especialidades",
         "urlParameters": []
       },
@@ -505,13 +505,13 @@
         "model": "http_request",
         "id": "rq_59SNVFDLAD",
         "createdAt": "2026-05-02T03:30:00.525213",
-        "updatedAt": "2026-05-02T03:47:41.519468400",
+        "updatedAt": "2026-05-02T07:15:30.633697100",
         "workspaceId": "wk_rVKn8z2mQD",
         "folderId": "fl_MR8mnNShWz",
         "authentication": {},
         "authenticationType": null,
         "body": {
-          "text": "{\n  \"medico\": 1,\n  \"sede\": 1,\n  \"fechaHora\": \"2026-05-15T15:30:00Z\",\n  \"practica\": 1,\n  \"especialidad\": 1,\n  \"costo\": 10000\n  // fechaCreacion, el estado, el historial (vacio) y costo (en caso de necesitar calcular costos) se define en el service\n}\n\n"
+          "text": "{\n  \"medico\": 1,\n  \"sede\": \"san_miguel\",\n  \"fechaHora\": \"2026-05-15T15:30:00Z\",\n  \"duracion\": \"T00:30:00\", // VERIFICAR SI ES CORRECTO\n  \"especialidad\": \"kinesiologia\",\n  \"practica\": \"terapia_fisica\",\n  \"costo\": 10000\n  // fechaCreacion, el estado, el historial (vacio) y costo (en caso de necesitar calcular costos) se define en el service\n}\n\n"
         },
         "bodyType": "application/json",
         "description": "",

@@ -29,18 +29,15 @@ export class Medico {
   constructor(props) {
     Object.assign(this, props);
   }
-
   static from(data) {
     return new Medico(medicoSchema.parse(data));
   }
-
   consultarHistorial(paciente) { return paciente.verHistorialTurnos(); }
-
   cambiarEstadoTurno(turno, estado) {
     turno.estado(estado)
   } // marcar como realizado y cancelarTurno
 
-  tieneEspecialidad(especialidad) { }
+  tieneEspecialidad(especialidad) {}
   tienePractica(practica) {}
 
   proponerModificacionTurno(turno, modificacion) {

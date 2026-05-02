@@ -7,14 +7,67 @@ export class MedicoController {
               } = {}) {
     this.medicoService = medicoService;
   }
+  // TODO: TODO UN SISTEMA QUE DEPENDE DE COMO VAMOS A MANEJAR LOS DATOS DE FORMA NO RELACIONAL
+  buscarDisponibilidades = async (req, res, next) => {
+    try {
+      const id = this.parsearId(req.params.id)
+      const disponibilidad = this.medicoService.obtenerDisponibilidad(id)
+      return res.status(200).json({ status: "success", data: disponibilidad })
+    } catch (error) {
+      return next(error)
+    }
+  }
+  agregarDisponibilidad = async (req, res, next) => {
+    try {
+      const id = this.parsearId(req.params.id)
+      const disponibilidad = this.extraerYValidarBodyDispobilidades()
+      const disponibilidades = this.medicoService.agregarDisponibilidad(id,disponibilidad)
+      return res.status(200).json({ status: "success", data: disponibilidades })
+    } catch (error) {
+      return next(error)
+    }
+  }
+  eliminarDisponibilidad = async (req, res, next) => {
+    try {
+      const id = this.parsearId(req.params.id)
+      const disponibilidad = this.extraerYValidarBodyDispobilidades()
+      const restantes = this.medicoService.eliminarDisponibilidad(id,disponibilidad)
+      return res.status(200).json({ status: "success", data: restantes })
+    } catch (error) {
+      return next(error)
+    }
+  }
 
-  buscarDisponibilidades = async (req, res, next) => {}
-  agregarDisponibilidad = async (req, res, next) => {}
-  eliminarDisponibilidad = async (req, res, next) => {}
-
-  agregarEspecialidad = async (req, res, next) => {}
-  modificarEspecialidad = async (req, res, next) => {}
-  eliminarEspecialidad = async (req, res, next) => {}
+  agregarEspecialidad = async (req, res, next) => {
+    try {
+      const id = this.parsearId(req.params.id)
+      const especialidad = this.extraerYValidarBodyEspecialidad()
+      const especialidades = this.medicoService.agregarEspecialidad(id,especialidad)
+      return res.status(200).json({ status: "success", data: especialidades })
+    } catch (error) {
+      return next(error)
+    }
+  }
+  modificarEspecialidad = async (req, res, next) => {
+    try {
+      const id = this.parsearId(req.params.id)
+      const especialidad = this.extraerYValidarBodyEspecialidad()
+      const restantes = this.medicoService.actualizarEspecialidad(id,especialidad)
+      return res.status(200).json({ status: "success", data: restantes })
+    } catch (error) {
+      return next(error)
+    }
+  } //TODO: ESTO POR AHROA ESTA BIEN PERO FALTA VER QUE LE PASAMOS A MODIFICAR A LA ESPECIALIDAD ESO CAMBIA COMO LABURA EN EL SERVICE
+  eliminarEspecialidad = async (req, res, next) => {
+    try {
+      const id = this.parsearId(req.params.id)
+      const especialidad = this.extraerYValidarBodyEspecialidad()
+      const restantes = this.medicoService.eliminarEspecialidad(id,especialidad)
+      return res.status(200).json({ status: "success", data: restantes })
+    } catch (error) {
+      return next(error)
+    }
+  }
 
 
   extraerYValidarBodyEspecialidad(body) {

@@ -10,7 +10,7 @@ export class PacienteService {
   }
 
   obtenerHistorial(id) {
-    const paciente = obtenerPorId(id);
+    const paciente = this.obtenerPorId(id);
     return paciente.obtenerHistorial();
   }
 

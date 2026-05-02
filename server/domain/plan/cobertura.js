@@ -2,16 +2,17 @@ import {z} from "zod";
 import {NivelCoberturaEnumValores} from "./nivelCoberturaEnum.js";
 import {especialidadSchema} from "../medico/especialidad.js";
 import { practicaSchema } from "../medico/practica.js";
-class Cobertura {
-  nivelCobertura;
-}
+// class Cobertura {
+//   nivelCobertura;
+// }
 
 export const coberturaEspecialidadSchema = z.object({
   nivelCobertura: z.enum(NivelCoberturaEnumValores),
   especialidad: especialidadSchema,
 });
 
-export class CoberturaEspecialidad extends Cobertura {
+export class CoberturaEspecialidad {
+  nivelCobertura;
   especialidad;
 
   constructor(props) {
@@ -28,7 +29,8 @@ export const coberturaPracticaSchema = z.object({
   especialidad: practicaSchema,
 });
 
-export class CoberturaPractica extends Cobertura {
+export class CoberturaPractica {
+  nivelCobertura;
   practica;
 
   constructor(props) {

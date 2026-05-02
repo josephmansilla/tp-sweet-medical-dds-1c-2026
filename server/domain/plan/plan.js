@@ -1,5 +1,5 @@
 import {z} from "zod";
-import {coberturaEspecialidadSchema, coberturaPracticaSchema} from "./cobertura";
+import {coberturaEspecialidadSchema, coberturaPracticaSchema} from "./cobertura.js";
 import { obraSocialSchema } from "./obraSocial.js"
 
 export const planSchema = z.object({

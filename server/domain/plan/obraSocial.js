@@ -1,14 +1,15 @@
 import {z} from "zod";
-import { planSchema } from "./plan";
 
 export const obraSocialSchema = z.object({
   nombre: z.string().min(2).max(40),
-  planes: z.array(planSchema),
+  descripcion: z.string().min(1).max(255),
 });
 
+  //planes: z.lazy(() => z.array(planSchema)),
 export class ObraSocial {
   nombre;
-  planes = [];
+  descripcion;
+  //planes = [];
 
   constructor(props) {
     Object.assign(this, props);

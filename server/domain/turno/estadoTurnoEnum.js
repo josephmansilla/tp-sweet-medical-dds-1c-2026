@@ -4,6 +4,11 @@ export class EstadoTurnoEnum {
   nombre;
   orden;
 
+  constructor(nombre, orden) {
+    this.nombre = nombre;
+    this.orden = orden;
+  }
+
   static fromString(token) {
     return EstadoTurnoEnum.values().find(est => est.nombre === token);
   }
@@ -18,10 +23,6 @@ export class EstadoTurnoEnum {
     ];
   }
 
-  constructor(nombre, orden) {
-    this.nombre = nombre;
-    this.orden = orden;
-  }
 }
 
 EstadoTurnoEnum.DISPONIBLE = new EstadoTurnoEnum("DISPONIBLE", 0);
@@ -30,6 +31,4 @@ EstadoTurnoEnum.CONFIRMADO = new EstadoTurnoEnum("CONFIRMADO", 2);
 EstadoTurnoEnum.CANCELADO = new EstadoTurnoEnum("CANCELADO", 3);
 EstadoTurnoEnum.REALIZADO = new EstadoTurnoEnum("REALIZADO", 4);
 
-export const EstadoTurnoEnumValores = Object
-    .values()
-    .map(e => e.nombre);
+export const EstadoTurnoEnumValores = EstadoTurnoEnum.values().map((e) => e.nombre)

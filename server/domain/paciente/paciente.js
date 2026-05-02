@@ -9,7 +9,7 @@ export const pacienteSchema = z.object({
   nombre: z.string().min(2).max(40),
   apellido: z.string().min(2).max(40),
   dni: z.string().min(6).max(9),
-  fechaNacimiento: z.coerce().date(),
+  fechaNacimiento: z.coerce.date(),
   activo: z.stringbool(),
   plan: planSchema,
   historialTurnos: z.array(modificacionTurnoSchema),

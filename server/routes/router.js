@@ -11,7 +11,7 @@ const router = express.Router()
 router.use("/usuarios", usuarioRouter)
 router.use("/pacientes", pacienteRouter)
 router.use("/medicos", medicoRouter)
-router.use("/notificacion", notificacionRouter)
-router.use("/turno", turnoRouter)
+router.use("/notificaciones", notificacionRouter)
+router.use("/turnos", turnoRouter)
 
 export default router

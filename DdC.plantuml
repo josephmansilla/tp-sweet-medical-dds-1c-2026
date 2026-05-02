@@ -82,10 +82,12 @@ class Paciente {
 }
 
 
-'class ObraSocial {
-'- nombre: String
+class ObraSocial {
+- nombre: String
+-descripcion: String
 '- planes: List<Plan>
-'}
+}
+
 
 class Plan {
 - nombre: String
@@ -200,7 +202,7 @@ Paciente ..> Turno
 Plan ---> "*" CoberturaEspecialidad
 Plan ---> "*" CoberturaPractica
 
-'Plan -> ObraSocial
+Plan -> ObraSocial
 Cobertura ---> NivelCoberturaEnum
 CoberturaEspecialidad ---> Especialidad
 CoberturaPractica ---> Practica

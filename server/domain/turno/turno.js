@@ -9,6 +9,7 @@ import {ModificacionTurno, modificacionTurnoSchema} from "./modificacionTurno.js
 import {especialidadSchema} from "../medico/especialidad.js";
 
 export const turnoSchema = z.object({
+  id: z.number(),
   medico: medicoSchema,
   paciente: pacienteSchema,
   fechaHora: z.coerce.date(),
@@ -25,6 +26,7 @@ export const turnoSchema = z.object({
 });
 
 export class Turno {
+  id;
   medico;
   paciente = null;
   fechaHora;

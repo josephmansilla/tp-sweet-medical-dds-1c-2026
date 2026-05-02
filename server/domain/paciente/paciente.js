@@ -5,6 +5,7 @@ import {modificacionTurnoSchema} from "../turno/modificacionTurno.js";
 import {usuarioSchema} from "../usuario/usuario.js";
 
 export const pacienteSchema = z.object({
+  id: z.number(),
   nombre: z.string().min(2).max(40),
   apellido: z.string().min(2).max(40),
   dni: z.string().min(6).max(9),
@@ -16,6 +17,7 @@ export const pacienteSchema = z.object({
 });
 
 export class Paciente {
+  id;
   nombre;
   apellido;
   dni;

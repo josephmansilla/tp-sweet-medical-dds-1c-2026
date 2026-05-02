@@ -55,7 +55,15 @@ export class MedicoService {
     this.validarDatosMedico(datosMedico)
 
     const medico = new Medico(
-        // TODO
+        datosMedico.usuario,
+        datosMedico.nombre,
+        datosMedico.apellido,
+        datosMedico.matricula,
+        datosMedico.especialidades,
+        datosMedico.practicas,
+        datosMedico.sedes,
+        datosMedico.disponibilidades,
+        datosMedico.activo
     )
 
     return this.medicoRepository.guardar(medico)
@@ -75,9 +83,16 @@ export class MedicoService {
 
     const medicoExistente = this.obtenerPorId(id)
 
-
     const medicoActualizado = new Medico(
-        // TODO
+        datosMedico.usuario,
+        datosMedico.nombre,
+        datosMedico.apellido,
+        datosMedico.matricula,
+        datosMedico.especialidades,
+        datosMedico.practicas,
+        datosMedico.sedes,
+        datosMedico.disponibilidades,
+        datosMedico.activo
     )
 
     medicoActualizado.id = medicoExistente.id
@@ -91,7 +106,6 @@ export class MedicoService {
     }
 
   }
-
 
   validarPaginacion(numeroPagina, limitePorPagina) {
     this.validarEnteroPositivo(numeroPagina, "Numero de página")

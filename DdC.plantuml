@@ -114,6 +114,7 @@ class Practica {
 
 
 class Turno {
+-id: Number
 - medico: Medico
 - paciente: Paciente
 - fechaHora: DateTime
@@ -145,6 +146,7 @@ class BusquedaTurno {
 
 
 class Notificacion {
+-id: Number
 - receptor: Usuario
 - emisor: Usuario
 - mensaje: String

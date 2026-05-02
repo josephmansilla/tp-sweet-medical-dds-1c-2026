@@ -2,6 +2,7 @@ import {z} from "zod";
 import { rolSchema } from "./rol";
 
 export const usuarioSchema = z.object({
+  id: z.number(),
   nombreUsuario: z.string().min(3).max(40),
   email: z.string().min(5).max(60),
   contrasenia: z.string().min(7).max(40),
@@ -10,6 +11,7 @@ export const usuarioSchema = z.object({
 });
 
 export class Usuario {
+  id;
   nombre;
   email;
   telefono;

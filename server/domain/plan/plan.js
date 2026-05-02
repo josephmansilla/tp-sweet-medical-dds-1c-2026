@@ -13,7 +13,7 @@ export class Plan {
   nombre;
   obraSocial;
   coberturasEspecialidades = [];
-  coberturasEspecialidades = [];
+  coberturasPracticas = [];
 
   constructor(props) {
     Object.assign(this, props);

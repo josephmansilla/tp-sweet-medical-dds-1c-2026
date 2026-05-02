@@ -8,8 +8,26 @@ export class TurnoController {
     this.turnoService= turnoService;
   }
 
-  generarTurno = async (req, res, next) => {}
-  modificarTurno = async (req, res, next) => {}
+  generarTurno = async (req, res, next) => {
+    try {
+      const datosTurno = this.extraerYValidarBodyTurno(req.body)
+      const turnoCreado = this.turnoService.crear(datosTurno)
+      return res.status(201).json({ status: "success", data: turnoCreado })
+    } catch (error) {
+      return next(error)
+    }
+  }
+  modificarTurno = async (req, res, next) => {
+    try {
+      const id = this.parsearId(req.params.id)
+      const datosProducto = this.extraerYValidarBodyTurnoModificar(req.body)
+      const productoActualizado = this.turnoService.actualizar(id, datosProducto)
+
+      return res.status(200).json({ status: "success", data: productoActualizado })
+    } catch (error) {
+      return next(error)
+    }
+  }
 
   findAll = async (req, res, next) => {
     try {
@@ -32,7 +50,7 @@ export class TurnoController {
     }
   }
 
-  extraerYValidarBodyProducto(body) {
+  extraerYValidarBodyTurno(body) {
     if (!body || typeof body !== "object" || Array.isArray(body)) {
       throw new BadRequestError("El cuerpo de la request es inválido")
     }

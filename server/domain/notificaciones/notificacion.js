@@ -2,6 +2,7 @@ import {z} from "zod";
 import {usuarioSchema} from "../usuario/usuario.js";
 
 export const notificacionSchema = z.object({
+  id: z.number(),
   receptor: usuarioSchema,
   emisor: usuarioSchema,
   mensaje: z.string().min(4).max(1000),
@@ -11,6 +12,7 @@ export const notificacionSchema = z.object({
 });
 
 export class Notificacion {
+  id;
   receptor;
   emisor;
   mensaje;

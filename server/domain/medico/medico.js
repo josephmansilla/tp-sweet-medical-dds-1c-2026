@@ -6,6 +6,7 @@ import {disponibilidadHorariaSchema} from "./disponibilidadHoraria.js"
 import {usuarioSchema} from "../usuario/usuario.js"
 
 export const medicoSchema = z.object({
+  id: z.number(),
   usuario: usuarioSchema,
   nombre: z.string().min(3).max(50),
   apellido: z.string().min(3).max(50),
@@ -14,9 +15,11 @@ export const medicoSchema = z.object({
   practicas: z.array(practicaSchema),
   sedes: z.array(sedeSchema),
   disponibilidades: z.array(disponibilidadHorariaSchema),
+  activo: z.stringbool(),
 });
 
 export class Medico {
+  id;
   usuario;
   nombre;
   apellido;
@@ -25,33 +28,33 @@ export class Medico {
   practicas = [];
   sedes = [];
   disponibilidades = [];
+  activo;
 
   constructor(props) {
     Object.assign(this, props);
   }
+
   static from(data) {
     return new Medico(medicoSchema.parse(data));
   }
-  consultarHistorial(paciente) { return paciente.verHistorialTurnos(); }
+
+  consultarHistorial(paciente) {
+    return paciente.verHistorialTurnos();
+  }
+
   cambiarEstadoTurno(turno, estado) {
     turno.estado(estado)
   } // marcar como realizado y cancelarTurno
 
-  tieneEspecialidad(especialidad) {}
-  tienePractica(practica) {}
+  tieneEspecialidad(especialidad) {
+    this.especialidades.find(p => p.nombre === especialidad.nombre)
+  }
+
+  tienePractica(practica) {
+    this.practicas.find(p => p.nombre === practica.nombre)
+  }
 
   proponerModificacionTurno(turno, modificacion) {
     turno.proponerCambioFecha(modificacion)
   }
-
-//   agregarDisponibilidad(Disponibilidad disponibilidad): Void
-// + removerDisponibilidad(Disponibilidad disponibilidad): Void
-//
-//
-// + agregarEspecialidad(Especialidad especialidad): Void
-// + removerEspecialidad(Especialidad especialidad): Void
-// + modificarEspecialidad(Especialidad especialidad): Void
-// + agregarPractica(Practica practica): Void
-// + removerPractica(Practica practica): Void
-// + modificarPractica(Practica practica): Void
 }

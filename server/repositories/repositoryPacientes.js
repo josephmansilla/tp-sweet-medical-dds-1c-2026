@@ -1,4 +1,5 @@
-import {BadRequestError, NotFoundError} from "../errors/appError.js";
+import {BadRequestError, NotFoundError, UnprocessableEntityError} from "../errors/appError.js";
+import {Paciente} from "../domain/paciente/paciente.js";
 
 export class PacienteRepository {
   constructor() {
@@ -7,7 +8,7 @@ export class PacienteRepository {
   }
 
   guardar(paciente) {
-    this.validarProducto(paciente)
+    this.validarPaciente(paciente)
 
     const id = paciente.id ?? this.nextId++
     paciente.id = id
@@ -52,7 +53,11 @@ export class PacienteRepository {
     delete this.pacientes[id]
     return pacienteAEliminar
   }
-
+  validarPaciente(paciente) {
+    if (!(paciente instanceof Paciente)) {
+      throw new UnprocessableEntityError("El paciente es inválido")
+    }
+  }
   validarId(id) {
     if (!Number.isInteger(id) || id <= 0) {
       throw new BadRequestError("El id no es válido")

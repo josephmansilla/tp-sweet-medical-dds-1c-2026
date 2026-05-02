@@ -21,6 +21,7 @@ export const turnoSchema = z.object({
   historial: z.array(modificacionTurnoSchema),
   cambiosPendientes: z.coerce.date(),
   costo: z.number().nonnegative(),
+  eliminado: z.stringbool(),
 });
 
 export class Turno {
@@ -36,7 +37,7 @@ export class Turno {
   historial = [];
   cambiosPendientes = null;
   costo;
-
+  eliminado;
 
   constructor(props) {
     Object.assign(this, props);

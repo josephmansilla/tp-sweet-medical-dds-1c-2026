@@ -1,2 +1,106 @@
+import {BadRequestError, UnprocessableEntityError} from "../errors/appError.js";
+import {Turno} from "../domain/turno/turno.js";
 
-export class TurnoRepository {}
+export class TurnoRepository {
+  constructor() {
+    this.turnos = {}
+    this.nextId = 1
+  }
+  obtenerTodos() {
+    return Object.values(this.turnos).filter((turno) => !turno.eliminado)
+  }
+
+  obtenerPaginados(numeroPagina, limitePorPagina, filtros = {}) {
+    let turnos = this.obtenerTodos()
+
+    if (filtros.medico !== undefined) {
+      turnos = turnos.filter((t) => t.medico === filtros.medico) // TODO: VERIFICAR TIPOS
+    }
+
+    if (filtros.sede !== undefined) {
+      const sedeNormalizada = filtros.sede.trim().toLowerCase()
+
+      turnos = turnos.filter(
+          (t) => t.sede.trim().toLowerCase() === sedeNormalizada
+      )
+    } // TODO: VERIFICAR TIPOS
+
+    if (filtros.especialidad !== undefined) {
+      const especialidadNormalizada =
+          filtros.especialidad.trim().toLowerCase()
+
+      turnos = turnos.filter(
+          (t) =>
+              t.especialidad.trim().toLowerCase() ===
+              especialidadNormalizada
+      )
+    } // TODO: VERIFICAR TIPOS
+
+    if (filtros.practica !== undefined) {
+      const practicaNormalizada =
+          filtros.practica.trim().toLowerCase()
+
+      turnos = turnos.filter(
+          (t) =>
+              t.practica.trim().toLowerCase() ===
+              practicaNormalizada
+      )
+    } // TODO: VERIFICAR TIPOS
+
+    if (filtros.fecha_desde !== undefined) {
+      const fechaDesde = new Date(filtros.fecha_desde)
+      turnos = turnos.filter(
+          (t) => new Date(t.fechaHora) >= fechaDesde
+      )
+    }
+
+    if (filtros.fecha_hasta !== undefined) {
+      const fechaHasta = new Date(filtros.fecha_hasta)
+      turnos = turnos.filter(
+          (t) => new Date(t.fechaHora) <= fechaHasta
+      )
+    }
+
+    const inicio = (numeroPagina - 1) * limitePorPagina
+    const fin = inicio + limitePorPagina
+
+    return {
+      turnos: turnos.slice(inicio, fin),
+      totalTurnos: turnos.length
+    }
+  }
+
+  guardar(turno) {
+    this.validarTurno(turno)
+
+    const id = turno.id ?? this.nextId++
+    turno.id = id
+    this.turnos[id] = turno
+
+    return turno
+  }
+  obtenerPorId(id, { incluirEliminados = false } = {}) {
+    this.validarId(id)
+    const turno = this.turnos[id] ?? null
+    if (!turno) {
+      return null
+    }
+    if (!incluirEliminados) {
+      return null
+    }
+
+    return turno
+  }
+
+  validarTurno(turno) {
+    if (!(turno instanceof Turno)) {
+      throw new UnprocessableEntityError("El turno es inválido")
+    }
+  }
+
+  validarId(id) {
+    if (!Number.isInteger(id) || id <= 0) {
+      throw new BadRequestError("El id no es válido")
+    }
+  }
+}

@@ -124,6 +124,7 @@ class Turno {
 - estado: EstadoTurnoEnum
 - historialEstados: List<ModificacionEstadoTurno>
 - monto: number
+-eliminado: Boolean
 + notificar(Medico medico, Paciente paciente): void
 }
 

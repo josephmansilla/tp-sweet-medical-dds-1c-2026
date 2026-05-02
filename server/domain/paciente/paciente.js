@@ -1,7 +1,7 @@
 import {z} from "zod";
 import {obraSocialSchema} from "../plan/obraSocial.js";
 import {planSchema} from "../plan/plan.js";
-import {modificacionEstadoTurnoSchema} from "../turno/modificacionTurno.js";
+import {modificacionTurnoSchema} from "../turno/modificacionTurno.js";
 import {usuarioSchema} from "../usuario/usuario.js";
 
 export const pacienteSchema = z.object({
@@ -11,7 +11,7 @@ export const pacienteSchema = z.object({
   fechaNacimiento: z.coerce().date(),
   activo: z.stringbool(),
   plan: planSchema,
-  historialTurnos: z.array(modificacionEstadoTurnoSchema),
+  historialTurnos: z.array(modificacionTurnoSchema),
   usuario: usuarioSchema,
 });
 
@@ -49,10 +49,12 @@ export class Paciente {
     }  
   }
   
-  proponerModificacionTurno(turno) {}
+  proponerModificacionTurno(turno) {
+
+  }
   
   verHistorialTurnos() {
-    return historialTurnos;
+    return this.historialTurnos;
   }
   
   buscarTurno(busquedaTurno) {

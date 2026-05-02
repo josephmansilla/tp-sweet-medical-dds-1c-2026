@@ -1,7 +1,7 @@
 {
   "yaakVersion": "2026.3.1",
   "yaakSchema": 4,
-  "timestamp": "2026-05-02T07:27:24.162127900",
+  "timestamp": "2026-05-02T17:34:47.528261400",
   "resources": {
     "workspaces": [
       {
@@ -27,7 +27,7 @@
         "id": "ev_Vu8osWnqBh",
         "workspaceId": "wk_rVKn8z2mQD",
         "createdAt": "2026-05-02T03:13:40.224513800",
-        "updatedAt": "2026-05-02T03:14:42.445141300",
+        "updatedAt": "2026-05-02T16:58:30.064417700",
         "name": "Global Variables",
         "public": false,
         "base": true,
@@ -37,7 +37,7 @@
           {
             "enabled": true,
             "name": "baseUrl",
-            "value": "http://localhost:20000/sweetmedical/v1/",
+            "value": "http://localhost:20000/sweetmedical/v1",
             "id": "icZ2RvgeSh"
           }
         ],
@@ -505,13 +505,13 @@
         "model": "http_request",
         "id": "rq_59SNVFDLAD",
         "createdAt": "2026-05-02T03:30:00.525213",
-        "updatedAt": "2026-05-02T07:15:30.633697100",
+        "updatedAt": "2026-05-02T17:32:37.751481600",
         "workspaceId": "wk_rVKn8z2mQD",
         "folderId": "fl_MR8mnNShWz",
         "authentication": {},
         "authenticationType": null,
         "body": {
-          "text": "{\n  \"medico\": 1,\n  \"sede\": \"san_miguel\",\n  \"fechaHora\": \"2026-05-15T15:30:00Z\",\n  \"duracion\": \"T00:30:00\", // VERIFICAR SI ES CORRECTO\n  \"especialidad\": \"kinesiologia\",\n  \"practica\": \"terapia_fisica\",\n  \"costo\": 10000\n  // fechaCreacion, el estado, el historial (vacio) y costo (en caso de necesitar calcular costos) se define en el service\n}\n\n"
+          "text": "{\n  \"medico\": 1,\n  \"sede\": \"san_miguel\",\n  \"fechaHora\": \"2026-05-15T15:30:00Z\",\n  \"duracion\": \"00:30:00\", // VERIFICAR SI ES CORRECTO\n  \"especialidad\": \"kinesiologia\",\n  \"practica\": \"terapia_fisica\",\n  \"costo\": 10000\n  // fechaCreacion, el estado, el historial (vacio) y costo (en caso de necesitar calcular costos) se define en el service\n}\n\n"
         },
         "bodyType": "application/json",
         "description": "",
@@ -526,14 +526,14 @@
         "method": "POST",
         "name": "/ - ALTA",
         "sortPriority": 1000.0,
-        "url": "${[ baseUrl ]}/turnos/",
+        "url": "${[ baseUrl ]}/turnos",
         "urlParameters": []
       },
       {
         "model": "http_request",
         "id": "rq_Ac5WNgyfNj",
         "createdAt": "2026-05-02T03:23:16.235067400",
-        "updatedAt": "2026-05-02T04:05:27.789864700",
+        "updatedAt": "2026-05-02T17:34:18.499792300",
         "workspaceId": "wk_rVKn8z2mQD",
         "folderId": "fl_MR8mnNShWz",
         "authentication": {},
@@ -605,7 +605,7 @@
             "enabled": true,
             "name": "",
             "value": "",
-            "id": "SJ20Hit0EJ"
+            "id": "w2VhcCZdYr"
           }
         ]
       },

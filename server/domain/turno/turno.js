@@ -13,6 +13,7 @@ export const turnoSchema = z.object({
   paciente: pacienteSchema,
   fechaHora: z.coerce.date(),
   fechaCreacion: z.coerce.date(),
+  duracion: z.coerce.date(),
   sede: sedeSchema,
   practica: practicaSchema,
   especialidad: especialidadSchema,
@@ -27,6 +28,7 @@ export class Turno {
   paciente = null;
   fechaHora;
   fechaCreacion;
+  duracion;
   sede;
   practica;
   especialidad;

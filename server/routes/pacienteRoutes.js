@@ -6,7 +6,7 @@ const PATH = "/pacientes"
 const router = express.Router()
 
 router.route(PATH+"/:pacienteId/turnos")
-    .get((req, res, next) => {pacienteController.encontrarTurnos(req, res, next)})
+    .get((req, res, next) => {pacienteController.buscarTurnos(req, res, next)})
 
 
 export default router

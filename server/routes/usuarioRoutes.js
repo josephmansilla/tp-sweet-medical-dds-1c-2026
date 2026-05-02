@@ -1,12 +1,12 @@
 import express from "express"
-import { NotificacionController } from "../controllers/controllerNotificaciones.js"
+import {UsuarioController} from "../controllers/controllerUsuarios.js";
 
-const notificacionController = new NotificacionController()
+const usuarioController = new UsuarioController()
 
 const PATH = "/usuarios"
 const router = express.Router()
 
-router.route(PATH+"/:notificacionId")
-    .patch((req, res, next) => {notificacionController.marcarLeido(req, res, next)})
+router.route(PATH+"/:usuarioId/notificaciones")
+    .get((req, res, next) => {usuarioController.buscarNotificaciones(req, res, next)})
 
 export default router

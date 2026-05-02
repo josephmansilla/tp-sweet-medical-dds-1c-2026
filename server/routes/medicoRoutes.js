@@ -7,8 +7,11 @@ const PATH = "/medicos"
 const router = express.Router()
 
 router.route(PATH+"/:medicoId/disponibilidades")
-    .get((req, res, next) => {medicoController.encontrarDisponbilidad(req, res, next)})
-    .post((req, res, next) => {medicoController.encontrarDisponbilidad(req, res, next)})
+    .get((req, res, next) => {medicoController.buscarDisponbilidades(req, res, next)})
+    .post((req, res, next) => {medicoController.agregarDisponbilidad(req, res, next)})
+
+router.route(PATH+"/:medicoId/disponibilidades/:disponibilidadId")
+    .delete((req, res, next) => {medicoController.eliminarDisponbilidad(req, res, next)})
 
 router.route(PATH+"/:medicoId/especialidades")
     .post((req, res, next) => {medicoController.agregarEspecialidad(req, res, next)})

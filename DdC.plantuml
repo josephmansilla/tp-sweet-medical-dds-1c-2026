@@ -117,6 +117,8 @@ class Turno {
 - medico: Medico
 - paciente: Paciente
 - fechaHora: DateTime
+-fechaCreacion: DateTime
+-duracion: DateTime
 - sede: Sede
 - practica: Practica
 - estado: EstadoTurnoEnum

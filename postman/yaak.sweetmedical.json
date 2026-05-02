@@ -1,0 +1,656 @@
+{
+  "yaakVersion": "2026.3.1",
+  "yaakSchema": 4,
+  "timestamp": "2026-05-02T04:32:55.388076400",
+  "resources": {
+    "workspaces": [
+      {
+        "model": "workspace",
+        "id": "wk_rVKn8z2mQD",
+        "createdAt": "2026-05-02T03:13:40.090524300",
+        "updatedAt": "2026-05-02T03:13:40.090525200",
+        "authentication": {},
+        "authenticationType": null,
+        "description": "",
+        "headers": [],
+        "name": "sweetmedical",
+        "encryptionKeyChallenge": null,
+        "settingValidateCertificates": true,
+        "settingFollowRedirects": true,
+        "settingRequestTimeout": 0,
+        "settingDnsOverrides": []
+      }
+    ],
+    "environments": [
+      {
+        "model": "environment",
+        "id": "ev_Vu8osWnqBh",
+        "workspaceId": "wk_rVKn8z2mQD",
+        "createdAt": "2026-05-02T03:13:40.224513800",
+        "updatedAt": "2026-05-02T03:14:42.445141300",
+        "name": "Global Variables",
+        "public": false,
+        "base": true,
+        "parentModel": "workspace",
+        "parentId": null,
+        "variables": [
+          {
+            "enabled": true,
+            "name": "baseUrl",
+            "value": "http://localhost:20000/sweetmedical/v1/",
+            "id": "icZ2RvgeSh"
+          }
+        ],
+        "color": null,
+        "sortPriority": 0.0
+      }
+    ],
+    "folders": [
+      {
+        "model": "folder",
+        "id": "fl_CiMQUXvPuF",
+        "createdAt": "2026-05-02T04:15:02.171725400",
+        "updatedAt": "2026-05-02T04:15:02.171725900",
+        "workspaceId": "wk_rVKn8z2mQD",
+        "folderId": "fl_nYEKFsbbKt",
+        "authentication": {},
+        "authenticationType": null,
+        "description": "",
+        "headers": [],
+        "name": "especialidades",
+        "sortPriority": -1777695302161.0
+      },
+      {
+        "model": "folder",
+        "id": "fl_sJteadnHgj",
+        "createdAt": "2026-05-02T03:22:57.075116200",
+        "updatedAt": "2026-05-02T03:46:23.473135800",
+        "workspaceId": "wk_rVKn8z2mQD",
+        "folderId": null,
+        "authentication": {},
+        "authenticationType": null,
+        "description": "",
+        "headers": [],
+        "name": "Pacientes",
+        "sortPriority": -1777692177072.0
+      },
+      {
+        "model": "folder",
+        "id": "fl_nYEKFsbbKt",
+        "createdAt": "2026-05-02T03:22:51.927699900",
+        "updatedAt": "2026-05-02T03:46:16.223262200",
+        "workspaceId": "wk_rVKn8z2mQD",
+        "folderId": null,
+        "authentication": {},
+        "authenticationType": null,
+        "description": "",
+        "headers": [],
+        "name": "Medicos",
+        "sortPriority": -1777692171926.0
+      },
+      {
+        "model": "folder",
+        "id": "fl_MR8mnNShWz",
+        "createdAt": "2026-05-02T03:22:47.743015800",
+        "updatedAt": "2026-05-02T03:46:04.892467200",
+        "workspaceId": "wk_rVKn8z2mQD",
+        "folderId": null,
+        "authentication": {},
+        "authenticationType": null,
+        "description": "",
+        "headers": [],
+        "name": "Turnos",
+        "sortPriority": -1777692167740.0
+      },
+      {
+        "model": "folder",
+        "id": "fl_2ApsuhxXTj",
+        "createdAt": "2026-05-02T03:22:22.382078800",
+        "updatedAt": "2026-05-02T03:46:29.157383600",
+        "workspaceId": "wk_rVKn8z2mQD",
+        "folderId": null,
+        "authentication": {},
+        "authenticationType": null,
+        "description": "",
+        "headers": [],
+        "name": "Usuarios",
+        "sortPriority": -1777692142378.0
+      },
+      {
+        "model": "folder",
+        "id": "fl_kcfUkcMbNd",
+        "createdAt": "2026-05-02T03:15:33.303810100",
+        "updatedAt": "2026-05-02T03:46:33.453198500",
+        "workspaceId": "wk_rVKn8z2mQD",
+        "folderId": null,
+        "authentication": {},
+        "authenticationType": null,
+        "description": "",
+        "headers": [],
+        "name": "Notificaciones",
+        "sortPriority": -1777691733297.0
+      }
+    ],
+    "httpRequests": [
+      {
+        "model": "http_request",
+        "id": "rq_6Z2uQiqgif",
+        "createdAt": "2026-05-02T04:31:24.438801300",
+        "updatedAt": "2026-05-02T04:32:12.542322900",
+        "workspaceId": "wk_rVKn8z2mQD",
+        "folderId": "fl_CiMQUXvPuF",
+        "authentication": {},
+        "authenticationType": null,
+        "body": {
+          "text": ""
+        },
+        "bodyType": "application/json",
+        "description": "",
+        "headers": [
+          {
+            "enabled": true,
+            "name": "Content-Type",
+            "value": "application/json",
+            "id": "wrKmATD8jf"
+          }
+        ],
+        "method": "DELETE",
+        "name": ":id/especialidades/:id - BORRAR ESPECIALIDAD",
+        "sortPriority": -1777691749231.996,
+        "url": "${[ baseUrl ]}/:medicoId/especialidades/:especialidadId",
+        "urlParameters": []
+      },
+      {
+        "model": "http_request",
+        "id": "rq_mhMvxvj2Wr",
+        "createdAt": "2026-05-02T04:30:00.694481300",
+        "updatedAt": "2026-05-02T04:31:43.705515100",
+        "workspaceId": "wk_rVKn8z2mQD",
+        "folderId": "fl_CiMQUXvPuF",
+        "authentication": {},
+        "authenticationType": null,
+        "body": {
+          "text": "{\n  \"nombre\": \"oftalmologia\",\n  \"descripcion\": \"estudio de ojos\"\n}"
+        },
+        "bodyType": "application/json",
+        "description": "",
+        "headers": [
+          {
+            "enabled": true,
+            "name": "Content-Type",
+            "value": "application/json",
+            "id": "wrKmATD8jf"
+          }
+        ],
+        "method": "PUT",
+        "name": ":id/especialidades/:id - MODIFICAR ESPECIALIDAD",
+        "sortPriority": -1777691749231.997,
+        "url": "${[ baseUrl ]}/:medicoId/especialidades/:especialidadId",
+        "urlParameters": []
+      },
+      {
+        "model": "http_request",
+        "id": "rq_GzsvZSb4to",
+        "createdAt": "2026-05-02T04:27:07.575029",
+        "updatedAt": "2026-05-02T04:28:57.210095900",
+        "workspaceId": "wk_rVKn8z2mQD",
+        "folderId": "fl_CiMQUXvPuF",
+        "authentication": {},
+        "authenticationType": null,
+        "body": {
+          "text": "{\n  \"nombre\": \"oftalmologia\",\n  \"descripcion\": \"estudio de ojos\"\n}"
+        },
+        "bodyType": "application/json",
+        "description": "",
+        "headers": [
+          {
+            "enabled": true,
+            "name": "Content-Type",
+            "value": "application/json",
+            "id": "wrKmATD8jf"
+          }
+        ],
+        "method": "POST",
+        "name": ":id/especialidades - AGREGAR ESPECIALIDAD",
+        "sortPriority": -1777691749231.998,
+        "url": "${[ baseUrl ]}/:medicoId/especialidades",
+        "urlParameters": []
+      },
+      {
+        "model": "http_request",
+        "id": "rq_ZQtbHGkWUH",
+        "createdAt": "2026-05-02T04:22:06.178528200",
+        "updatedAt": "2026-05-02T04:23:24.941444900",
+        "workspaceId": "wk_rVKn8z2mQD",
+        "folderId": "fl_nYEKFsbbKt",
+        "authentication": {},
+        "authenticationType": null,
+        "body": {},
+        "bodyType": null,
+        "description": "",
+        "headers": [],
+        "method": "GET",
+        "name": ":id/disponbilidades/:id - BORRAR DISPONIBILIDAD",
+        "sortPriority": -1777691749231.998,
+        "url": "${[ baseUrl ]}/medicos/:medicoId/disponbilidades/:disponbilidadId",
+        "urlParameters": []
+      },
+      {
+        "model": "http_request",
+        "id": "rq_tiA6ysXdy9",
+        "createdAt": "2026-05-02T04:16:18.089901",
+        "updatedAt": "2026-05-02T04:26:34.481006800",
+        "workspaceId": "wk_rVKn8z2mQD",
+        "folderId": "fl_nYEKFsbbKt",
+        "authentication": {},
+        "authenticationType": null,
+        "body": {
+          "text": "{\n  \"diaSemana\": \"lunes\",\n  \"horaDesde\": \"08:00:00\",\n  \"horaHasta\": \"17:00:00\"\n}"
+        },
+        "bodyType": "application/json",
+        "description": "",
+        "headers": [
+          {
+            "enabled": true,
+            "name": "Content-Type",
+            "value": "application/json",
+            "id": "fqamCwEf3b"
+          }
+        ],
+        "method": "POST",
+        "name": ":id/disponbilidades - AGREGAR DISPONIBILIDAD",
+        "sortPriority": -1777691749231.998,
+        "url": "${[ baseUrl ]}/medicos/:medicoId/disponbilidades",
+        "urlParameters": []
+      },
+      {
+        "model": "http_request",
+        "id": "rq_aHSG6Jon3b",
+        "createdAt": "2026-05-02T04:15:07.819042500",
+        "updatedAt": "2026-05-02T04:23:34.412256600",
+        "workspaceId": "wk_rVKn8z2mQD",
+        "folderId": "fl_nYEKFsbbKt",
+        "authentication": {},
+        "authenticationType": null,
+        "body": {},
+        "bodyType": null,
+        "description": "",
+        "headers": [],
+        "method": "GET",
+        "name": ":id/disponbilidades - BUSCAR DISPONIBILIDADES",
+        "sortPriority": -1185127832821.332,
+        "url": "${[ baseUrl ]}/medicos/:medicoId/disponbilidades",
+        "urlParameters": []
+      },
+      {
+        "model": "http_request",
+        "id": "rq_u9hAtYgqfG",
+        "createdAt": "2026-05-02T04:13:31.983436500",
+        "updatedAt": "2026-05-02T04:14:23.502277100",
+        "workspaceId": "wk_rVKn8z2mQD",
+        "folderId": "fl_sJteadnHgj",
+        "authentication": {},
+        "authenticationType": null,
+        "body": {},
+        "bodyType": null,
+        "description": "",
+        "headers": [],
+        "method": "GET",
+        "name": "/:id/turnos - BUSCAR TURNOS",
+        "sortPriority": -1777691749231.999,
+        "url": "${[ baseUrl ]}/pacientes/:pacienteId/turnos",
+        "urlParameters": []
+      },
+      {
+        "model": "http_request",
+        "id": "rq_ziKFMeqnar",
+        "createdAt": "2026-05-02T04:05:40.268522200",
+        "updatedAt": "2026-05-02T04:05:49.137895300",
+        "workspaceId": "wk_rVKn8z2mQD",
+        "folderId": "fl_2ApsuhxXTj",
+        "authentication": {},
+        "authenticationType": null,
+        "body": {},
+        "bodyType": null,
+        "description": "",
+        "headers": [],
+        "method": "GET",
+        "name": "/:id/notificaciones - NO LEIDAS",
+        "sortPriority": -1777691749231.999,
+        "url": "${[ baseUrl ]}/usaurios/:usuarioId/notificaciones",
+        "urlParameters": [
+          {
+            "enabled": true,
+            "name": ":usuarioId",
+            "value": "",
+            "id": "895jNG8zvs"
+          },
+          {
+            "enabled": true,
+            "name": "leidas",
+            "value": "false",
+            "id": "5AHIhHS4T9"
+          },
+          {
+            "enabled": false,
+            "name": "page",
+            "value": "1",
+            "id": "SxXy0HMmzK"
+          },
+          {
+            "enabled": true,
+            "name": "",
+            "value": "",
+            "id": "5GghQhP84j"
+          }
+        ]
+      },
+      {
+        "model": "http_request",
+        "id": "rq_itgshS5Maq",
+        "createdAt": "2026-05-02T03:49:52.980809400",
+        "updatedAt": "2026-05-02T04:05:36.387183600",
+        "workspaceId": "wk_rVKn8z2mQD",
+        "folderId": "fl_2ApsuhxXTj",
+        "authentication": {},
+        "authenticationType": null,
+        "body": {},
+        "bodyType": null,
+        "description": "",
+        "headers": [],
+        "method": "GET",
+        "name": "/:id/notificaciones - LEIDAS",
+        "sortPriority": -1777691749232.0,
+        "url": "${[ baseUrl ]}/usaurios/:usuarioId/notificaciones",
+        "urlParameters": [
+          {
+            "enabled": true,
+            "name": ":usuarioId",
+            "value": "",
+            "id": "895jNG8zvs"
+          },
+          {
+            "enabled": true,
+            "name": "leidas",
+            "value": "true",
+            "id": "5AHIhHS4T9"
+          },
+          {
+            "enabled": false,
+            "name": "page",
+            "value": "1",
+            "id": "SxXy0HMmzK"
+          },
+          {
+            "enabled": true,
+            "name": "",
+            "value": "",
+            "id": "mVqPu9fHDw"
+          }
+        ]
+      },
+      {
+        "model": "http_request",
+        "id": "rq_VzvczRX8qd",
+        "createdAt": "2026-05-02T03:44:53.825367600",
+        "updatedAt": "2026-05-02T03:46:00.088198500",
+        "workspaceId": "wk_rVKn8z2mQD",
+        "folderId": "fl_MR8mnNShWz",
+        "authentication": {},
+        "authenticationType": null,
+        "body": {
+          "text": "{\n  \"estado\": \"RESERVADO\",\n  \"Fecha\": \"2026-05-15T15:30:00Z\"\n}"
+        },
+        "bodyType": "application/json",
+        "description": "",
+        "headers": [
+          {
+            "enabled": true,
+            "name": "Content-Type",
+            "value": "application/json",
+            "id": "TWUkntZcnH"
+          }
+        ],
+        "method": "PATCH",
+        "name": "/:id - RESERVAR",
+        "sortPriority": 3000.001,
+        "url": "${[ baseUrl ]}/turnos/:turnoId",
+        "urlParameters": []
+      },
+      {
+        "model": "http_request",
+        "id": "rq_5WjcV8KRsT",
+        "createdAt": "2026-05-02T03:43:35.785883700",
+        "updatedAt": "2026-05-02T03:46:41.067968800",
+        "workspaceId": "wk_rVKn8z2mQD",
+        "folderId": "fl_MR8mnNShWz",
+        "authentication": {},
+        "authenticationType": null,
+        "body": {
+          "text": "{\n  \"estado\": \"CANCELADO\",\n  \"motivoCancelacion\": \"Me surgió un viaje\"\n}"
+        },
+        "bodyType": "application/json",
+        "description": "",
+        "headers": [
+          {
+            "enabled": true,
+            "name": "Content-Type",
+            "value": "application/json",
+            "id": "TWUkntZcnH"
+          }
+        ],
+        "method": "PATCH",
+        "name": "/:id - CANCELADO",
+        "sortPriority": 4000.0,
+        "url": "${[ baseUrl ]}/turnos/:turnoId",
+        "urlParameters": []
+      },
+      {
+        "model": "http_request",
+        "id": "rq_4bV3HbD24a",
+        "createdAt": "2026-05-02T03:42:28.541526700",
+        "updatedAt": "2026-05-02T03:46:52.743030200",
+        "workspaceId": "wk_rVKn8z2mQD",
+        "folderId": "fl_MR8mnNShWz",
+        "authentication": {},
+        "authenticationType": null,
+        "body": {
+          "text": "{\n  \"estado\": \"PENDIENTE_CONFIRMACION_FECHA\",\n  \"nuevaFechaSugerida\": \"2026-05-15T15:30:00Z\"\n}"
+        },
+        "bodyType": "application/json",
+        "description": "",
+        "headers": [
+          {
+            "enabled": true,
+            "name": "Content-Type",
+            "value": "application/json",
+            "id": "TWUkntZcnH"
+          }
+        ],
+        "method": "PATCH",
+        "name": "/:id - CAMBIO FECHA",
+        "sortPriority": 3000.0,
+        "url": "${[ baseUrl ]}/turnos/:turnoId",
+        "urlParameters": []
+      },
+      {
+        "model": "http_request",
+        "id": "rq_a89SbJ2zGu",
+        "createdAt": "2026-05-02T03:39:34.639698100",
+        "updatedAt": "2026-05-02T03:46:57.705757100",
+        "workspaceId": "wk_rVKn8z2mQD",
+        "folderId": "fl_MR8mnNShWz",
+        "authentication": {},
+        "authenticationType": null,
+        "body": {
+          "text": "{\n  \"estado\": \"REALIZADO\"\n}"
+        },
+        "bodyType": "application/json",
+        "description": "",
+        "headers": [
+          {
+            "enabled": true,
+            "name": "Content-Type",
+            "value": "application/json",
+            "id": "DgRaPiV8JA"
+          }
+        ],
+        "method": "PATCH",
+        "name": "/:id - REALIZADO",
+        "sortPriority": 2000.0,
+        "url": "${[ baseUrl ]}/turnos/:turnoId",
+        "urlParameters": []
+      },
+      {
+        "model": "http_request",
+        "id": "rq_59SNVFDLAD",
+        "createdAt": "2026-05-02T03:30:00.525213",
+        "updatedAt": "2026-05-02T03:47:41.519468400",
+        "workspaceId": "wk_rVKn8z2mQD",
+        "folderId": "fl_MR8mnNShWz",
+        "authentication": {},
+        "authenticationType": null,
+        "body": {
+          "text": "{\n  \"medico\": 1,\n  \"sede\": 1,\n  \"fechaHora\": \"2026-05-15T15:30:00Z\",\n  \"practica\": 1,\n  \"especialidad\": 1,\n  \"costo\": 10000\n  // fechaCreacion, el estado, el historial (vacio) y costo (en caso de necesitar calcular costos) se define en el service\n}\n\n"
+        },
+        "bodyType": "application/json",
+        "description": "",
+        "headers": [
+          {
+            "enabled": true,
+            "name": "Content-Type",
+            "value": "application/json",
+            "id": "8HJdJy267u"
+          }
+        ],
+        "method": "POST",
+        "name": "/ - ALTA",
+        "sortPriority": 1000.0,
+        "url": "${[ baseUrl ]}/turnos/",
+        "urlParameters": []
+      },
+      {
+        "model": "http_request",
+        "id": "rq_Ac5WNgyfNj",
+        "createdAt": "2026-05-02T03:23:16.235067400",
+        "updatedAt": "2026-05-02T04:05:27.789864700",
+        "workspaceId": "wk_rVKn8z2mQD",
+        "folderId": "fl_MR8mnNShWz",
+        "authentication": {},
+        "authenticationType": null,
+        "body": {},
+        "bodyType": null,
+        "description": "",
+        "headers": [],
+        "method": "GET",
+        "name": "/disponibles - BUSQUEDA TURNO",
+        "sortPriority": 0.0,
+        "url": "${[ baseUrl ]}/turnos/disponibles",
+        "urlParameters": [
+          {
+            "enabled": true,
+            "name": "medico",
+            "value": "1",
+            "id": "hdNenB9vEY"
+          },
+          {
+            "enabled": true,
+            "name": "especialidad",
+            "value": "cardiologia",
+            "id": "xsbGzInE27"
+          },
+          {
+            "enabled": true,
+            "name": "practica",
+            "value": "electrocardiograma",
+            "id": "BMrb0ZErkX"
+          },
+          {
+            "enabled": true,
+            "name": "sede",
+            "value": "san_miguel",
+            "id": "P9czYV9Bzq"
+          },
+          {
+            "enabled": true,
+            "name": "fecha_desde",
+            "value": "2026-05-04",
+            "id": "ZU7jEtUXyM"
+          },
+          {
+            "enabled": true,
+            "name": "fecha_hasta",
+            "value": "2026-05-11",
+            "id": "XzDFTMG5mX"
+          },
+          {
+            "enabled": true,
+            "name": "page",
+            "value": "1",
+            "id": "yhuUdYxymC"
+          },
+          {
+            "enabled": true,
+            "name": "sort_by",
+            "value": "costo",
+            "id": "D7etyfPf0e"
+          },
+          {
+            "enabled": true,
+            "name": "order",
+            "value": "asc",
+            "id": "3ezJ8j5wva"
+          },
+          {
+            "enabled": true,
+            "name": "",
+            "value": "",
+            "id": "SJ20Hit0EJ"
+          }
+        ]
+      },
+      {
+        "model": "http_request",
+        "id": "rq_D2rgwNV9uE",
+        "createdAt": "2026-05-02T03:15:49.235461300",
+        "updatedAt": "2026-05-02T03:48:18.157989800",
+        "workspaceId": "wk_rVKn8z2mQD",
+        "folderId": "fl_kcfUkcMbNd",
+        "authentication": {},
+        "authenticationType": null,
+        "body": {
+          "form": [
+            {
+              "enabled": true,
+              "name": "leida",
+              "value": "true"
+            },
+            {
+              "enabled": true,
+              "name": "",
+              "value": ""
+            }
+          ],
+          "text": "{\n  \"leida\": \"true\"\n}"
+        },
+        "bodyType": "application/json",
+        "description": "",
+        "headers": [
+          {
+            "enabled": true,
+            "name": "Content-Type",
+            "value": "application/json",
+            "id": "z8bcnf7mv6"
+          }
+        ],
+        "method": "PATCH",
+        "name": "/:id - MARCAR LEIDA",
+        "sortPriority": -1777691749232.0,
+        "url": "${[ baseUrl ]}/notificaciones/:notificacionId",
+        "urlParameters": []
+      }
+    ],
+    "grpcRequests": [],
+    "websocketRequests": []
+  }
+}

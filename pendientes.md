@@ -1,2 +1,2 @@
-completar el dominio
-hacer funcionar el health check
+como modelar disponbilidades, obra sociales
+especialidades sedes etc

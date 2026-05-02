@@ -3,10 +3,9 @@ import {UsuarioController} from "../controllers/controllerUsuarios.js";
 
 const usuarioController = new UsuarioController()
 
-const PATH = "/usuarios"
 const router = express.Router()
 
-router.route(PATH+"/:usuarioId/notificaciones")
+router.route("/:usuarioId/notificaciones")
     .get((req, res, next) => {usuarioController.buscarNotificaciones(req, res, next)})
 
 export default router

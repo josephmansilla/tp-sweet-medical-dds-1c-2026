@@ -3,10 +3,9 @@ import { NotificacionController } from "../controllers/controllerNotificaciones.
 
 const notificacionController = new NotificacionController()
 
-const PATH = "/notificaciones"
 const router = express.Router()
 
-router.route(PATH+"/:notificacionId")
+router.route("/:notificacionId")
     .patch((req, res, next) => {notificacionController.modificarNotificacion(req, res, next)})
 
 export default router

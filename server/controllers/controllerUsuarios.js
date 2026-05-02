@@ -11,9 +11,8 @@ export class UsuarioController {
   buscarNotificaciones = async (req, res, next) => {
     try {
       const paginacion = this.extraerPaginacion(req.query)
-
-      const { usuarioId } = req.params;
-      const resultado = this.usuarioService.buscarNotificaciones(usuarioId, { ...paginacion })
+      const id = this.parsearId(req.params.id)
+      const resultado = this.usuarioService.buscarNotificaciones(id, { ...paginacion })
 
       return res.status(200).json({
         status: "success",

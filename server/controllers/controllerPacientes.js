@@ -8,7 +8,15 @@ export class PacienteController {
     this.pacienteService = pacienteService;
   }
 
-  buscarTurnos = async (req, res, next) => {}
+  buscarTurnos = async (req, res, next) => {
+    try {
+      const id = this.parsearId(req.params.id)
+      const historial = this.pacienteService.obtenerHistorial(id)
+      return res.status(200).json({ status: "success", data: historial })
+    } catch (error) {
+      return next(error)
+    }
+  }
 
   extraerPaginacion(query) {
     const numeroPagina = query?.page === undefined ? 1 : Number(query.page)

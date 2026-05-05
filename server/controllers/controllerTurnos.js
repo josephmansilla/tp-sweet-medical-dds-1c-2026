@@ -1,5 +1,6 @@
 import {TurnoService} from "../services/serviceTurnos.js";
 import {BadRequestError} from "../errors/appError.js";
+import {turnoSchema} from "../domain/turno/turno.js";
 
 export class TurnoController {
   constructor({
@@ -8,15 +9,23 @@ export class TurnoController {
     this.turnoService= turnoService;
   }
 
-  generarTurno = async (req, res, next) => {
+  crearTurno = async (req, res, next) => {
     try {
-      const datosTurno = this.extraerYValidarBodyTurno(req.body)
-      const turnoCreado = this.turnoService.crear(datosTurno)
+      const result = turnoSchema.safeParse(req.body)
+
+      if(!result.success){
+        return res.status(400).json(result.error)
+      }
+
+      //validacion solapacion turnos
+      const turnoCreado = this.turnoService.crear(result.data)
+
       return res.status(201).json({ status: "success", data: turnoCreado })
     } catch (error) {
       return next(error)
     }
   }
+
   modificarTurno = async (req, res, next) => {
     try {
       const id = this.parsearId(req.params.id)

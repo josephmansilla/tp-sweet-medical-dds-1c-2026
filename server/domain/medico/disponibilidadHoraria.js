@@ -3,8 +3,8 @@ import {DiaSemanaEnumValores} from "./diaSemanaEnum.js";
 
 export const disponibilidadHorariaSchema = z.object({
   diaSemana: z.enum(DiaSemanaEnumValores),
-  horaDesde: z.coerce.date(),
-  horaHasta: z.coerce.date(),
+  horaDesde: z.iso.time(),
+  horaHasta: z.iso.time(),
 });
 
 export class DisponbilidadHoraria {

@@ -7,8 +7,8 @@ export const notificacionSchema = z.object({
   emisor: usuarioSchema,
   mensaje: z.string().min(4).max(1000),
   leida: z.stringbool(),
-  horaEntrega: z.coerce.date(),
-  horaLeida: z.coerce.date(),
+  horaEntrega: z.iso.time(),
+  horaLeida: z.iso.time(),
 });
 
 export class Notificacion {

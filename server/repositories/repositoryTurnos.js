@@ -5,6 +5,8 @@ export class TurnoRepository {
   constructor() {
     this.turnos = {}
     this.nextId = 1
+    this.disparadores = []
+    this.nextDisparadorId = 1
   }
   obtenerTodos() {
     return Object.values(this.turnos).filter((turno) => !turno.eliminado)
@@ -79,6 +81,18 @@ export class TurnoRepository {
 
     return turno
   }
+
+  guardarPeriocidadDisparador(periocidad) {
+    const disparador = {
+      id: this.nextDisparadorId++,
+      periocidad: periocidad.trim(),
+      fechaRegistro: new Date().toISOString()
+    }
+
+    this.disparadores.push(disparador)
+    return disparador
+  }
+  
   obtenerPorId(id, { incluirEliminados = false } = {}) {
     this.validarId(id)
     const turno = this.turnos[id] ?? null

@@ -34,6 +34,11 @@ export class TurnoService {
     if (!turno) { throw new NotFoundError("Producto no encontrado") }
     return turno
   }
+
+  disparadorTurnos(periocidad) {
+    return this.turnoRepository.guardarPeriocidadDisparador(periocidad)
+  }
+
   crear(datosTurno) {
     this.validarDatosTurno(datosTurno)
 

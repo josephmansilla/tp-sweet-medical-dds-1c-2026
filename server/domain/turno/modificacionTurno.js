@@ -4,7 +4,7 @@ import {EstadoTurnoEnumValores} from "../turno/estadoTurnoEnum.js";
 
 export const modificacionTurnoSchema = z.object({
   estadoAnterior: z.enum(EstadoTurnoEnumValores),
-  fechaModificacion: z.coerce.date(),
+  fechaModificacion: z.iso.datetime(),
   motivo: z.string().min(2).max(40),
   turnoID: z.number().nonnegative(), // ID DDEL TURNO
 });

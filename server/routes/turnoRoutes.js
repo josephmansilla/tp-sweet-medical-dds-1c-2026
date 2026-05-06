@@ -2,7 +2,6 @@ import express from "express"
 import { TurnoController } from "../controllers/controllerTurnos.js"
 
 const turnoController = new TurnoController()
-const generadorTurno = new GeneradorTurno()
 
 const router = express.Router()
 
@@ -18,7 +17,7 @@ router.route("/:turnoId")
     // para cambiar la fecha (requiere confirmacion), cancelar el turno (1hora de anticipacion), marcar como realizado, reservarTurno
 
 router.route("/disparador")
-    .post((req, res, next) => {generadorTurno.generarTurnos(req, res, next)})
+    .post((req, res, next) => {turnoController.disparadorTurnos(req, res, next)})
 
 
 export default router

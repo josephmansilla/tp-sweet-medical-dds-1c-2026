@@ -59,6 +59,22 @@ export class TurnoController {
     }
   }
 
+  disparadorTurnos = async (req, res, next) => {
+    try {
+      const { periocidad } = req.body
+
+      if (typeof periocidad !== "string" || periocidad.trim().length === 0) {
+        throw new BadRequestError("La periocidad es obligatoria y debe ser un string no vacío")
+      }
+
+      const resultado = this.turnoService.disparadorTurnos(periocidad.trim())
+
+      return res.status(201).json({ status: "success", data: resultado })
+    } catch (error) {
+      return next(error)
+    }
+  }
+
   extraerYValidarBodyTurno(body) {
     if (!body || typeof body !== "object" || Array.isArray(body)) {
       throw new BadRequestError("El cuerpo de la request es inválido")

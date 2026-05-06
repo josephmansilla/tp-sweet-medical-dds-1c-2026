@@ -35,6 +35,10 @@ export class TurnoService {
     return turno
   }
 
+  disparadorTurnos(periocidad) {
+    return this.turnoRepository.guardarPeriocidadDisparador(periocidad)
+  }
+
   crear(datosTurno) {
     this.validarDatosTurno(datosTurno)
 

@@ -1,0 +1,329 @@
+openapi: 3.0.3
+info:
+  title: Sweet Medical API
+  version: 1.0.0
+  description: API para gestión de turnos, médicos, pacientes, notificaciones y usuarios.
+servers:
+  - url: http://localhost:20000
+    description: Servidor local
+paths:
+  /healthCheck:
+    get:
+      summary: Verificar estado del servidor
+      tags:
+        - Salud
+      responses:
+        '200':
+          description: Servidor en funcionamiento
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthCheckResponse'
+  /sweetmedical/v1/turnos/disparador:
+    post:
+      summary: Generar turnos según una periocidad
+      tags:
+        - Turnos
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DisparadorRequest'
+      responses:
+        '201':
+          description: Disparador creado correctamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DisparadorResponse'
+        '400':
+          description: Error de validación de la request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /sweetmedical/v1/turnos/disponibles:
+    get:
+      summary: Obtener turnos disponibles
+      tags:
+        - Turnos
+      responses:
+        '200':
+          description: Listado de turnos disponibles
+          content:
+            application/json:
+              schema:
+                type: object
+  /sweetmedical/v1/turnos:
+    post:
+      summary: Crear un nuevo turno
+      tags:
+        - Turnos
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '201':
+          description: Turno creado
+          content:
+            application/json:
+              schema:
+                type: object
+  /sweetmedical/v1/turnos/{turnoId}:
+    patch:
+      summary: Modificar un turno existente
+      tags:
+        - Turnos
+      parameters:
+        - $ref: '#/components/parameters/TurnoId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Turno actualizado
+          content:
+            application/json:
+              schema:
+                type: object
+  /sweetmedical/v1/usuarios/{usuarioId}/notificaciones:
+    get:
+      summary: Buscar notificaciones de un usuario
+      tags:
+        - Usuarios
+      parameters:
+        - $ref: '#/components/parameters/UsuarioId'
+      responses:
+        '200':
+          description: Notificaciones del usuario
+          content:
+            application/json:
+              schema:
+                type: object
+  /sweetmedical/v1/pacientes/{pacienteId}/turnos:
+    get:
+      summary: Buscar turnos de un paciente
+      tags:
+        - Pacientes
+      parameters:
+        - $ref: '#/components/parameters/PacienteId'
+      responses:
+        '200':
+          description: Turnos del paciente
+          content:
+            application/json:
+              schema:
+                type: object
+  /sweetmedical/v1/medicos/{medicoId}/disponibilidades:
+    get:
+      summary: Listar disponibilidades de un médico
+      tags:
+        - Médicos
+      parameters:
+        - $ref: '#/components/parameters/MedicoId'
+      responses:
+        '200':
+          description: Disponibilidades del médico
+          content:
+            application/json:
+              schema:
+                type: object
+    post:
+      summary: Agregar disponibilidad a un médico
+      tags:
+        - Médicos
+      parameters:
+        - $ref: '#/components/parameters/MedicoId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Disponibilidad agregada
+          content:
+            application/json:
+              schema:
+                type: object
+  /sweetmedical/v1/medicos/{medicoId}/disponibilidades/{disponibilidadId}:
+    delete:
+      summary: Eliminar una disponibilidad de médico
+      tags:
+        - Médicos
+      parameters:
+        - $ref: '#/components/parameters/MedicoId'
+        - $ref: '#/components/parameters/DisponibilidadId'
+      responses:
+        '200':
+          description: Disponibilidad eliminada
+          content:
+            application/json:
+              schema:
+                type: object
+  /sweetmedical/v1/medicos/{medicoId}/especialidades:
+    post:
+      summary: Agregar una especialidad a un médico
+      tags:
+        - Médicos
+      parameters:
+        - $ref: '#/components/parameters/MedicoId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Especialidad agregada
+          content:
+            application/json:
+              schema:
+                type: object
+  /sweetmedical/v1/medicos/{medicoId}/especialidades/{especialidadId}:
+    put:
+      summary: Modificar una especialidad de médico
+      tags:
+        - Médicos
+      parameters:
+        - $ref: '#/components/parameters/MedicoId'
+        - $ref: '#/components/parameters/EspecialidadId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Especialidad modificada
+          content:
+            application/json:
+              schema:
+                type: object
+    delete:
+      summary: Eliminar una especialidad de médico
+      tags:
+        - Médicos
+      parameters:
+        - $ref: '#/components/parameters/MedicoId'
+        - $ref: '#/components/parameters/EspecialidadId'
+      responses:
+        '200':
+          description: Especialidad eliminada
+          content:
+            application/json:
+              schema:
+                type: object
+  /sweetmedical/v1/notificaciones/{notificacionId}:
+    patch:
+      summary: Modificar una notificación
+      tags:
+        - Notificaciones
+      parameters:
+        - $ref: '#/components/parameters/NotificacionId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Notificación modificada
+          content:
+            application/json:
+              schema:
+                type: object
+components:
+  parameters:
+    TurnoId:
+      name: turnoId
+      in: path
+      required: true
+      schema:
+        type: integer
+    UsuarioId:
+      name: usuarioId
+      in: path
+      required: true
+      schema:
+        type: integer
+    PacienteId:
+      name: pacienteId
+      in: path
+      required: true
+      schema:
+        type: integer
+    MedicoId:
+      name: medicoId
+      in: path
+      required: true
+      schema:
+        type: integer
+    DisponibilidadId:
+      name: disponibilidadId
+      in: path
+      required: true
+      schema:
+        type: integer
+    EspecialidadId:
+      name: especialidadId
+      in: path
+      required: true
+      schema:
+        type: integer
+    NotificacionId:
+      name: notificacionId
+      in: path
+      required: true
+      schema:
+        type: integer
+  schemas:
+    HealthCheckResponse:
+      type: object
+      properties:
+        mensaje:
+          type: string
+          example: Todo marcha bien!
+    DisparadorRequest:
+      type: object
+      properties:
+        periocidad:
+          type: string
+          example: semanal
+      required:
+        - periocidad
+    DisparadorResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: success
+        data:
+          type: object
+          properties:
+            id:
+              type: integer
+              example: 1
+            periocidad:
+              type: string
+              example: semanal
+            fechaRegistro:
+              type: string
+              format: date-time
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+          example: La periocidad es obligatoria y debe ser un string no vacío

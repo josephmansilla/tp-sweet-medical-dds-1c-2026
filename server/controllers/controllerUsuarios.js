@@ -12,7 +12,7 @@ export class UsuarioController {
     try {
       const paginacion = this.extraerPaginacion(req.query)
       const id = this.parsearId(req.params.id)
-      const resultado = this.usuarioService.buscarNotificaciones(id, { ...paginacion })
+      const resultado = this.usuarioService.buscarNotificaciones(id, {...paginacion})
 
       return res.status(200).json({
         status: "success",
@@ -36,13 +36,15 @@ export class UsuarioController {
     this.validarEnteroPositivo(numeroPagina, "page")
     this.validarEnteroPositivo(limitePorPagina, "limit")
 
-    return { numeroPagina, limitePorPagina }
+    return {numeroPagina, limitePorPagina}
   }
+
   parsearId(idParam) {
     const id = Number(idParam)
     this.validarEnteroPositivo(id, "id")
     return id
   }
+
   validarEnteroPositivo(numero, parametro) {
     if (!Number.isInteger(numero) || numero <= 0) {
       throw new BadRequestError(`El parámetro ${parametro} debe ser un entero positivo`)

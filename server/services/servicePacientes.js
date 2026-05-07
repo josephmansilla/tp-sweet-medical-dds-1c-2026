@@ -22,6 +22,7 @@ export class PacienteService {
     }
     return paciente;
   }
+
   validarEnteroPositivo(numero, parametro) {
     if (!Number.isInteger(numero) || numero <= 0) {
       throw new BadRequestError(`${parametro} debe ser un entero positivo`)

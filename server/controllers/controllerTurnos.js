@@ -1,27 +1,27 @@
 import {TurnoService} from "../services/serviceTurnos.js";
 import {BadRequestError} from "../errors/appError.js";
-import {turnoSchema, crearTurnoSchema, modificarTurnoSchema} from "../domain/turno/turno.js";
+import {modificarTurnoSchema, turnoSchema} from "../domain/turno/turno.js";
 import {filtrosBusquedaTurnoSchema} from "../domain/turno/busquedaTurno.js";
 
 export class TurnoController {
   constructor({
                 turnoService = new TurnoService()
               } = {}) {
-    this.turnoService= turnoService;
+    this.turnoService = turnoService;
   }
 
   crearTurno = async (req, res, next) => {
     try {
       const result = turnoSchema.safeParse(req.body)
 
-      if(!result.success){
+      if (!result.success) {
         return res.status(400).json(result.error)
       }
 
       //validacion solapacion turnos
       const turnoCreado = this.turnoService.crear(result.data)
 
-      return res.status(201).json({ status: "success", data: turnoCreado })
+      return res.status(201).json({status: "success", data: turnoCreado})
     } catch (error) {
       return next(error)
     }
@@ -32,13 +32,13 @@ export class TurnoController {
       const id = this.parsearId(req.params.id)
       const result = modificarTurnoSchema.safeParse(req.body)
 
-      if(!result.success){
+      if (!result.success) {
         return res.status(400).json(result.error)
       }
 
       const productoActualizado = this.turnoService.actualizar(id, result.data)
 
-      return res.status(200).json({ status: "success", data: productoActualizado })
+      return res.status(200).json({status: "success", data: productoActualizado})
     } catch (error) {
       return next(error)
     }
@@ -68,16 +68,16 @@ export class TurnoController {
     try {
       const result = filtrosBusquedaTurnoSchema.safeParse(req.query)
 
-      if(!result.success){
+      if (!result.success) {
         return res.status(400).json(result.error)
       }
 
       const paginacion = this.extraerPaginacion(req.query)
       const filtros = this.extraerFiltros(req.query)
-      
+
       filtros.estado = "DISPONIBLE"
 
-      const resultado = this.turnoService.obtenerTodos({ ...paginacion, filtros })
+      const resultado = this.turnoService.obtenerTodos({...paginacion, filtros})
 
       return res.status(200).json({
         status: "success",
@@ -94,10 +94,10 @@ export class TurnoController {
     }
   }
 
-    // temporal hasta tener una buena implementación de cronjobs
+  // temporal hasta tener una buena implementación de cronjobs
   disparadorTurnos = async (req, res, next) => {
     try {
-      const { periocidad } = req.body
+      const {periocidad} = req.body
 
       if (typeof periocidad !== "string" || periocidad.trim().length === 0) {
         throw new BadRequestError("La periocidad es obligatoria y debe ser un string no vacío")
@@ -105,7 +105,7 @@ export class TurnoController {
 
       const resultado = this.turnoService.disparadorTurnos(periocidad.trim())
 
-      return res.status(201).json({ status: "success", data: resultado })
+      return res.status(201).json({status: "success", data: resultado})
     } catch (error) {
       return next(error)
     }
@@ -199,7 +199,7 @@ export class TurnoController {
     this.validarEnteroPositivo(numeroPagina, "page")
     this.validarEnteroPositivo(limitePorPagina, "limit")
 
-    return { numeroPagina, limitePorPagina }
+    return {numeroPagina, limitePorPagina}
   }
 
   parsearId(idParam) {

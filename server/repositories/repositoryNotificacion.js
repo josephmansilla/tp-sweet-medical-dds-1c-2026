@@ -6,6 +6,7 @@ export class NotificacionRepository {
     this.notificaciones = {}
     this.nextId = 1
   }
+
   obtenerTodos() {
     return Object.values(this.notificaciones)
   }
@@ -49,11 +50,15 @@ export class NotificacionRepository {
     return notificaciones.map((notificacion) => this.guardar(notificacion))
   }
 
-  obtenerPorId(id, { incluirEliminados = false } = {}) {
+  obtenerPorId(id, {incluirEliminados = false} = {}) {
     this.validarId(id)
     const notificacion = this.notificaciones[id] ?? null
-    if (!notificacion) { return null }
-    if (!incluirEliminados) { return null }
+    if (!notificacion) {
+      return null
+    }
+    if (!incluirEliminados) {
+      return null
+    }
 
     return notificacion
   }

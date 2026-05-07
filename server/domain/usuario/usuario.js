@@ -1,5 +1,5 @@
 import {z} from "zod";
-import { rolSchema } from "./rol.js";
+import {rolSchema} from "./rol.js";
 
 export const usuarioSchema = z.object({
   id: z.number(),

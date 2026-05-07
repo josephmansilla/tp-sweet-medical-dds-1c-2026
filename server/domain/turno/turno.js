@@ -1,10 +1,8 @@
 import {z} from "zod";
 import {EstadoTurnoEnum, EstadoTurnoEnumValores} from "./estadoTurnoEnum.js";
 import {sedeSchema} from "../medico/sede.js";
-import {practicaSchema} from "../medico/practica.js";
 import {pacienteSchema} from "../paciente/paciente.js";
 import {FechaInvalidaError} from "../../errors/appError.js";
-import {medicoSchema} from "../medico/medico.js"
 import {ModificacionTurno, modificacionTurnoSchema} from "./modificacionTurno.js"
 import {servicioSchema} from "../medico/servicio.js";
 
@@ -16,8 +14,7 @@ export const turnoSchema = z.object({
   fechaCreacion: z.iso.datetime(),
   duracion: z.iso.datetime(),
   sede: sedeSchema,
-  practica: practicaSchema,
-  especialidad: servicioSchema,
+  servicios: z.array(servicioSchema),
   estado: z.enum(EstadoTurnoEnumValores).default(EstadoTurnoEnum.DISPONIBLE),
   historial: z.array(modificacionTurnoSchema),
   cambiosPendientes: z.coerce.date(),
@@ -28,8 +25,8 @@ export const turnoSchema = z.object({
 export const crearTurnoSchema = z.object({
   id_medico: z.number().positive(),
   paciente: z.number().positive(),
-  fechaHora: z.string().datetime(),
-  duracion: z.string().datetime(),
+  fechaHora: z.iso.datetime(),
+  duracion: z.iso.datetime(),
   sede: z.number().positive(),
   practica: z.number().positive(),
   especialidad: z.number().positive(),
@@ -39,8 +36,8 @@ export const crearTurnoSchema = z.object({
 export const modificarTurnoSchema = z.object({
   id_medico: z.number().positive().optional(),
   paciente: z.number().positive().optional(),
-  fechaHora: z.string().datetime().optional(),
-  duracion: z.string().datetime().optional(),
+  fechaHora: z.iso.datetime().optional(),
+  duracion: z.iso.datetime().optional(),
   sede: z.number().positive().optional(),
   practica: z.number().positive().optional(),
   especialidad: z.number().positive().optional(),
@@ -56,8 +53,7 @@ export class Turno {
   fechaCreacion;
   duracion;
   sede;
-  practica;
-  especialidad;
+  servicio = [];
   estado;
   historial = [];
   cambiosPendientes = null;
@@ -67,13 +63,10 @@ export class Turno {
   constructor(props) {
     Object.assign(this, props);
   }
+
   static from(data) {
     return new Turno(turnoSchema.parse(data));
   }
-
-  // notificar(medico, paciente) {
-  //   // TODO: logica
-  // }
 
   proponerCambioFecha(modificacion) {
     if (!(modificacion instanceof Date) || isNan(modificacion.getTime())) {
@@ -91,17 +84,17 @@ export class Turno {
         "Cambio de fecha"));
   }
 
-  reservarse(){
-    if(this.estado !== EstadoTurnoEnum.DISPONIBLE){
+  reservarse() {
+    if (this.estado !== EstadoTurnoEnum.DISPONIBLE) {
       throw new Error("El turno no se puede reservar")
     }
-    this.estado = EstadoTurnoEnum.RESERVADO 
+    this.estado = EstadoTurnoEnum.RESERVADO
   }
-  
-  cancelarse(paciente){
-    if(this.paciente.dni !== paciente.dni){
+
+  cancelarse(paciente) {
+    if (this.paciente.dni !== paciente.dni) {
       throw new Error(`Este turno no pertenece a ${paciente}`) // TODO: HACER ERROR PERSONALIZADO
-    } else if(this.estado !== EstadoTurnoEnum.RESERVADO){
+    } else if (this.estado !== EstadoTurnoEnum.RESERVADO) {
       throw new Error("Solo se puede cancelar un turno si esta reservado") // TODO: HACER ERROR PERSONALIZADO
     }
     this.estado = EstadoTurnoEnum.CANCELADO

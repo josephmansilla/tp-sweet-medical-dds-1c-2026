@@ -1,7 +1,6 @@
 export class NivelCoberturaEnum {
   nombre;
-  ordenM;
-  
+  orden;
 
   constructor(nombre, orden) {
     this.nombre = nombre;

@@ -1,12 +1,14 @@
 import express from "express"
-import { PacienteController } from "../controllers/controllerPacientes.js"
+import {PacienteController} from "../controllers/controllerPacientes.js"
 
 const pacienteController = new PacienteController()
 
 const router = express.Router()
 
 router.route("/:pacienteId/turnos")
-    .get((req, res, next) => {pacienteController.buscarTurnos(req, res, next)})
+    .get((req, res, next) => {
+      pacienteController.buscarTurnos(req, res, next)
+    })
 
 
 export default router

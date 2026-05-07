@@ -1,5 +1,5 @@
 import {z} from "zod";
-import { planSchema } from "./plan";
+import {planSchema} from "./plan";
 
 export const obraSocialSchema = z.object({
   id: z.number(),
@@ -8,7 +8,6 @@ export const obraSocialSchema = z.object({
   planes: z.array(planSchema),
 });
 
-  //planes: z.lazy(() => z.array(planSchema)),
 export class ObraSocial {
   id;
   nombre;

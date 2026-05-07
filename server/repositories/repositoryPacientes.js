@@ -25,7 +25,7 @@ export class PacienteRepository {
     return pacientes.map((paciente) => this.guardar(paciente))
   }
 
-  obtenerPorId(id, { incluirDesactivados = false } = {}) {
+  obtenerPorId(id, {incluirDesactivados = false} = {}) {
     this.validarId(id)
 
     const paciente = this.pacientes[id] ?? null
@@ -53,11 +53,13 @@ export class PacienteRepository {
     delete this.pacientes[id]
     return pacienteAEliminar
   }
+
   validarPaciente(paciente) {
     if (!(paciente instanceof Paciente)) {
       throw new UnprocessableEntityError("El paciente es inválido")
     }
   }
+
   validarId(id) {
     if (!Number.isInteger(id) || id <= 0) {
       throw new BadRequestError("El id no es válido")

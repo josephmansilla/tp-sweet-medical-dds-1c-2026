@@ -12,7 +12,7 @@ export class PacienteController {
     try {
       const id = this.parsearId(req.params.id)
       const historial = this.pacienteService.obtenerHistorial(id)
-      return res.status(200).json({ status: "success", data: historial })
+      return res.status(200).json({status: "success", data: historial})
     } catch (error) {
       return next(error)
     }
@@ -25,13 +25,15 @@ export class PacienteController {
     this.validarEnteroPositivo(numeroPagina, "page")
     this.validarEnteroPositivo(limitePorPagina, "limit")
 
-    return { numeroPagina, limitePorPagina }
+    return {numeroPagina, limitePorPagina}
   }
+
   parsearId(idParam) {
     const id = Number(idParam)
     this.validarEnteroPositivo(id, "id")
     return id
   }
+
   validarEnteroPositivo(numero, parametro) {
     if (!Number.isInteger(numero) || numero <= 0) {
       throw new BadRequestError(`El parámetro ${parametro} debe ser un entero positivo`)

@@ -6,6 +6,7 @@ export class UsuarioRepository {
     this.usuarios = {}
     this.nextId = 1
   }
+
   guardar(usuario) {
     this.validarUsuario(usuario)
 
@@ -23,7 +24,8 @@ export class UsuarioRepository {
 
     return usuarios.map((usuario) => this.guardar(usuario))
   }
-  obtenerPorId(id, { incluirEliminados = false } = {}) {
+
+  obtenerPorId(id, {incluirEliminados = false} = {}) {
     this.validarId(id)
 
     const usuario = this.usuarios[id] ?? null
@@ -51,11 +53,13 @@ export class UsuarioRepository {
     delete this.usuarios[id]
     return usuarioAEliminar
   }
+
   validarUsuario(usuario) {
     if (!(usuario instanceof Usuario)) {
       throw new UnprocessableEntityError("El usuario es inválido")
     }
   }
+
   validarId(id) {
     if (!Number.isInteger(id) || id <= 0) {
       throw new BadRequestError("El id no es válido")

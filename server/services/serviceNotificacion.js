@@ -7,18 +7,21 @@ export class NotificacionService {
               } = {}) {
     this.notificacionRepository = notificacionRepository;
   }
+
   obtenerPorId(id) {
     this.validarEnteroPositivo(id, "Id")
     const notificacion = this.notificacionRepository.obtenerPorId(id)
-    if (!notificacion) { throw new NotFoundError("Notificacion no encontrada") }
+    if (!notificacion) {
+      throw new NotFoundError("Notificacion no encontrada")
+    }
     return notificacion
   }
 
-  obtenerTodos({ numeroPagina = 1, limitePorPagina = 10, filtros = {} } = {}) {
+  obtenerTodos({numeroPagina = 1, limitePorPagina = 10, filtros = {}} = {}) {
     this.validarPaginacion(numeroPagina, limitePorPagina)
     this.validarFiltros(filtros)
 
-    const { productos, totalProductos } = this.notificacionRepository.obtenerPaginados(
+    const {productos, totalProductos} = this.notificacionRepository.obtenerPaginados(
         numeroPagina,
         limitePorPagina,
         filtros
@@ -46,7 +49,7 @@ export class NotificacionService {
     return this.notificacionRepository.guardar(notificacionExistente)
   }
 
-  validarFiltros({ receptor } = {}) {
+  validarFiltros({receptor} = {}) {
     if (receptor !== undefined && typeof receptor !== "object") {
       throw new BadRequestError("el receptor debe estar definido")
     }
@@ -61,7 +64,7 @@ export class NotificacionService {
     if (!datosNotificacion || typeof datosNotificacion !== "object" || Array.isArray(datosNotificacion)) {
       throw new BadRequestError("Los datos del producto son inválidos")
     }
-    const { leida } = datosNotificacion
+    const {leida} = datosNotificacion
     if (typeof leida !== "boolean") {
       throw new UnprocessableEntityError("El nombre del producto debe tener al menos 3 caracteres")
     }

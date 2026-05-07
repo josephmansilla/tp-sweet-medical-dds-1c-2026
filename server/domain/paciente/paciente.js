@@ -1,8 +1,6 @@
 import {z} from "zod";
-import {obraSocialSchema} from "../plan/obraSocial.js";
 import {planSchema} from "../plan/plan.js";
 import {modificacionTurnoSchema} from "../turno/modificacionTurno.js";
-import {usuarioSchema} from "../usuario/usuario.js";
 
 export const pacienteSchema = z.object({
   id: z.number(),
@@ -34,29 +32,29 @@ export class Paciente {
   }
 
   reservarTurno(turno) {
-    try{
+    try {
       turno.reservarse()
-    } catch(error){
-    console.log("Error:", error.message)  //TODO ver como manejar el error 
+    } catch (error) {
+      console.log("Error:", error.message)  //TODO ver como manejar el error
+    }
   }
-}
 
   cancelarTurno(turno) {
-    try{
-        turno.cancelarse(self)
-    } catch(error){
+    try {
+      turno.cancelarse(self)
+    } catch (error) {
       console.log("Error", error.message) //TODO ver como manejar el error 
-    }  
+    }
   }
-  
+
   proponerModificacionTurno(turno) {
 
   }
-  
+
   verHistorialTurnos() {
     return this.historialTurnos;
   }
-  
+
   buscarTurno(busquedaTurno) {
     // return list<Turnos>
   }

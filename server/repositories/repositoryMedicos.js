@@ -8,7 +8,7 @@ export class MedicoRepository {
   }
 
 
-  obtenerPorId(id, { incluirEliminados = false } = {}) {
+  obtenerPorId(id, {incluirEliminados = false} = {}) {
     this.validarId(id)
 
     const medico = this.medicos[id] ?? null
@@ -30,7 +30,7 @@ export class MedicoRepository {
     this.medicos[id] = medico
     return medico
   }
-  
+
   validarMedico(medico) {
     if (!(medico instanceof Medico)) {
       throw new UnprocessableEntityError("El medico es inválido")

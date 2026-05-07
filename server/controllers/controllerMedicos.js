@@ -9,12 +9,13 @@ export class MedicoController {
               } = {}) {
     this.medicoService = medicoService;
   }
+
   // TODO: TODO UN SISTEMA QUE DEPENDE DE COMO VAMOS A MANEJAR LOS DATOS DE FORMA NO RELACIONAL
   buscarDisponibilidades = async (req, res, next) => {
     try {
       const id = this.parsearId(req.params.id)
       const disponibilidad = this.medicoService.obtenerDisponibilidad(id)
-      return res.status(200).json({ status: "success", data: disponibilidad })
+      return res.status(200).json({status: "success", data: disponibilidad})
     } catch (error) {
       return next(error)
     }
@@ -25,12 +26,12 @@ export class MedicoController {
       const id = this.parsearId(req.params.medicoId)
       const result = disponibilidadHorariaSchema.safeParse(req.body)
 
-      if(!result.success){
+      if (!result.success) {
         return res.status(400).json(result.error)
       }
 
       const disponibilidades = this.medicoService.modificarDisponibilidad(id, result.data)
-      return res.status(200).json({ status: "success", data: disponibilidades })
+      return res.status(200).json({status: "success", data: disponibilidades})
     } catch (error) {
       return next(error)
     }
@@ -41,12 +42,12 @@ export class MedicoController {
       const id = this.parsearId(req.params.id)
       const result = disponibilidadHorariaSchema.safeParse(req.body)
 
-      if(!result.success){
+      if (!result.success) {
         return res.status(400).json(result.error)
       }
 
       const disponibilidades = this.medicoService.agregarDisponibilidad(id, result.data)
-      return res.status(200).json({ status: "success", data: disponibilidades })
+      return res.status(200).json({status: "success", data: disponibilidades})
     } catch (error) {
       return next(error)
     }
@@ -57,12 +58,12 @@ export class MedicoController {
       const id = this.parsearId(req.params.id)
       const result = disponibilidadHorariaSchema.safeParse(req.body)
 
-      if(!result.success){
+      if (!result.success) {
         return res.status(400).json(result.error)
       }
 
       const restantes = this.medicoService.eliminarDisponibilidad(id, result.data)
-      return res.status(200).json({ status: "success", data: restantes })
+      return res.status(200).json({status: "success", data: restantes})
     } catch (error) {
       return next(error)
     }
@@ -73,17 +74,16 @@ export class MedicoController {
       const id = this.parsearId(req.params.id)
       const result = servicioSchema.safeParse(req.body)
 
-      if(!result.success){
+      if (!result.success) {
         return res.status(400).json(result.error)
       }
 
       const servicios = this.medicoService.agregarEspecialidad(id, result.data)
-      return res.status(200).json({ status: "success", data: servicios })
+      return res.status(200).json({status: "success", data: servicios})
     } catch (error) {
       return next(error)
     }
   }
-
 
 
   modificarServicio = async (req, res, next) => {
@@ -91,12 +91,12 @@ export class MedicoController {
       const id = this.parsearId(req.params.id)
       const result = servicioSchema.safeParse(req.body)
 
-      if(!result.success){
+      if (!result.success) {
         return res.status(400).json(result.error)
       }
 
       const servicios = this.medicoService.actualizarEspecialidad(id, result.data)
-      return res.status(200).json({ status: "success", data: servicios })
+      return res.status(200).json({status: "success", data: servicios})
     } catch (error) {
       return next(error)
     }
@@ -107,12 +107,12 @@ export class MedicoController {
       const id = this.parsearId(req.params.id)
       const result = servicioSchema.safeParse(req.body)
 
-      if(!result.success){
+      if (!result.success) {
         return res.status(400).json(result.error)
       }
 
       const restantes = this.medicoService.eliminarEspecialidad(id, result.data)
-      return res.status(200).json({ status: "success", data: restantes })
+      return res.status(200).json({status: "success", data: restantes})
     } catch (error) {
       return next(error)
     }
@@ -125,7 +125,7 @@ export class MedicoController {
     this.validarEnteroPositivo(numeroPagina, "page")
     this.validarEnteroPositivo(limitePorPagina, "limit")
 
-    return { numeroPagina, limitePorPagina }
+    return {numeroPagina, limitePorPagina}
   }
 
   parsearId(idParam) {
@@ -133,7 +133,7 @@ export class MedicoController {
     this.validarEnteroPositivo(id, "id")
     return id
   }
-  
+
   validarEnteroPositivo(numero, parametro) {
     if (!Number.isInteger(numero) || numero <= 0) {
       throw new BadRequestError(`El parámetro ${parametro} debe ser un entero positivo`)

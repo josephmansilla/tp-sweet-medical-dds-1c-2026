@@ -9,11 +9,11 @@ export class TurnoService {
     this.turnoRepository = turnoRepository;
   }
 
-  obtenerTodos({ numeroPagina = 1, limitePorPagina = 10, filtros = {} } = {}) {
+  obtenerTodos({numeroPagina = 1, limitePorPagina = 10, filtros = {}} = {}) {
     this.validarPaginacion(numeroPagina, limitePorPagina)
     this.validarFiltros(filtros)
 
-    const { turnos, totalTurnos } = this.turnoRepository.obtenerPaginados(
+    const {turnos, totalTurnos} = this.turnoRepository.obtenerPaginados(
         numeroPagina,
         limitePorPagina,
         filtros
@@ -31,7 +31,9 @@ export class TurnoService {
   obtenerPorId(id) {
     this.validarEnteroPositivo(id, "Id")
     const turno = this.turnoRepository.obtenerPorId(id)
-    if (!turno) { throw new NotFoundError("Producto no encontrado") }
+    if (!turno) {
+      throw new NotFoundError("Producto no encontrado")
+    }
     return turno
   }
 
@@ -90,7 +92,7 @@ export class TurnoService {
     if (!datosTurno || typeof datosTurno !== "object" || Array.isArray(datosTurno)) {
       throw new BadRequestError("Los datos del turno son inválidos")
     }
-    const { medico, sede, fechaHora, duracion, especialidad, practica, costo } = datosTurno
+    const {medico, sede, fechaHora, duracion, especialidad, practica, costo} = datosTurno
     if (!Number.isInteger(medico) || medico <= 0) {
       throw new UnprocessableEntityError("El médico debe ser un id numérico válido")
     }
@@ -115,7 +117,7 @@ export class TurnoService {
     }
   }
 
-  validarFiltros({ medico, sede, especialidad, practica, fecha_desde, fecha_hasta, estado } = {}) {
+  validarFiltros({medico, sede, especialidad, practica, fecha_desde, fecha_hasta, estado} = {}) {
     if (medico !== undefined && (!Number.isInteger(Number(medico)) || Number(medico) <= 0)) {
       throw new BadRequestError("medico debe ser un id válido")
     }

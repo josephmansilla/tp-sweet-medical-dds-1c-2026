@@ -1,223 +1,221 @@
 @startuml
 
 class Usuario {
-- nombreUsuario: String
-- email: String
-- contrasenia: String
--telefono: Number
--rol: Rol
+  - id: Number
+  - nombreUsuario: String
+  - email: String
+  - contrasenia: String
+  - telefono: Number
+  - rol: Rol
 }
 
 class Rol {
-    -rol: RolEnum
-    -permisos: List<Permiso>
+  - id: Number
+  - rol: RolEnum
+  - permisos: List<Permiso>
 }
 
-Class Permiso {
-    -nombre: String
+class Permiso {
+  - id: Number
+  - nombre: String
 }
 
 class Medico {
-- nombre: String
-- apellido: String
-- matricula: String
-- disponibilidades: List<Disponibilidad>
-- especialidades: List<Especialidad>
-- practicas: List<Practica>
-- sedes: List<Sede>
-- usuario: Usuario
+  - id: Number
+  - nombre: String
+  - apellido: String
+  - matricula: String
+  - servicios: List<Servicio>
+  - sedes: List<Sede>
+  - disponibilidades: List<DisponibilidadHoraria>
+  - activo: Boolean
+  - turnos: List<Turno>
 
-+ agregarDisponibilidad(Disponibilidad disponibilidad): void
-+ removerDisponibilidad(Disponibilidad disponibilidad): void
-+ cancelarTurno(Turno turno): void
-+ consultarHistorial(Paciente paciente): List<Turno>
-+ proponerModificacionTurno(Turno turno): Boolean
-+ marcarTurnoRealizado(Turno turno): void
-+ tieneEspecialidad(Especialidad especialidad): Boolean
-+ tienePractica(Practica practica): Boolean
-'+ agregarEspecialidad(Servicio especialidad): void
-'+ removerEspecialidad(Servicio especialidad): void
-'+ modificarEspecialidad(Servicio especialidad): void
-'+ agregarPractica(Practica practica): void
-'+ removerPractica(Practica practica): void
-'+ modificarPractica(Practica practica): void
+  + consultarHistorial(Paciente paciente): List<ModificacionTurno>
+  + cambiarEstadoTurno(Turno turno, EstadoTurnoEnum estado): void
+  + tieneServicio(Servicio servicio): Boolean
+  + proponerModificacionTurno(Turno turno, Date modificacion): void
 }
 
-class Disponibilidad {
-- diaSemana: DiaSemanaEnum
-- horaInicio: String
-- horaFin: String
+class DisponibilidadHoraria {
+  - id: Number
+  - diaSemana: DiaSemanaEnum
+  - horaDesde: ISO_Datetime
+  - horaHasta: ISO_DateTime
+  - sede: Sede
 }
 
 class Sede {
--nombre: String
-- descripcion: String
-- direccion: Direccion
+  - id: Number
+  - nombre: String
+  - descripcion: String
+  - direccion: Direccion
 }
 
-
-
 class Direccion {
-- provincia: String
-- ciudad: String
-- direccion: String
-- codigoPostal: String
+  - id: Number
+  - provincia: String
+  - ciudad: String
+  - direccion: String
+  - codigoPostal: String
 }
 
 class Paciente {
-- nombre: String
--apellido: String
--dni: String
--fechaNacimiento: DateTime
-- plan: Plan
-- historialTurnos: List<Turno>
-- usuario: Usuario
+  - id: Number
+  - nombre: String
+  - apellido: String
+  - dni: String
+  - fechaNacimiento: ISO_DateTime
+  - activo: Boolean
+  - plan: Plan
+  - historialTurnos: List<ModificacionTurno>
 
-+ reservarTurno(Turno turno): Turno
-+ cancelarTurno(Turno turno): Turno
-+ proponerModificacionTurno(Turno turno): Boolean
-+ verHistorialTurnos(): List<Turno>
-+ buscarTurno(Medico medico, Especialidad especialidad,
-  Practica practica, Sede sede, fechaDesde DateTime, fechaHasta DateTime): List<Turno>
+  + reservarTurno(Turno turno): void
+  + cancelarTurno(Turno turno): void
+  + verHistorialTurnos(): List<ModificacionTurno>
+  + buscarTurno(BusquedaTurno busqueda): List<Turno>
 }
-
 
 class ObraSocial {
-- nombre: String
--descripcion: String
-'- planes: List<Plan>
+  - id: Number
+  - nombre: String
+  - descripcion: String
+  - planes: List<Plan>
 }
-
 
 class Plan {
-- nombre: String
-- obraSocial: String
-- coberturaEspecialidades: List<CoberturaEspecialidad>
-- coberturaPracticas: List<CoberturaPractica>
+  - id: Number
+  - nombre: String
+  - coberturas: List<Cobertura>
 }
+
 class Cobertura {
-- nivelCobertura: NivelCobertura
-}
-class CoberturaEspecialidad extends Cobertura {
-- especialidad: Especialidad
-}
-class CoberturaPractica extends Cobertura {
-- practica: Practica
+  - id: Number
+  - nivelCobertura: NivelCoberturaEnum
+  - servicio: Servicio
+  - porcentaje: Float32
 }
 
-class Especialidad{
--nombre: String
-- descripcion: String
-}
-class Practica {
--nombre: String
-- descripcion: String
-}
 
+class Servicio {
+  - id: Number
+  - nombre: String
+  - descripcion: String
+  - tipo: TipoServicioEnum
+  - duracionEnMinutos: Number
+  - costoConsulta: Float32
+}
 
 class Turno {
--id: Number
-- medico: Medico
-- paciente: Paciente
-- fechaHora: DateTime
--fechaCreacion: DateTime
--duracion: DateTime
-- sede: Sede
-- practica: Practica
-- estado: EstadoTurnoEnum
-- historialEstados: List<ModificacionEstadoTurno>
-- monto: number
--eliminado: Boolean
-+ notificar(Medico medico, Paciente paciente): void
+  - id: Number
+  - id_medico: Number
+  - paciente: Paciente
+  - fechaHora: ISO_DateTime
+  - fechaCreacion: ISO_DateTime
+  - duracion: Number
+  - sede: Sede
+  - servicio: Servicio
+  - estado: EstadoTurnoEnum
+  - historial: List<ModificacionTurno>
+  - cambiosPendientes: Date
+  - costo: Number
+  - eliminado: Boolean
+  +proponerCambioFecha(modificacion: Date): void 
+  +aceptarCambioFecha(): void
+  +reservarse(): void
+  +cancelarse(paciente: Paciente): void
 }
 
-class ModificacionEstadoTurno {
--turnoID: Number
--estado: EstadoTurnoEnum
--fechaModificacion: DateTime
-- motivo: String
+class ModificacionTurno {
+  - turnoID: Number
+  - estadoAnterior: EstadoTurnoEnum
+  - fechaModificacion: ISO_DateTime
+  - motivo: String
 }
+
 class BusquedaTurno {
--  medico: Medico
--especialidad: Especialidad
--practica: Practica
-- sede: Sede
--  fechaDesde: DateTime
--   fechaHasta: DateTime
+  - medico: Medico
+  - servicios: List<Servicio>
+  - sede: Sede
+  - fechaDesde: ISO_DateTime
+  - fechaHasta: ISO_DateTime
+  - page: Number
+  - limit: Number
 }
-
 
 class Notificacion {
--id: Number
-- receptor: Usuario
-- emisor: Usuario
-- mensaje: String
-- leida: Boolean
-- horaEntrega: DateTime
-- horaLeida: DateTime
-+ marcarComoLeida(): void
-+notificar(usuario: Usuario): void
+  - id: Number
+  - receptor: Usuario
+  - emisor: Usuario
+  - mensaje: String
+  - leida: Boolean
+  - horaEntrega: ISO_DateTime
+  - horaLeida: ISO_DateTime
+
+  + marcarComoLeida(): void
+  + notificar(usuario: Usuario): void
 }
 
 enum NivelCoberturaEnum {
-TOTAL
-PARCIAL
-NINGUNA
+  TOTAL
+  PARCIAL
+  NINGUNA
 }
 
 enum DiaSemanaEnum {
-DOMINGO
-LUNES
-MARTES
-MIERCOLES
-JUEVES
-VIERNES
-SABADO
+  LUNES
+  MARTES
+  MIERCOLES
+  JUEVES
+  VIERNES
+  SABADO
+  DOMINGO
 }
+
 enum RolEnum {
-    USUARIO
-    ADMINISTRADOR
+  USUARIO
+  ADMINISTRADOR
 }
+
 enum EstadoTurnoEnum {
-DISPONIBLE
-RESERVADO
-CONFIRMADO
-CANCELADO
-REALIZADO
+  DISPONIBLE
+  RESERVADO
+  CONFIRMADO
+  CANCELADO
+  REALIZADO
 }
 
-Medico -> "*" Disponibilidad
-Medico ---> "*" Practica
-Medico --> "*" Sede
-Medico ---> Usuario
-Medico -> "*" Especialidad
-Medico .> Turno
+enum TipoServicioEnum {
+  ESPECIALIDAD
+  PRACTICA
+}
 
-Disponibilidad -> DiaSemanaEnum
+Medico -> "*" DisponibilidadHoraria
+Medico ---> "*" Servicio
+Medico ---> "*" Practica
+Medico ---> "*" Sede
+Medico ---> "*" Turno
+
+DisponibilidadHoraria -> DiaSemanaEnum
 Sede --> Direccion
 
 Paciente --> Plan
-Paciente ----> Usuario
-Paciente ..> Turno
-Plan ---> "*" CoberturaEspecialidad
-Plan ---> "*" CoberturaPractica
+Paciente ---> "*" ModificacionTurno
+ObraSocial ---> "*" Plan
+Plan ---> "*" Cobertura
+Cobertura ---> Servicio
 
-Plan -> ObraSocial
-Cobertura ---> NivelCoberturaEnum
-CoberturaEspecialidad ---> Especialidad
-CoberturaPractica ---> Practica
-
-Turno ---> Medico
 Turno ---> Paciente
 Turno ---> Sede
 Turno ---> Practica
+Turno ---> Servicio
 Turno -> EstadoTurnoEnum
-Turno -> "*" ModificacionEstadoTurno
+Turno -> "*" ModificacionTurno
 
 BusquedaTurno ---> Medico
-BusquedaTurno -> Practica
-BusquedaTurno --> Especialidad
-BusquedaTurno --> Sede
+BusquedaTurno ---> Practica
+BusquedaTurno ---> Servicio
+BusquedaTurno ---> Sede
 
 Rol --> RolEnum
 Rol -> "*" Permiso
@@ -226,5 +224,6 @@ Usuario -> Rol
 Notificacion --> Usuario
 Notificacion .> Usuario
 
-'ObraSocial -> "*" Plan
+Cobertura --> NivelCoberturaEnum
+Servicio --> TipoServicioEnum
 @enduml

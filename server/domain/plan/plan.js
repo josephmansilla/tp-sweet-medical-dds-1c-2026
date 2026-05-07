@@ -1,5 +1,5 @@
 import {z} from "zod";
-import { coberturaServicioSchema } from "./cobertura.js"
+import {coberturaServicioSchema} from "./cobertura.js"
 
 export const planSchema = z.object({
   id: z.number(),

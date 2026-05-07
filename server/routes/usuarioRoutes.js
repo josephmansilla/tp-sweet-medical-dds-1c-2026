@@ -6,6 +6,8 @@ const usuarioController = new UsuarioController()
 const router = express.Router()
 
 router.route("/:usuarioId/notificaciones")
-    .get((req, res, next) => {usuarioController.buscarNotificaciones(req, res, next)})
+    .get((req, res, next) => {
+      usuarioController.buscarNotificaciones(req, res, next)
+    })
 
 export default router

@@ -8,6 +8,7 @@ export class TurnoRepository {
     this.disparadores = [] // temporal hasta tener una buena implementación de cronjobs
     this.nextDisparadorId = 1
   }
+
   obtenerTodos() {
     return Object.values(this.turnos).filter((turno) => !turno.eliminado)
   }
@@ -100,8 +101,8 @@ export class TurnoRepository {
     this.disparadores.push(disparador)
     return disparador
   }
-  
-  obtenerPorId(id, { incluirEliminados = false } = {}) {
+
+  obtenerPorId(id, {incluirEliminados = false} = {}) {
     this.validarId(id)
     const turno = this.turnos[id] ?? null
     if (!turno) {

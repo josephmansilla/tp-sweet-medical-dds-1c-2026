@@ -3,6 +3,7 @@ import {EstadoTurnoEnumValores} from "../turno/estadoTurnoEnum.js";
 
 
 export const modificacionTurnoSchema = z.object({
+  id: z.number(),
   estadoAnterior: z.enum(EstadoTurnoEnumValores),
   fechaModificacion: z.iso.datetime(),
   motivo: z.string().min(2).max(40),
@@ -11,6 +12,7 @@ export const modificacionTurnoSchema = z.object({
 
 
 export class ModificacionTurno {
+  id;
   turnoID;
   estadoAnterior;
   fechaModificacion;

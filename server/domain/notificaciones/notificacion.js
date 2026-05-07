@@ -23,6 +23,7 @@ export class Notificacion {
   leida = false;
   horaEntrega;
   horaLeida;
+
   constructor(props) {
     Object.assign(this, props);
   }
@@ -30,10 +31,12 @@ export class Notificacion {
   static from(data) {
     return new Notificacion(notificacionSchema.parse(data));
   }
+
   marcarComoLeida() {
-    leida = true;
+    this.leida = true;
   }
-  notificar(usuario) {
+
+  notificar() {
     // TODO
   }
 }

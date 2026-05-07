@@ -1,5 +1,5 @@
 import {MedicoRepository} from "../repositories/repositoryMedicos.js";
-import {BadRequestError, NotFoundError, UnprocessableEntityError} from "../errors/appError.js";
+import {BadRequestError, NotFoundError} from "../errors/appError.js";
 import {Medico} from "../domain/medico/medico.js";
 
 export class MedicoService {
@@ -8,6 +8,7 @@ export class MedicoService {
               } = {}) {
     this.medicoRepository = medicoRepository;
   }
+
   obtenerDisponibilidad(id) {
     const medico = this.obtenerPorId(id);
     return medico.disponibilidades;
@@ -53,7 +54,9 @@ export class MedicoService {
   obtenerPorId(id) {
     this.validarEnteroPositivo(id, "Id")
     const medico = this.medicoRepository.obtenerPorId(id)
-    if (!medico) { throw new NotFoundError("medico no encontrado") }
+    if (!medico) {
+      throw new NotFoundError("medico no encontrado")
+    }
     return medico
   }
 
@@ -73,6 +76,7 @@ export class MedicoService {
 
     return this.medicoRepository.guardar(medico)
   }
+
   eliminar(id) {
     this.validarEnteroPositivo(id, "Id")
     const medico = this.obtenerPorId(id)
@@ -81,6 +85,7 @@ export class MedicoService {
 
     return this.medicoRepository.guardar(medico)
   }
+
   actualizar(id, datosMedico) {
     this.validarEnteroPositivo(id, "Id")
 

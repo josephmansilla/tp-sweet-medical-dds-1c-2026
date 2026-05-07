@@ -9,15 +9,15 @@ export const rolSchema = z.object({
 });
 
 export class Rol {
-    id;
-    rolEnum;
-    permisos = [];
+  id;
+  rolEnum;
+  permisos = [];
 
-    constructor(props) {
-        Object.assign(this, props);
-      }
-    
-      static from(data) {
-        return new Rol(rolSchema.parse(data));
-      }
+  constructor(props) {
+    Object.assign(this, props);
+  }
+
+  static from(data) {
+    return new Rol(rolSchema.parse(data));
+  }
 }

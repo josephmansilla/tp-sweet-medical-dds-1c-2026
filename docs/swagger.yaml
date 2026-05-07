@@ -169,9 +169,9 @@ paths:
             application/json:
               schema:
                 type: object
-  /sweetmedical/v1/medicos/{medicoId}/especialidades:
+  /sweetmedical/v1/medicos/{medicoId}/servicios:
     post:
-      summary: Agregar una especialidad a un médico
+      summary: Agregar un servicio a un médico
       tags:
         - Médicos
       parameters:
@@ -189,14 +189,14 @@ paths:
             application/json:
               schema:
                 type: object
-  /sweetmedical/v1/medicos/{medicoId}/especialidades/{especialidadId}:
+  /sweetmedical/v1/medicos/{medicoId}/servicios/{servicioId}:
     put:
-      summary: Modificar una especialidad de médico
+      summary: Modificar una servicio de médico
       tags:
         - Médicos
       parameters:
         - $ref: '#/components/parameters/MedicoId'
-        - $ref: '#/components/parameters/EspecialidadId'
+        - $ref: '#/components/parameters/servicioId'
       requestBody:
         required: true
         content:
@@ -211,12 +211,12 @@ paths:
               schema:
                 type: object
     delete:
-      summary: Eliminar una especialidad de médico
+      summary: Eliminar una servicio de médico
       tags:
         - Médicos
       parameters:
         - $ref: '#/components/parameters/MedicoId'
-        - $ref: '#/components/parameters/EspecialidadId'
+        - $ref: '#/components/parameters/ServicioId'
       responses:
         '200':
           description: Servicio eliminada
@@ -276,8 +276,8 @@ components:
       required: true
       schema:
         type: integer
-    EspecialidadId:
-      name: especialidadId
+    servicioId:
+      name: servicioId
       in: path
       required: true
       schema:

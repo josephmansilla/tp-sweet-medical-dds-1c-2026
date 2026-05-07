@@ -14,13 +14,13 @@ export class NotificacionController {
       const id = this.parsearId(req.params.id)
       const result = modificarNotificacionSchema.safeParse(req.body)
 
-      if(!result.success){
+      if (!result.success) {
         return res.status(400).json(result.error)
       }
 
       const notificacionActualizada = this.notificacionService.actualizar(id, result.data)
 
-      return res.status(200).json({ status: "success", data: notificacionActualizada })
+      return res.status(200).json({status: "success", data: notificacionActualizada})
     } catch (error) {
       return next(error)
     }
@@ -31,6 +31,7 @@ export class NotificacionController {
     this.validarEnteroPositivo(id, "id")
     return id
   }
+
   validarEnteroPositivo(numero, parametro) {
     if (!Number.isInteger(numero) || numero <= 0) {
       throw new BadRequestError(`El parámetro ${parametro} debe ser un entero positivo`)

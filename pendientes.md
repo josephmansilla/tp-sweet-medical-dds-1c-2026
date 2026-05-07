@@ -1,20 +1,24 @@
-como modelar disponbilidades, obra sociales
-especialidades sedes etc
+ver cronjob de turnos --> mas adelante
 
-vamos a almacenar TODAS las notificaiones de nuestro sistema? 
-no vamos a borarlos en algun momento?
+endpoints y metodos para crear entidades basicas:
+/sede --> sedeController.crearSede(), etc...
 
-ver cronjob de turnos
+testear que los endpoints respondan bien
 
-como nos vamos a manjear con las bd no relacional
+revisar swagger --> revisar que esten todos los endpoint
+                --> agregar algunos schemas y estructuras de los json
 
-ver los tipos de los services de turnos y medicos
+errores personalizados (sobretodo en turno)
+
+como nos vamos a manjear con las bd no relacional --> mas adelante
+
+ver los tipos de los services de turnos y medicos 
 
 testing con claude/ia
 
-ver como aceptar los cambios de turnos
+ver como aceptar los cambios de turnos --> solapamiento de turnos (si pueden verlo ahora)
 
-validar quien es el que está consultando por los turnos de un paciente
+validar quien es el que está consultando por los turnos de un paciente --> mas adelante
 
 NO ESTÁ MANEJADO LOS DISTINTOS CASOS DE TURNOS PARA SU MODIFICACION
 NI CUANDO SE GENERA

@@ -2,13 +2,11 @@ import {z} from "zod";
 import {NivelCoberturaEnumValores} from "./nivelCoberturaEnum.js";
 import {servicioSchema} from "../medico/servicio.js";
 
-
-
 export const coberturaServicioSchema = z.object({
   id: z.number(),
   nivelCobertura: z.enum(NivelCoberturaEnumValores),
   servicio: servicioSchema,
-  porcentaje: z.decimal(),
+  porcentaje: z.float32(),
 });
 
 export class CoberturaEspecialidad {
@@ -22,7 +20,7 @@ export class CoberturaEspecialidad {
   }
 
   static from(data) {
-    return new CoberturaEspecialidad(coberturaEspecialidadSchema.parse(data));
+    return new CoberturaEspecialidad(coberturaServicioSchema.parse(data));
   }
 }
 

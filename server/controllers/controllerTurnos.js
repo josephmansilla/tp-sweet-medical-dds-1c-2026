@@ -1,6 +1,7 @@
 import {TurnoService} from "../services/serviceTurnos.js";
 import {BadRequestError} from "../errors/appError.js";
-import {turnoSchema} from "../domain/turno/turno.js";
+import {turnoSchema, crearTurnoSchema, modificarTurnoSchema} from "../domain/turno/turno.js";
+import {filtrosBusquedaTurnoSchema} from "../domain/turno/busquedaTurno.js";
 
 export class TurnoController {
   constructor({
@@ -29,8 +30,13 @@ export class TurnoController {
   modificarTurno = async (req, res, next) => {
     try {
       const id = this.parsearId(req.params.id)
-      const datosProducto = this.extraerYValidarBodyTurnoModificar(req.body)
-      const productoActualizado = this.turnoService.actualizar(id, datosProducto)
+      const result = modificarTurnoSchema.safeParse(req.body)
+
+      if(!result.success){
+        return res.status(400).json(result.error)
+      }
+
+      const productoActualizado = this.turnoService.actualizar(id, result.data)
 
       return res.status(200).json({ status: "success", data: productoActualizado })
     } catch (error) {
@@ -41,7 +47,36 @@ export class TurnoController {
   findAll = async (req, res, next) => {
     try {
       const paginacion = this.extraerPaginacion(req.query)
+      const resultado = this.turnoService.obtenerTodos(paginacion)
+
+      return res.status(200).json({
+        status: "success",
+        data: resultado.turnos,
+        paginacion: {
+          numeroPagina: resultado.numeroPagina,
+          limitePorPagina: resultado.limitePorPagina,
+          totalPaginas: resultado.totalPaginas,
+          totalTurnos: resultado.totalTurnos
+        }
+      })
+    } catch (error) {
+      return next(error)
+    }
+  }
+
+  buscarTurnosDisponibles = async (req, res, next) => {
+    try {
+      const result = filtrosBusquedaTurnoSchema.safeParse(req.query)
+
+      if(!result.success){
+        return res.status(400).json(result.error)
+      }
+
+      const paginacion = this.extraerPaginacion(req.query)
       const filtros = this.extraerFiltros(req.query)
+      
+      filtros.estado = "DISPONIBLE"
+
       const resultado = this.turnoService.obtenerTodos({ ...paginacion, filtros })
 
       return res.status(200).json({

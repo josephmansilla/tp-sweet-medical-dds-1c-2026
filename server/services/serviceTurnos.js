@@ -115,7 +115,7 @@ export class TurnoService {
     }
   }
 
-  validarFiltros({ medico, sede, especialidad, practica, fecha_desde, fecha_hasta } = {}) {
+  validarFiltros({ medico, sede, especialidad, practica, fecha_desde, fecha_hasta, estado } = {}) {
     if (medico !== undefined && (!Number.isInteger(Number(medico)) || Number(medico) <= 0)) {
       throw new BadRequestError("medico debe ser un id válido")
     }
@@ -130,6 +130,10 @@ export class TurnoService {
 
     if (practica !== undefined && (typeof practica !== "string" || practica.trim().length === 0)) {
       throw new BadRequestError("practica debe ser un string no vacío")
+    }
+
+    if (estado !== undefined && (typeof estado !== "string" || estado.trim().length === 0)) {
+      throw new BadRequestError("estado debe ser un string no vacío")
     }
 
     if (fecha_desde !== undefined && isNaN(new Date(fecha_desde).getTime())) {

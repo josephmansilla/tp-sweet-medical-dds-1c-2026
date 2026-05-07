@@ -25,6 +25,12 @@ export class MedicoService {
     return medico.disponibilidades;
   }
 
+  modificarDisponibilidad(id, disponibilidad) {
+    const medico = this.obtenerPorId(id);
+    medico.disponibilidades.add(disponibilidad);
+    return medico.disponibilidades;
+  }
+
   agregarEspecialidad(id, especialidad) {
     const medico = this.obtenerPorId(id);
     medico.especialidades.add(especialidad);

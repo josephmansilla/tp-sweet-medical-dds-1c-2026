@@ -25,6 +25,29 @@ export const turnoSchema = z.object({
   eliminado: z.stringbool(),
 });
 
+export const crearTurnoSchema = z.object({
+  medico: z.number().positive(),
+  paciente: z.number().positive(),
+  fechaHora: z.string().datetime(),
+  duracion: z.string().datetime(),
+  sede: z.number().positive(),
+  practica: z.number().positive(),
+  especialidad: z.number().positive(),
+  costo: z.number().nonnegative(),
+});
+
+export const modificarTurnoSchema = z.object({
+  medico: z.number().positive().optional(),
+  paciente: z.number().positive().optional(),
+  fechaHora: z.string().datetime().optional(),
+  duracion: z.string().datetime().optional(),
+  sede: z.number().positive().optional(),
+  practica: z.number().positive().optional(),
+  especialidad: z.number().positive().optional(),
+  estado: z.enum(EstadoTurnoEnumValores).optional(),
+  costo: z.number().nonnegative().optional(),
+});
+
 export class Turno {
   id;
   medico;

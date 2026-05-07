@@ -1,5 +1,7 @@
 import {MedicoService} from "../services/serviceMedicos.js";
 import {BadRequestError} from "../errors/appError.js";
+import {disponibilidadHorariaSchema} from "../domain/medico/disponibilidadHoraria.js";
+import {especialidadSchema} from "../domain/medico/especialidad.js";
 
 export class MedicoController {
   constructor({
@@ -17,21 +19,49 @@ export class MedicoController {
       return next(error)
     }
   }
-  agregarDisponibilidad = async (req, res, next) => {
+
+  modificarDisponibilidad = async (req, res, next) => {
     try {
-      const id = this.parsearId(req.params.id)
-      const disponibilidad = this.extraerYValidarBodyDispobilidades()
-      const disponibilidades = this.medicoService.agregarDisponibilidad(id,disponibilidad)
+      const id = this.parsearId(req.params.medicoId)
+      const result = disponibilidadHorariaSchema.safeParse(req.body)
+
+      if(!result.success){
+        return res.status(400).json(result.error)
+      }
+
+      const disponibilidades = this.medicoService.modificarDisponibilidad(id, result.data)
       return res.status(200).json({ status: "success", data: disponibilidades })
     } catch (error) {
       return next(error)
     }
   }
+
+  agregarDisponibilidad = async (req, res, next) => {
+    try {
+      const id = this.parsearId(req.params.id)
+      const result = disponibilidadHorariaSchema.safeParse(req.body)
+
+      if(!result.success){
+        return res.status(400).json(result.error)
+      }
+
+      const disponibilidades = this.medicoService.agregarDisponibilidad(id, result.data)
+      return res.status(200).json({ status: "success", data: disponibilidades })
+    } catch (error) {
+      return next(error)
+    }
+  }
+
   eliminarDisponibilidad = async (req, res, next) => {
     try {
       const id = this.parsearId(req.params.id)
-      const disponibilidad = this.extraerYValidarBodyDispobilidades()
-      const restantes = this.medicoService.eliminarDisponibilidad(id,disponibilidad)
+      const result = disponibilidadHorariaSchema.safeParse(req.body)
+
+      if(!result.success){
+        return res.status(400).json(result.error)
+      }
+
+      const restantes = this.medicoService.eliminarDisponibilidad(id, result.data)
       return res.status(200).json({ status: "success", data: restantes })
     } catch (error) {
       return next(error)
@@ -41,82 +71,50 @@ export class MedicoController {
   agregarEspecialidad = async (req, res, next) => {
     try {
       const id = this.parsearId(req.params.id)
-      const especialidad = this.extraerYValidarBodyEspecialidad()
-      const especialidades = this.medicoService.agregarEspecialidad(id,especialidad)
+      const result = especialidadSchema.safeParse(req.body)
+
+      if(!result.success){
+        return res.status(400).json(result.error)
+      }
+
+      const especialidades = this.medicoService.agregarEspecialidad(id, result.data)
       return res.status(200).json({ status: "success", data: especialidades })
     } catch (error) {
       return next(error)
     }
   }
+
+}
+
   modificarEspecialidad = async (req, res, next) => {
     try {
       const id = this.parsearId(req.params.id)
-      const especialidad = this.extraerYValidarBodyEspecialidad()
-      const restantes = this.medicoService.actualizarEspecialidad(id,especialidad)
+      const result = especialidadSchema.safeParse(req.body)
+
+      if(!result.success){
+        return res.status(400).json(result.error)
+      }
+
+      const restantes = this.medicoService.actualizarEspecialidad(id, result.data)
       return res.status(200).json({ status: "success", data: restantes })
     } catch (error) {
       return next(error)
     }
-  } //TODO: ESTO POR AHROA ESTA BIEN PERO FALTA VER QUE LE PASAMOS A MODIFICAR A LA ESPECIALIDAD ESO CAMBIA COMO LABURA EN EL SERVICE
+  }
+
   eliminarEspecialidad = async (req, res, next) => {
     try {
       const id = this.parsearId(req.params.id)
-      const especialidad = this.extraerYValidarBodyEspecialidad()
-      const restantes = this.medicoService.eliminarEspecialidad(id,especialidad)
+      const result = especialidadSchema.safeParse(req.body)
+
+      if(!result.success){
+        return res.status(400).json(result.error)
+      }
+
+      const restantes = this.medicoService.eliminarEspecialidad(id, result.data)
       return res.status(200).json({ status: "success", data: restantes })
     } catch (error) {
       return next(error)
-    }
-  }
-
-
-  extraerYValidarBodyEspecialidad(body) {
-    if (!body || typeof body !== "object" || Array.isArray(body)) {
-      throw new BadRequestError("El cuerpo de la request es inválido")
-    }
-
-    const camposPermitidos = ["nombre", "descripcion"]
-    const camposBody = Object.keys(body)
-    const camposNoPermitidos = camposBody.filter((campo) => !camposPermitidos.includes(campo))
-
-    if (camposNoPermitidos.length > 0) {
-      throw new BadRequestError(`Campos no permitidos en la request: ${camposNoPermitidos.join(", ")}`)
-    }
-
-    const camposFaltantes = camposPermitidos.filter((campo) => body[campo] === undefined)
-
-    if (camposFaltantes.length > 0) {
-      throw new BadRequestError(`Faltan campos obligatorios en la request: ${camposFaltantes.join(", ")}`)
-    }
-
-    return {
-      nombre: body.nombre,
-      descripcion: body.descripcion
-    }
-  }
-  extraerYValidarBodyDispobilidades(body) {
-    if (!body || typeof body !== "object" || Array.isArray(body)) {
-      throw new BadRequestError("El cuerpo de la request es inválido")
-    }
-
-    const camposPermitidos = ["diaSemana, horaDesde, horaHasta"]
-    const camposBody = Object.keys(body)
-    const camposNoPermitidos = camposBody.filter((campo) => !camposPermitidos.includes(campo))
-
-    if (camposNoPermitidos.length > 0) {
-      throw new BadRequestError(`Campos no permitidos en la request: ${camposNoPermitidos.join(", ")}`)
-    }
-
-    const camposFaltantes = camposPermitidos.filter((campo) => body[campo] === undefined)
-
-    if (camposFaltantes.length > 0) {
-      throw new BadRequestError(`Faltan campos obligatorios en la request: ${camposFaltantes.join(", ")}`)
-    }
-
-    return {
-      diaSemana: body.diaSemana,
-      horaDesde: body.horaDesde,
-      horaHasta: body.horaHasta
     }
   }
 
@@ -129,14 +127,15 @@ export class MedicoController {
 
     return { numeroPagina, limitePorPagina }
   }
+
   parsearId(idParam) {
     const id = Number(idParam)
     this.validarEnteroPositivo(id, "id")
     return id
   }
+  
   validarEnteroPositivo(numero, parametro) {
     if (!Number.isInteger(numero) || numero <= 0) {
       throw new BadRequestError(`El parámetro ${parametro} debe ser un entero positivo`)
     }
   }
-}

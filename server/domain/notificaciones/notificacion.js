@@ -11,6 +11,10 @@ export const notificacionSchema = z.object({
   horaLeida: z.iso.time(),
 });
 
+export const modificarNotificacionSchema = z.object({
+  estado: z.boolean(),
+});
+
 export class Notificacion {
   id;
   receptor;

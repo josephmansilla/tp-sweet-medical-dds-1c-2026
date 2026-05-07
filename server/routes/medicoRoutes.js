@@ -9,6 +9,9 @@ router.route("/:medicoId/disponibilidades")
     .get((req, res, next) => {medicoController.buscarDisponibilidades(req, res, next)})
     .post((req, res, next) => {medicoController.agregarDisponibilidad(req, res, next)})
 
+router.route("/:medicoId/disponibilidades/modificar")
+    .post((req, res, next) => {medicoController.modificarDisponibilidad(req, res, next)})
+
 router.route("/:medicoId/disponibilidades/:disponibilidadId")
     .delete((req, res, next) => {medicoController.eliminarDisponibilidad(req, res, next)})
 

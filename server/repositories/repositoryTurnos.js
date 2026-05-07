@@ -49,6 +49,14 @@ export class TurnoRepository {
       )
     } // TODO: VERIFICAR TIPOS
 
+    if (filtros.estado !== undefined) {
+      const estadoNormalizado = filtros.estado.trim().toUpperCase()
+
+      turnos = turnos.filter(
+          (t) => t.estado.toUpperCase() === estadoNormalizado
+      )
+    }
+
     if (filtros.fecha_desde !== undefined) {
       const fechaDesde = new Date(filtros.fecha_desde)
       turnos = turnos.filter(

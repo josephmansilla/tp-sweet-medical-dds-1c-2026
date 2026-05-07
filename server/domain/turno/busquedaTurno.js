@@ -11,8 +11,8 @@ export const busquedaTurnoSchema = z.object({
   especialidad: servicioSchema,
   practica: practicaSchema,
   sede: sedeSchema,
-  fechaDesde: z.coerce.date(),
-  fechaHasta: z.coerce.date(),
+  fechaDesde: z.iso.datetime(),
+  fechaHasta: z.iso.datetime(),
 });
 
 export const filtrosBusquedaTurnoSchema = z.object({
@@ -21,8 +21,8 @@ export const filtrosBusquedaTurnoSchema = z.object({
   practica: z.string().min(1).optional(),
   sede: z.string().min(1).optional(),
   estado: z.enum(EstadoTurnoEnumValores).optional(),
-  fecha_desde: z.string().datetime().optional(),
-  fecha_hasta: z.string().datetime().optional(),
+  fecha_desde: z.iso.datetime().optional(),
+  fecha_hasta: z.iso.datetime().optional(),
   page: z.number().positive().optional(),
   limit: z.number().positive().optional(),
 });
@@ -34,6 +34,8 @@ export class BusquedaTurno {
   sede;
   fechaDesde;
   fechaHasta;
+  page;
+  limit;
 
   constructor(props) {
     Object.assign(this, props);

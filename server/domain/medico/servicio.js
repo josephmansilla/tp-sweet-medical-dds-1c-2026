@@ -1,15 +1,22 @@
 import {z} from "zod"
+import { TipoServicioEnumValores } from "./tipoServicioEnum";
 
 export const servicioSchema = z.object({
   id: z.number(),
   nombre: z.string().min(3).max(40),
   descripcion: z.string().min(1).max(250),
+  tipo: z.enum(TipoServicioEnumValores),
+  duracionEnMinutos: z.number(),
+  costoConsulta: z.decimal(),
 });
 
 export class Servicio {
   id;
   nombre;
   descripcion;
+  tipo;
+  duracionEnMins;
+  costoConsulta;
 
   constructor(props) {
     Object.assign(this, props);

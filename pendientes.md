@@ -10,8 +10,6 @@ como nos vamos a manjear con las bd no relacional
 
 ver los tipos de los services de turnos y medicos
 
-reajustar el dominio
-
 testing con claude/ia
 
 ver como aceptar los cambios de turnos

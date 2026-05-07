@@ -1,4 +1,4 @@
-@startuml
+@startuml Dominio-Sweet-Medical
 
 class Usuario {
   - id: Number
@@ -192,7 +192,6 @@ enum TipoServicioEnum {
 
 Medico -> "*" DisponibilidadHoraria
 Medico ---> "*" Servicio
-Medico ---> "*" Practica
 Medico ---> "*" Sede
 Medico ---> "*" Turno
 
@@ -207,13 +206,11 @@ Cobertura ---> Servicio
 
 Turno ---> Paciente
 Turno ---> Sede
-Turno ---> Practica
 Turno ---> Servicio
 Turno -> EstadoTurnoEnum
 Turno -> "*" ModificacionTurno
 
 BusquedaTurno ---> Medico
-BusquedaTurno ---> Practica
 BusquedaTurno ---> Servicio
 BusquedaTurno ---> Sede
 

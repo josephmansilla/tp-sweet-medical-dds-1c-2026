@@ -94,6 +94,7 @@ export class TurnoController {
     }
   }
 
+    // temporal hasta tener una buena implementación de cronjobs
   disparadorTurnos = async (req, res, next) => {
     try {
       const { periocidad } = req.body

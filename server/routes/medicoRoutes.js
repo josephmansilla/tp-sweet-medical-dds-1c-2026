@@ -15,10 +15,10 @@ router.route("/:medicoId/disponibilidades/modificar")
 router.route("/:medicoId/disponibilidades/:disponibilidadId")
     .delete((req, res, next) => {medicoController.eliminarDisponibilidad(req, res, next)})
 
-router.route("/:medicoId/especialidades")
-    .post((req, res, next) => {medicoController.agregarEspecialidad(req, res, next)})
-router.route("/:medicoId/especialidades/:especialidadId")
-    .put((req, res, next) => {medicoController.modificarEspecialidad(req, res, next)})
-    .delete((req, res, next) => {medicoController.eliminarEspecialidad(req, res, next)})
+router.route("/:medicoId/servicios")
+    .post((req, res, next) => {medicoController.agregarServicio(req, res, next)})
+router.route("/:medicoId/servicios/:servicioId")
+    .put((req, res, next) => {medicoController.modificarServicio(req, res, next)})
+    .delete((req, res, next) => {medicoController.eliminarServicio(req, res, next)})
 
 export default router

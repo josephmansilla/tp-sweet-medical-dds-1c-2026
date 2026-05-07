@@ -35,9 +35,9 @@ class Medico {
 + marcarTurnoRealizado(Turno turno): void
 + tieneEspecialidad(Especialidad especialidad): Boolean
 + tienePractica(Practica practica): Boolean
-'+ agregarEspecialidad(Especialidad especialidad): void
-'+ removerEspecialidad(Especialidad especialidad): void
-'+ modificarEspecialidad(Especialidad especialidad): void
+'+ agregarEspecialidad(Servicio especialidad): void
+'+ removerEspecialidad(Servicio especialidad): void
+'+ modificarEspecialidad(Servicio especialidad): void
 '+ agregarPractica(Practica practica): void
 '+ removerPractica(Practica practica): void
 '+ modificarPractica(Practica practica): void

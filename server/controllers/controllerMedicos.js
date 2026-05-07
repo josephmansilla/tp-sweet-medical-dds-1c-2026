@@ -1,7 +1,7 @@
 import {MedicoService} from "../services/serviceMedicos.js";
 import {BadRequestError} from "../errors/appError.js";
 import {disponibilidadHorariaSchema} from "../domain/medico/disponibilidadHoraria.js";
-import {especialidadSchema} from "../domain/medico/especialidad.js";
+import {servicioSchema} from "../domain/medico/servicio.js";
 
 export class MedicoController {
   constructor({
@@ -68,44 +68,44 @@ export class MedicoController {
     }
   }
 
-  agregarEspecialidad = async (req, res, next) => {
+  agregarServicio = async (req, res, next) => {
     try {
       const id = this.parsearId(req.params.id)
-      const result = especialidadSchema.safeParse(req.body)
+      const result = servicioSchema.safeParse(req.body)
 
       if(!result.success){
         return res.status(400).json(result.error)
       }
 
-      const especialidades = this.medicoService.agregarEspecialidad(id, result.data)
-      return res.status(200).json({ status: "success", data: especialidades })
+      const servicios = this.medicoService.agregarEspecialidad(id, result.data)
+      return res.status(200).json({ status: "success", data: servicios })
     } catch (error) {
       return next(error)
     }
   }
 
-}
 
-  modificarEspecialidad = async (req, res, next) => {
+
+  modificarServicio = async (req, res, next) => {
     try {
       const id = this.parsearId(req.params.id)
-      const result = especialidadSchema.safeParse(req.body)
+      const result = servicioSchema.safeParse(req.body)
 
       if(!result.success){
         return res.status(400).json(result.error)
       }
 
-      const restantes = this.medicoService.actualizarEspecialidad(id, result.data)
-      return res.status(200).json({ status: "success", data: restantes })
+      const servicios = this.medicoService.actualizarEspecialidad(id, result.data)
+      return res.status(200).json({ status: "success", data: servicios })
     } catch (error) {
       return next(error)
     }
   }
 
-  eliminarEspecialidad = async (req, res, next) => {
+  eliminarServicio = async (req, res, next) => {
     try {
       const id = this.parsearId(req.params.id)
-      const result = especialidadSchema.safeParse(req.body)
+      const result = servicioSchema.safeParse(req.body)
 
       if(!result.success){
         return res.status(400).json(result.error)
@@ -139,3 +139,4 @@ export class MedicoController {
       throw new BadRequestError(`El parámetro ${parametro} debe ser un entero positivo`)
     }
   }
+}

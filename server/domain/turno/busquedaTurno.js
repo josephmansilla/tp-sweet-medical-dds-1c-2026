@@ -1,14 +1,14 @@
 import {z} from "zod";
 import {sedeSchema} from "../medico/sede.js";
 import {practicaSchema} from "../medico/practica.js";
-import {especialidadSchema} from "../medico/especialidad.js";
+import {servicioSchema} from "../medico/servicio.js";
 import {medicoSchema} from "../medico/medico.js";
 import {EstadoTurnoEnumValores} from "./estadoTurnoEnum.js";
 
 
 export const busquedaTurnoSchema = z.object({
   medico: medicoSchema,
-  especialidad: especialidadSchema,
+  especialidad: servicioSchema,
   practica: practicaSchema,
   sede: sedeSchema,
   fechaDesde: z.coerce.date(),

@@ -184,7 +184,7 @@ paths:
               type: object
       responses:
         '200':
-          description: Especialidad agregada
+          description: Servicio agregada
           content:
             application/json:
               schema:
@@ -205,7 +205,7 @@ paths:
               type: object
       responses:
         '200':
-          description: Especialidad modificada
+          description: Servicio modificada
           content:
             application/json:
               schema:
@@ -219,7 +219,7 @@ paths:
         - $ref: '#/components/parameters/EspecialidadId'
       responses:
         '200':
-          description: Especialidad eliminada
+          description: Servicio eliminada
           content:
             application/json:
               schema:

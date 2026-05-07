@@ -3,11 +3,13 @@ import {RolEnumValores} from "./rolEnum.js";
 import {permisoSchema} from "./permiso.js";
 
 export const rolSchema = z.object({
+  id: z.number(),
   rol: z.enum(RolEnumValores),
   permisos: z.array(permisoSchema),
 });
 
 export class Rol {
+    id;
     rolEnum;
     permisos = [];
 

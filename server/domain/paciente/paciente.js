@@ -13,7 +13,6 @@ export const pacienteSchema = z.object({
   activo: z.stringbool(),
   plan: planSchema,
   historialTurnos: z.array(modificacionTurnoSchema),
-  usuario: usuarioSchema,
 });
 
 export class Paciente {
@@ -25,7 +24,6 @@ export class Paciente {
   activo;
   plan;
   historialTurnos = [];
-  usuario;
 
   constructor(props) {
     Object.assign(this, props);

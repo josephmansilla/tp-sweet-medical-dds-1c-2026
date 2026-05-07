@@ -5,7 +5,7 @@ export class TurnoRepository {
   constructor() {
     this.turnos = {}
     this.nextId = 1
-    this.disparadores = []
+    this.disparadores = [] // temporal hasta tener una buena implementación de cronjobs
     this.nextDisparadorId = 1
   }
   obtenerTodos() {

@@ -6,18 +6,18 @@ import {pacienteSchema} from "../paciente/paciente.js";
 import {FechaInvalidaError} from "../../errors/appError.js";
 import {medicoSchema} from "../medico/medico.js"
 import {ModificacionTurno, modificacionTurnoSchema} from "./modificacionTurno.js"
-import {especialidadSchema} from "../medico/especialidad.js";
+import {servicioSchema} from "../medico/servicio.js";
 
 export const turnoSchema = z.object({
   id: z.number(),
-  medico: medicoSchema,
+  id_medico: z.number(),
   paciente: pacienteSchema,
   fechaHora: z.iso.datetime(),
   fechaCreacion: z.iso.datetime(),
   duracion: z.iso.datetime(),
   sede: sedeSchema,
   practica: practicaSchema,
-  especialidad: especialidadSchema,
+  especialidad: servicioSchema,
   estado: z.enum(EstadoTurnoEnumValores).default(EstadoTurnoEnum.DISPONIBLE),
   historial: z.array(modificacionTurnoSchema),
   cambiosPendientes: z.coerce.date(),
@@ -26,7 +26,7 @@ export const turnoSchema = z.object({
 });
 
 export const crearTurnoSchema = z.object({
-  medico: z.number().positive(),
+  id_medico: z.number().positive(),
   paciente: z.number().positive(),
   fechaHora: z.string().datetime(),
   duracion: z.string().datetime(),
@@ -37,7 +37,7 @@ export const crearTurnoSchema = z.object({
 });
 
 export const modificarTurnoSchema = z.object({
-  medico: z.number().positive().optional(),
+  id_medico: z.number().positive().optional(),
   paciente: z.number().positive().optional(),
   fechaHora: z.string().datetime().optional(),
   duracion: z.string().datetime().optional(),
@@ -50,7 +50,7 @@ export const modificarTurnoSchema = z.object({
 
 export class Turno {
   id;
-  medico;
+  id_medico;
   paciente = null;
   fechaHora;
   fechaCreacion;

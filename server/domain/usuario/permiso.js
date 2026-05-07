@@ -5,8 +5,9 @@ export const permisoSchema = z.object({
 }); 
 
 export class Permiso {
-    nombre;
-    constructor(props) {
+  id;
+  nombre;
+  constructor(props) {
     Object.assign(this, props);
   }
 

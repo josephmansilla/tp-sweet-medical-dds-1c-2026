@@ -1,11 +1,13 @@
 import {z} from "zod"
 
-export const especialidadSchema = z.object({
+export const servicioSchema = z.object({
+  id: z.number(),
   nombre: z.string().min(3).max(40),
   descripcion: z.string().min(1).max(250),
 });
 
-export class Especialidad {
+export class Servicio {
+  id;
   nombre;
   descripcion;
 
@@ -14,6 +16,6 @@ export class Especialidad {
   }
 
   static from(data) {
-    return new Especialidad(especialidadSchema.parse(data));
+    return new Servicio(servicioSchema.parse(data));
   }
 }

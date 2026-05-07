@@ -3,6 +3,7 @@ import {coberturaEspecialidadSchema, coberturaPracticaSchema} from "./cobertura.
 import { obraSocialSchema } from "./obraSocial.js"
 
 export const planSchema = z.object({
+  id: z.number(),
   nombre: z.string().min(2).max(40),
   obraSocial: obraSocialSchema,
   coberturasEspecialidades: z.array(coberturaEspecialidadSchema),
@@ -10,6 +11,7 @@ export const planSchema = z.object({
 });
 
 export class Plan {
+  id;
   nombre;
   obraSocial;
   coberturasEspecialidades = [];

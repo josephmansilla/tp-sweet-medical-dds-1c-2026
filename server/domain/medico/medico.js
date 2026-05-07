@@ -1,26 +1,26 @@
 import {z} from "zod"
-import {especialidadSchema} from "./especialidad.js"
+import {servicioSchema} from "./servicio.js"
 import {practicaSchema} from "./practica.js"
 import {sedeSchema} from "./sede.js"
 import {disponibilidadHorariaSchema} from "./disponibilidadHoraria.js"
+import { turnoSchema } from "../turno/turno.js"
 import {usuarioSchema} from "../usuario/usuario.js"
 
 export const medicoSchema = z.object({
   id: z.number(),
-  usuario: usuarioSchema,
   nombre: z.string().min(3).max(50),
   apellido: z.string().min(3).max(50),
   matricula: z.string().min(5).max(20),
-  especialidades: z.array(especialidadSchema),
+  especialidades: z.array(servicioSchema),
   practicas: z.array(practicaSchema),
   sedes: z.array(sedeSchema),
   disponibilidades: z.array(disponibilidadHorariaSchema),
   activo: z.stringbool(),
+  turnos: z.array(turnoSchema),
 });
 
 export class Medico {
   id;
-  usuario;
   nombre;
   apellido;
   matricula;
@@ -29,6 +29,7 @@ export class Medico {
   sedes = [];
   disponibilidades = [];
   activo;
+  turnos = [];
 
   constructor(props) {
     Object.assign(this, props);

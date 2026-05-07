@@ -31,22 +31,22 @@ export class MedicoService {
     return medico.disponibilidades;
   }
 
-  agregarEspecialidad(id, especialidad) {
+  agregarServicio(id, servicio) {
     const medico = this.obtenerPorId(id);
-    medico.especialidades.add(especialidad);
-    return medico.especialidades;
+    medico.servicios.add(servicio);
+    return medico.servicios;
   }
 
-  eliminarEspecialidad(id, especialidad) {
+  eliminarServicio(id, servicio) {
     const medico = this.obtenerPorId(id);
-    medico.especialidades.remove(especialidad);
-    return medico.especialidades;
+    medico.servicios.remove(servicio);
+    return medico.servicios;
   }
 
-  actualizarEspecialidad(id, especialidad) {
+  actualizarServicio(id, servicio) {
     const medico = this.obtenerPorId(id);
-    medico.especialidades.remove(especialidad);
-    return medico.especialidades;
+    medico.servicios.remove(servicio);
+    return medico.servicios;
   }
 
 
@@ -65,8 +65,7 @@ export class MedicoService {
         datosMedico.nombre,
         datosMedico.apellido,
         datosMedico.matricula,
-        datosMedico.especialidades,
-        datosMedico.practicas,
+        datosMedico.servicios,
         datosMedico.sedes,
         datosMedico.disponibilidades,
         datosMedico.activo
@@ -94,8 +93,7 @@ export class MedicoService {
         datosMedico.nombre,
         datosMedico.apellido,
         datosMedico.matricula,
-        datosMedico.especialidades,
-        datosMedico.practicas,
+        datosMedico.servicios,
         datosMedico.sedes,
         datosMedico.disponibilidades,
         datosMedico.activo

@@ -1,8 +1,9 @@
-import {BadRequestError, NotFoundError, UnprocessableEntityError} from "../errors/appError.js";
+import {BadRequestError, NotFoundError, UnprocessableEntityError, ConflictError} from "../errors/appError.js";
 import {TurnoRepository} from "../repositories/repositoryTurnos.js";
 import {Turno} from "../domain/turno/turno.js";
 import {MedicoRepository} from "../repositories/repositoryMedicos.js";
 import {EstadoTurnoEnum} from "../domain/turno/estadoTurnoEnum.js";
+import {TurnoPacienteInvalidoError, TurnoEstadoInvalidoParaCancelacionError} from "../errors/turnoErrors.js";
 
 export class TurnoService {
   constructor({
@@ -36,7 +37,7 @@ export class TurnoService {
     this.validarEnteroPositivo(id, "Id")
     const turno = this.turnoRepository.obtenerPorId(id)
     if (!turno) {
-      throw new NotFoundError("Producto no encontrado")
+      throw new NotFoundError("Turno no encontrado")
     }
     return turno
   }
@@ -51,15 +52,24 @@ export class TurnoService {
       throw new NotFoundError("El médico no existe")
     }
 
-    const practica = medico.servicios.find(s => s.id === datosTurno.practica)
-    if (!practica) {
-      throw new NotFoundError("La práctica no existe para este médico")
+    // Verificar solapamiento de turnos
+    const turnosExistentes = this.turnoRepository.obtenerTodos()
+    const hayConflicto = turnosExistentes.some(t =>
+      t.id_medico === datosTurno.id_medico &&
+      t.fechaHora === datosTurno.fechaHora &&
+      ![EstadoTurnoEnum.CANCELADO.nombre, EstadoTurnoEnum.REALIZADO.nombre].includes(t.estado)
+    )
+    if (hayConflicto) {
+      throw new ConflictError("El médico ya tiene un turno en ese horario")
     }
 
-    const especialidad = medico.servicios.find(s => s.id === datosTurno.especialidad)
-    if (!especialidad) {
-      throw new NotFoundError("La especialidad no existe para este médico")
-    }
+    const serviciosResueltos = datosTurno.servicios.map(idServicio => {
+      const servicio = medico.servicios.find(s => s.id === idServicio)
+      if (!servicio) {
+        throw new NotFoundError(`El servicio con id ${idServicio} no existe para este médico`)
+      }
+      return servicio
+    })
 
     const turno = new Turno({
       id_medico: datosTurno.id_medico,
@@ -68,7 +78,7 @@ export class TurnoService {
       fechaCreacion: new Date().toISOString(),
       duracion: datosTurno.duracion,
       sede: datosTurno.sede,
-      servicios: [practica, especialidad],
+      servicios: serviciosResueltos,
       estado: EstadoTurnoEnum.DISPONIBLE.nombre,
       historial: [],
       cambiosPendientes: null,
@@ -80,29 +90,75 @@ export class TurnoService {
   }
 
   actualizar(id, datosTurno) {
-    this.validarEnteroPositivo(id, "Id")
-    this.validarDatosTurno(datosTurno)
-
     const turnoExistente = this.obtenerPorId(id)
 
-    const turnoActualizado = new Turno(
-        datosTurno.medico,
-        datosTurno.paciente,
-        datosTurno.fechaHora,
-        datosTurno.fechaCreacion,
-        datosTurno.duracion,
-        datosTurno.sede,
-        datosTurno.practica,
-        datosTurno.especialidad,
-        datosTurno.estado,
-        datosTurno.historial,
-        datosTurno.cambiosPendientes,
-        datosTurno.costo
-    ) // TODO: ESTO VA A SER INCORRECTO VAMOS A VER COMO MANEJAR LOS TIPOS DE TURNO
+    let serviciosActualizados = turnoExistente.servicios
 
-    turnoActualizado.id = turnoExistente.id
+    if (datosTurno.servicios !== undefined) {
+      const idMedico = datosTurno.id_medico ?? turnoExistente.id_medico
+      const medico = this.medicoRepository.obtenerPorId(idMedico)
+      if (!medico) throw new NotFoundError("El médico no existe")
+
+      serviciosActualizados = datosTurno.servicios.map(idServicio => {
+        const servicio = medico.servicios.find(s => s.id === idServicio)
+        if (!servicio) throw new NotFoundError(`El servicio con id ${idServicio} no existe para este médico`)
+        return servicio
+      })
+    }
+
+    const { servicios, ...datosSinServicios } = datosTurno
+
+    const turnoActualizado = new Turno({
+      ...turnoExistente,
+      ...datosSinServicios,
+      id: turnoExistente.id,
+      servicios: serviciosActualizados,
+    })
 
     return this.turnoRepository.guardar(turnoActualizado)
+  }
+
+  reservar(turnoId, pacienteId) {
+    const turno = this.obtenerPorId(turnoId)
+    turno.reservarse()
+    turno.paciente = pacienteId
+    return this.turnoRepository.guardar(turno)
+  }
+
+  confirmar(turnoId) {
+    const turno = this.obtenerPorId(turnoId)
+    turno.confirmar()
+    return this.turnoRepository.guardar(turno)
+  }
+
+  cancelar(turnoId, pacienteId) {
+    const turno = this.obtenerPorId(turnoId)
+    if (turno.paciente !== pacienteId) {
+      throw new TurnoPacienteInvalidoError()
+    }
+    if (turno.estado !== EstadoTurnoEnum.RESERVADO.nombre) {
+      throw new TurnoEstadoInvalidoParaCancelacionError()
+    }
+    turno.estado = EstadoTurnoEnum.CANCELADO.nombre
+    return this.turnoRepository.guardar(turno)
+  }
+
+  marcarRealizado(turnoId) {
+    const turno = this.obtenerPorId(turnoId)
+    turno.marcarRealizado()
+    return this.turnoRepository.guardar(turno)
+  }
+
+  proponerCambioFecha(turnoId, nuevaFecha) {
+    const turno = this.obtenerPorId(turnoId)
+    turno.proponerCambioFecha(new Date(nuevaFecha))
+    return this.turnoRepository.guardar(turno)
+  }
+
+  aceptarCambioFecha(turnoId) {
+    const turno = this.obtenerPorId(turnoId)
+    turno.aceptarCambioFecha()
+    return this.turnoRepository.guardar(turno)
   }
 // La validacion la hace el controller
   // validarDatosTurno(datosTurno) {

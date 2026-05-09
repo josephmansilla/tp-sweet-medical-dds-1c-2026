@@ -1,6 +1,6 @@
 import {TurnoService} from "../services/serviceTurnos.js";
 import {BadRequestError} from "../errors/appError.js";
-import {modificarTurnoSchema, turnoSchema} from "../domain/turno/turno.js";
+import {crearTurnoSchema, modificarTurnoSchema} from "../domain/turno/turno.js";
 import {filtrosBusquedaTurnoSchema} from "../domain/turno/busquedaTurno.js";
 
 export class TurnoController {
@@ -12,7 +12,7 @@ export class TurnoController {
 
   crearTurno = async (req, res, next) => {
     try {
-      const result = turnoSchema.safeParse(req.body)
+      const result = crearTurnoSchema.safeParse(req.body)
 
       if (!result.success) {
         return res.status(400).json(result.error)
@@ -29,16 +29,79 @@ export class TurnoController {
 
   modificarTurno = async (req, res, next) => {
     try {
-      const id = this.parsearId(req.params.id)
+      const id = this.parsearId(req.params.turnoId)
       const result = modificarTurnoSchema.safeParse(req.body)
 
       if (!result.success) {
         return res.status(400).json(result.error)
       }
 
-      const productoActualizado = this.turnoService.actualizar(id, result.data)
+      const turnoActualizado = this.turnoService.actualizar(id, result.data)
 
-      return res.status(200).json({status: "success", data: productoActualizado})
+      return res.status(200).json({status: "success", data: turnoActualizado})
+    } catch (error) {
+      return next(error)
+    }
+  }
+
+  reservarTurno = async (req, res, next) => {
+    try {
+      const turnoId = this.parsearId(req.params.turnoId)
+      const { pacienteId } = req.body
+      const turno = this.turnoService.reservar(turnoId, pacienteId)
+      return res.status(200).json({status: "success", data: turno})
+    } catch (error) {
+      return next(error)
+    }
+  }
+
+  confirmarTurno = async (req, res, next) => {
+    try {
+      const turnoId = this.parsearId(req.params.turnoId)
+      const turno = this.turnoService.confirmar(turnoId)
+      return res.status(200).json({status: "success", data: turno})
+    } catch (error) {
+      return next(error)
+    }
+  }
+
+  cancelarTurno = async (req, res, next) => {
+    try {
+      const turnoId = this.parsearId(req.params.turnoId)
+      const { pacienteId } = req.body
+      const turno = this.turnoService.cancelar(turnoId, pacienteId)
+      return res.status(200).json({status: "success", data: turno})
+    } catch (error) {
+      return next(error)
+    }
+  }
+
+  marcarTurnoRealizado = async (req, res, next) => {
+    try {
+      const turnoId = this.parsearId(req.params.turnoId)
+      const turno = this.turnoService.marcarRealizado(turnoId)
+      return res.status(200).json({status: "success", data: turno})
+    } catch (error) {
+      return next(error)
+    }
+  }
+
+  proponerCambioFecha = async (req, res, next) => {
+    try {
+      const turnoId = this.parsearId(req.params.turnoId)
+      const { nuevaFecha } = req.body
+      const turno = this.turnoService.proponerCambioFecha(turnoId, nuevaFecha)
+      return res.status(200).json({status: "success", data: turno})
+    } catch (error) {
+      return next(error)
+    }
+  }
+
+  aceptarCambioFecha = async (req, res, next) => {
+    try {
+      const turnoId = this.parsearId(req.params.turnoId)
+      const turno = this.turnoService.aceptarCambioFecha(turnoId)
+      return res.status(200).json({status: "success", data: turno})
     } catch (error) {
       return next(error)
     }
@@ -111,35 +174,35 @@ export class TurnoController {
     }
   }
 
-  extraerYValidarBodyTurno(body) {
-    if (!body || typeof body !== "object" || Array.isArray(body)) {
-      throw new BadRequestError("El cuerpo de la request es inválido")
-    }
+  // extraerYValidarBodyTurno(body) {
+  //   if (!body || typeof body !== "object" || Array.isArray(body)) {
+  //     throw new BadRequestError("El cuerpo de la request es inválido")
+  //   }
 
-    const camposPermitidos = ["medico", "sede", "fechaHora", "duracion", "especialidad", "practica", "costo"]
-    const camposBody = Object.keys(body)
-    const camposNoPermitidos = camposBody.filter((campo) => !camposPermitidos.includes(campo))
+  //   const camposPermitidos = ["medico", "sede", "fechaHora", "duracion", "especialidad", "practica", "costo"]
+  //   const camposBody = Object.keys(body)
+  //   const camposNoPermitidos = camposBody.filter((campo) => !camposPermitidos.includes(campo))
 
-    if (camposNoPermitidos.length > 0) {
-      throw new BadRequestError(`Campos no permitidos en la request: ${camposNoPermitidos.join(", ")}`)
-    }
+  //   if (camposNoPermitidos.length > 0) {
+  //     throw new BadRequestError(`Campos no permitidos en la request: ${camposNoPermitidos.join(", ")}`)
+  //   }
 
-    const camposFaltantes = camposPermitidos.filter((campo) => body[campo] === undefined)
+  //   const camposFaltantes = camposPermitidos.filter((campo) => body[campo] === undefined)
 
-    if (camposFaltantes.length > 0) {
-      throw new BadRequestError(`Faltan campos obligatorios en la request: ${camposFaltantes.join(", ")}`)
-    }
+  //   if (camposFaltantes.length > 0) {
+  //     throw new BadRequestError(`Faltan campos obligatorios en la request: ${camposFaltantes.join(", ")}`)
+  //   }
 
-    return {
-      medico: body.medico,
-      sede: body.sede,
-      fechaHora: body.fechaHora,
-      duracion: body.duracion,
-      especialidad: body.especialidad,
-      practica: body.practica,
-      costo: body.costo
-    }
-  }
+  //   return {
+  //     medico: body.medico,
+  //     sede: body.sede,
+  //     fechaHora: body.fechaHora,
+  //     duracion: body.duracion,
+  //     especialidad: body.especialidad,
+  //     practica: body.practica,
+  //     costo: body.costo
+  //   }
+  // }
 
   extraerFiltros(query) {
     const filtros = {}

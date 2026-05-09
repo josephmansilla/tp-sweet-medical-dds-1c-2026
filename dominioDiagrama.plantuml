@@ -1,4 +1,4 @@
-@startuml
+@startuml Dominio-Sweet-Medical
 class Usuario {
   - id: Number
   - nombreUsuario: String

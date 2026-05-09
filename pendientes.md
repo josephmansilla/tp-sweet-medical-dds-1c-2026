@@ -1,17 +1,3 @@
-ver cronjob de turnos --> mas adelante
-
-endpoints y metodos para crear entidades basicas:
-/sede --> sedeController.crearSede(), etc...  --> cree el de sede pero no segui
-
-testear que los endpoints respondan bien
-
-revisar swagger --> revisar que esten todos los endpoint
-                --> agregar algunos schemas y estructuras de los json
-
-errores personalizados (sobretodo en turno) --> Ya estan algunos errores personalizados de turno
-
-como nos vamos a manjear con las bd no relacional --> mas adelante
-
 ver los tipos de los services de turnos y medicos 
 
 testing con claude/ia

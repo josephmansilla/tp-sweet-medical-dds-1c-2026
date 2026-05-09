@@ -14,14 +14,15 @@ export class TurnoService {
     this.medicoRepository = medicoRepository;
   }
 
-  obtenerTodos({numeroPagina = 1, limitePorPagina = 10, filtros = {}} = {}) {
+  obtenerTodos({numeroPagina = 1, limitePorPagina = 10, filtros = {}, ordenamiento = {}} = {}) {
     this.validarPaginacion(numeroPagina, limitePorPagina)
     this.validarFiltros(filtros)
 
     const {turnos, totalTurnos} = this.turnoRepository.obtenerPaginados(
         numeroPagina,
         limitePorPagina,
-        filtros
+        filtros,
+        ordenamiento
     )
     const totalPaginas = totalTurnos === 0 ? 0 : Math.ceil(totalTurnos / limitePorPagina)
     return {

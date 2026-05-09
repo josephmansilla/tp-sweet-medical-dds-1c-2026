@@ -13,7 +13,7 @@ export class TurnoRepository {
     return Object.values(this.turnos).filter((turno) => !turno.eliminado)
   }
 
-  obtenerPaginados(numeroPagina, limitePorPagina, filtros = {}) {
+  obtenerPaginados(numeroPagina, limitePorPagina, filtros = {}, ordenamiento = {}) {
     let turnos = this.obtenerTodos()
 
     if (filtros.medico !== undefined) {
@@ -76,6 +76,21 @@ export class TurnoRepository {
       turnos = turnos.filter(
           (t) => new Date(t.fechaHora) <= fechaHasta
       )
+    }
+
+    if (ordenamiento.sortBy) {
+      const isDesc = ordenamiento.sortOrder === 'desc'
+      turnos.sort((a, b) => {
+        let valorA = a[ordenamiento.sortBy]
+        let valorB = b[ordenamiento.sortBy]
+        if (ordenamiento.sortBy === 'fechaHora') {
+          valorA = new Date(valorA).getTime()
+          valorB = new Date(valorB).getTime()
+        }
+        if (valorA < valorB) return isDesc ? 1 : -1
+        if (valorA > valorB) return isDesc ? -1 : 1
+        return 0
+      })
     }
 
     const inicio = (numeroPagina - 1) * limitePorPagina

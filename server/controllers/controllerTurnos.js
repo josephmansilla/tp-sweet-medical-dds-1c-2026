@@ -110,7 +110,8 @@ export class TurnoController {
   findAll = async (req, res, next) => {
     try {
       const paginacion = this.extraerPaginacion(req.query)
-      const resultado = this.turnoService.obtenerTodos(paginacion)
+      const ordenamiento = this.extraerOrdenamiento(req.query)
+      const resultado = this.turnoService.obtenerTodos({...paginacion, ordenamiento})
 
       return res.status(200).json({
         status: "success",
@@ -137,10 +138,11 @@ export class TurnoController {
 
       const paginacion = this.extraerPaginacion(req.query)
       const filtros = this.extraerFiltros(req.query)
+      const ordenamiento = this.extraerOrdenamiento(req.query)
 
       filtros.estado = "DISPONIBLE"
 
-      const resultado = this.turnoService.obtenerTodos({...paginacion, filtros})
+      const resultado = this.turnoService.obtenerTodos({...paginacion, filtros, ordenamiento})
 
       return res.status(200).json({
         status: "success",
@@ -263,6 +265,13 @@ export class TurnoController {
     this.validarEnteroPositivo(limitePorPagina, "limit")
 
     return {numeroPagina, limitePorPagina}
+  }
+
+  extraerOrdenamiento(query) {
+    const ordenamiento = {}
+    if (query.sortBy) ordenamiento.sortBy = query.sortBy
+    if (query.sortOrder) ordenamiento.sortOrder = query.sortOrder.toLowerCase()
+    return ordenamiento
   }
 
   parsearId(idParam) {

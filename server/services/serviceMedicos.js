@@ -26,9 +26,9 @@ export class MedicoService {
     return medico.disponibilidades;
   }
 
-  modificarDisponibilidad(id, disponibilidad) {
-    const medico = this.obtenerPorId(id);
-    medico.disponibilidades = medico.disponibilidades.filter(d => d.id !== disponibilidad.id)
+  modificarDisponibilidad(medicoId, disponibilidadId, disponibilidad) {
+    const medico = this.obtenerPorId(medicoId);
+    medico.disponibilidades = medico.disponibilidades.filter(d => d.id !== disponibilidadId)
     medico.disponibilidades.push(disponibilidad);
     return medico.disponibilidades;
   }

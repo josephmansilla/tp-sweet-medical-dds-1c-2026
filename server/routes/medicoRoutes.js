@@ -13,12 +13,10 @@ router.route("/:medicoId/disponibilidades")
       medicoController.agregarDisponibilidad(req, res, next)
     })
 
-router.route("/:medicoId/disponibilidades/modificar")
-    .post((req, res, next) => {
+router.route("/:medicoId/disponibilidades/:disponibilidadId")
+    .patch((req, res, next) => {
       medicoController.modificarDisponibilidad(req, res, next)
     })
-
-router.route("/:medicoId/disponibilidades/:disponibilidadId")
     .delete((req, res, next) => {
       medicoController.eliminarDisponibilidad(req, res, next)
     })

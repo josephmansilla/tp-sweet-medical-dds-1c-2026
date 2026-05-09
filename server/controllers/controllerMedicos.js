@@ -23,14 +23,15 @@ export class MedicoController {
 
   modificarDisponibilidad = async (req, res, next) => {
     try {
-      const id = this.parsearId(req.params.medicoId)
+      const medicoId = this.parsearId(req.params.medicoId)
+      const disponibilidadId = this.parsearId(req.params.disponibilidadId)
       const result = disponibilidadHorariaSchema.safeParse(req.body)
 
       if (!result.success) {
         return res.status(400).json(result.error)
       }
 
-      const disponibilidades = this.medicoService.modificarDisponibilidad(id, result.data)
+      const disponibilidades = this.medicoService.modificarDisponibilidad(medicoId, disponibilidadId, result.data)
       return res.status(200).json({status: "success", data: disponibilidades})
     } catch (error) {
       return next(error)

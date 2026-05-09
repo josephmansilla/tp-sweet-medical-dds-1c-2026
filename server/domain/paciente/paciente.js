@@ -36,7 +36,7 @@ export class Paciente {
       turno.reservarse()
     } catch (error) {
       throw error
-      console.log("Error:", error.message)  //TODO ver como manejar el error
+      // console.log("Error:", error.message)  //TODO ver como manejar el error
     }
   }
 
@@ -45,7 +45,7 @@ export class Paciente {
       turno.cancelarse(this)
     } catch (error) {
       throw error
-      console.log("Error", error.message) //TODO ver como manejar el error 
+      // console.log("Error", error.message) //TODO ver como manejar el error 
     }
   }
 

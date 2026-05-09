@@ -15,7 +15,7 @@ export class Servicio {
   nombre;
   descripcion;
   tipo;
-  duracionEnMins;
+  duracionEnMinutos;
   costoConsulta;
 
   constructor(props) {

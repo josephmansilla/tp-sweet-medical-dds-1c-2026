@@ -34,3 +34,19 @@ export class TurnoEstadoInvalidoParaReservaError extends ConflictError {
 //     this.name = "TurnoCancelacionInvalidaError";
 //   }
 // }
+
+// Error cuando se intenta confirmar un turno que no está reservado
+export class TurnoEstadoInvalidoParaConfirmacionError extends ConflictError {
+  constructor(message = "Solo se puede confirmar un turno que esté reservado") {
+    super(message);
+    this.name = "TurnoEstadoInvalidoParaConfirmacionError";
+  }
+}
+
+// Error cuando se intenta marcar como realizado un turno que no está confirmado
+export class TurnoEstadoInvalidoParaRealizacionError extends ConflictError {
+  constructor(message = "Solo se puede marcar como realizado un turno que esté confirmado") {
+    super(message);
+    this.name = "TurnoEstadoInvalidoParaRealizacionError";
+  }
+}

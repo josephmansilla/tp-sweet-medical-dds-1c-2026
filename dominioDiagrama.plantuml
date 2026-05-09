@@ -1,5 +1,4 @@
-@startuml Dominio-Sweet-Medical
-
+@startuml
 class Usuario {
   - id: Number
   - nombreUsuario: String
@@ -131,6 +130,7 @@ class ModificacionTurno {
   - estadoAnterior: EstadoTurnoEnum
   - fechaModificacion: ISO_DateTime
   - motivo: String
+  - modificadoPor : String 
 }
 
 class BusquedaTurno {
@@ -196,6 +196,7 @@ Medico ---> "*" Sede
 Medico ---> "*" Turno
 
 DisponibilidadHoraria -> DiaSemanaEnum
+DisponibilidadHoraria -> Sede
 Sede --> Direccion
 
 Paciente --> Plan

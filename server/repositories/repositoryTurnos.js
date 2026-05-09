@@ -17,14 +17,20 @@ export class TurnoRepository {
     let turnos = this.obtenerTodos()
 
     if (filtros.medico !== undefined) {
-      turnos = turnos.filter((t) => t.medico === filtros.medico) // TODO: VERIFICAR TIPOS
+      turnos = turnos.filter((t) => t.id_medico === filtros.medico) // TODO: VERIFICAR TIPOS
     }
 
-    if (filtros.sede !== undefined) {
-      const sedeNormalizada = filtros.sede.trim().toLowerCase()
+    if (filtros.especialidad !== undefined) {
+      const nombre = filtros.especialidad.trim().toLowerCase()
+      turnos = turnos.filter((t) =>
+        t.servicios.some(s => s.tipo === "ESPECIALIDAD" && s.nombre.trim().toLowerCase() === nombre)
+      )
+    }
 
-      turnos = turnos.filter(
-          (t) => t.sede.trim().toLowerCase() === sedeNormalizada
+    if (filtros.practica !== undefined) {
+      const nombre = filtros.practica.trim().toLowerCase()
+      turnos = turnos.filter((t) =>
+        t.servicios.some(s => s.tipo === "PRACTICA" && s.nombre.trim().toLowerCase() === nombre)
       )
     } // TODO: VERIFICAR TIPOS
 

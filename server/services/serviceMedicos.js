@@ -16,37 +16,39 @@ export class MedicoService {
 
   agregarDisponibilidad(id, disponibilidad) {
     const medico = this.obtenerPorId(id);
-    medico.disponibilidades.add(disponibilidad);
+    medico.disponibilidades.push(disponibilidad);
     return medico.disponibilidades;
   }
 
   eliminarDisponibilidad(id, disponibilidad) {
     const medico = this.obtenerPorId(id);
-    medico.disponibilidades.remove(disponibilidad);
+    medico.disponibilidades = medico.disponibilidades.filter(d => d.id !== disponibilidad.id)
     return medico.disponibilidades;
   }
 
   modificarDisponibilidad(id, disponibilidad) {
     const medico = this.obtenerPorId(id);
-    medico.disponibilidades.add(disponibilidad);
+    medico.disponibilidades = medico.disponibilidades.filter(d => d.id !== disponibilidad.id)
+    medico.disponibilidades.push(disponibilidad);
     return medico.disponibilidades;
   }
 
   agregarServicio(id, servicio) {
     const medico = this.obtenerPorId(id);
-    medico.servicios.add(servicio);
+    medico.servicios.push(servicio);
     return medico.servicios;
   }
 
   eliminarServicio(id, servicio) {
     const medico = this.obtenerPorId(id);
-    medico.servicios.remove(servicio);
+    medico.servicios = medico.servicios.filter(s => s.id !== servicio.id)
     return medico.servicios;
   }
 
   actualizarServicio(id, servicio) {
     const medico = this.obtenerPorId(id);
-    medico.servicios.remove(servicio);
+    medico.servicios = medico.servicios.filter(s => s.id !== servicio.id)
+    medico.servicios.push(servicio)
     return medico.servicios;
   }
 

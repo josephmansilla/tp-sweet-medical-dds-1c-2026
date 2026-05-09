@@ -13,7 +13,7 @@ export class MedicoController {
   // TODO: TODO UN SISTEMA QUE DEPENDE DE COMO VAMOS A MANEJAR LOS DATOS DE FORMA NO RELACIONAL
   buscarDisponibilidades = async (req, res, next) => {
     try {
-      const id = this.parsearId(req.params.id)
+      const id = this.parsearId(req.params.medicoId)
       const disponibilidad = this.medicoService.obtenerDisponibilidad(id)
       return res.status(200).json({status: "success", data: disponibilidad})
     } catch (error) {
@@ -39,7 +39,7 @@ export class MedicoController {
 
   agregarDisponibilidad = async (req, res, next) => {
     try {
-      const id = this.parsearId(req.params.id)
+      const id = this.parsearId(req.params.medicoId)
       const result = disponibilidadHorariaSchema.safeParse(req.body)
 
       if (!result.success) {
@@ -55,7 +55,7 @@ export class MedicoController {
 
   eliminarDisponibilidad = async (req, res, next) => {
     try {
-      const id = this.parsearId(req.params.id)
+      const id = this.parsearId(req.params.medicoId)
       const result = disponibilidadHorariaSchema.safeParse(req.body)
 
       if (!result.success) {
@@ -71,14 +71,14 @@ export class MedicoController {
 
   agregarServicio = async (req, res, next) => {
     try {
-      const id = this.parsearId(req.params.id)
+      const id = this.parsearId(req.params.medicoId)
       const result = servicioSchema.safeParse(req.body)
 
       if (!result.success) {
         return res.status(400).json(result.error)
       }
 
-      const servicios = this.medicoService.agregarEspecialidad(id, result.data)
+      const servicios = this.medicoService.agregarServicio(id, result.data)
       return res.status(200).json({status: "success", data: servicios})
     } catch (error) {
       return next(error)
@@ -88,14 +88,14 @@ export class MedicoController {
 
   modificarServicio = async (req, res, next) => {
     try {
-      const id = this.parsearId(req.params.id)
+      const id = this.parsearId(req.params.medicoId)
       const result = servicioSchema.safeParse(req.body)
 
       if (!result.success) {
         return res.status(400).json(result.error)
       }
 
-      const servicios = this.medicoService.actualizarEspecialidad(id, result.data)
+      const servicios = this.medicoService.actualizarServicio(id, result.data)
       return res.status(200).json({status: "success", data: servicios})
     } catch (error) {
       return next(error)
@@ -104,14 +104,14 @@ export class MedicoController {
 
   eliminarServicio = async (req, res, next) => {
     try {
-      const id = this.parsearId(req.params.id)
+      const id = this.parsearId(req.params.medicoId)
       const result = servicioSchema.safeParse(req.body)
 
       if (!result.success) {
         return res.status(400).json(result.error)
       }
 
-      const restantes = this.medicoService.eliminarEspecialidad(id, result.data)
+      const restantes = this.medicoService.eliminarServicio(id, result.data)
       return res.status(200).json({status: "success", data: restantes})
     } catch (error) {
       return next(error)

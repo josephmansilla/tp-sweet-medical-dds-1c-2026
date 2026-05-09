@@ -1,8 +1,9 @@
-import {z} from "zod";
+import * as z from "zod";
 import {EstadoTurnoEnum, EstadoTurnoEnumValores} from "./estadoTurnoEnum.js";
 import {sedeSchema} from "../medico/sede.js";
 import {pacienteSchema} from "../paciente/paciente.js";
 import {FechaInvalidaError} from "../../errors/appError.js";
+import {TurnoEstadoInvalidoParaReservaError, TurnoPacienteInvalidoError, TurnoEstadoInvalidoParaCancelacionError} from "../../errors/turnoErrors.js";
 import {ModificacionTurno, modificacionTurnoSchema} from "./modificacionTurno.js"
 import {servicioSchema} from "../medico/servicio.js";
 
@@ -53,7 +54,7 @@ export class Turno {
   fechaCreacion;
   duracion;
   sede;
-  servicio = [];
+  servicios = [];
   estado;
   historial = [];
   cambiosPendientes = null;
@@ -69,7 +70,7 @@ export class Turno {
   }
 
   proponerCambioFecha(modificacion) {
-    if (!(modificacion instanceof Date) || isNan(modificacion.getTime())) {
+    if (!(modificacion instanceof Date) || isNaN(modificacion.getTime())) {
       throw new FechaInvalidaError(modificacion);
     }
     this.cambiosPendientes = modificacion;
@@ -77,7 +78,7 @@ export class Turno {
 
   aceptarCambioFecha() {
     this.cambiosPendientes = null;
-    this.historial.add(new ModificacionTurno(
+    this.historial.push(new ModificacionTurno(
         this,
         this.estado,
         new Date(Date.now()),

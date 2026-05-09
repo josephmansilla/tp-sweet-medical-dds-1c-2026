@@ -109,7 +109,7 @@ export class TurnoRepository {
       return null
     }
     if (!incluirEliminados) {
-      return null
+      return turno
     }
 
     return turno

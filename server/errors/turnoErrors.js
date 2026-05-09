@@ -9,10 +9,19 @@ export class TurnoPacienteInvalidoError extends BadRequestError {
   }
 }
 
-export class TurnoEstadoInvalidoError extends ConflictError {
+// Error cuando se intenta cancelar un turno que no está reservado
+export class TurnoEstadoInvalidoParaCancelacionError extends ConflictError {
   constructor(message = "Solo se puede cancelar un turno que este reservado") {
     super(message);
-    this.name = "TurnoEstadoInvalidoError";
+    this.name = "TurnoEstadoInvalidoParaCancelacionError";
+  }
+}
+
+// Error cuando se intenta reservar un turno que no está disponible
+export class TurnoEstadoInvalidoParaReservaError extends ConflictError {
+  constructor(message = "Solo se puede reservar un turno que este disponible") {
+    super(message);
+    this.name = "TurnoEstadoInvalidoParaReservaError";
   }
 }
 

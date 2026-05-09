@@ -8,7 +8,7 @@ testear que los endpoints respondan bien
 revisar swagger --> revisar que esten todos los endpoint
                 --> agregar algunos schemas y estructuras de los json
 
-errores personalizados (sobretodo en turno) --> cree unos posibles errores personalizados pero no los meti en la logica
+errores personalizados (sobretodo en turno) --> Ya estan algunos errores personalizados de turno
 
 como nos vamos a manjear con las bd no relacional --> mas adelante
 

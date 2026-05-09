@@ -86,7 +86,7 @@ export class Turno {
 
   reservarse() {
     if (this.estado !== EstadoTurnoEnum.DISPONIBLE) {
-      throw new Error("El turno no se puede reservar")
+      throw new TurnoEstadoInvalidoParaReservaError()
     }
     this.estado = EstadoTurnoEnum.RESERVADO
   }
@@ -95,7 +95,7 @@ export class Turno {
     if (this.paciente.dni !== paciente.dni) {
       throw new TurnoPacienteInvalidoError()
     } else if (this.estado !== EstadoTurnoEnum.RESERVADO) {
-      throw new TurnoEstadoInvalidoError()
+      throw new TurnoEstadoInvalidoParaCancelacionError()
     }
     this.estado = EstadoTurnoEnum.CANCELADO
   }

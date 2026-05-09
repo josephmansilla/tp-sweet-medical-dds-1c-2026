@@ -22,6 +22,8 @@ export const filtrosBusquedaTurnoSchema = z.object({
   fecha_hasta: z.iso.datetime().optional(),
   page: z.number().positive().optional(),
   limit: z.number().positive().optional(),
+  sortBy: z.enum(['costo', 'fechaHora']).optional(), // Para ordenamiento
+  sortOrder: z.enum(['asc', 'desc']).optional(), // Para ordenamiento
 });
 
 export class BusquedaTurno {

@@ -50,3 +50,10 @@ export class TurnoEstadoInvalidoParaRealizacionError extends ConflictError {
     this.name = "TurnoEstadoInvalidoParaRealizacionError";
   }
 }
+
+export class UsuarioModificadorInvalidoError extends ConflictError {
+  constructor(message = "Solo el paciente o el profesional asignado al turno pueden modificarlo") {
+    super(message);
+    this.name = "UsuarioModificadorInvalidoError";
+  }
+}

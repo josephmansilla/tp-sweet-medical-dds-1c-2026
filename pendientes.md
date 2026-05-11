@@ -10,3 +10,7 @@ NO ESTÁ MANEJADO LOS DISTINTOS CASOS DE TURNOS PARA SU MODIFICACION
 NI CUANDO SE GENERA
 
 FIJARSE QUE ESTEN BIEN LOS CODIGOS DE ESTADO
+
+-------------
+enum tiponotificaciones
+cambiar validaciones en los enums de estado de turno

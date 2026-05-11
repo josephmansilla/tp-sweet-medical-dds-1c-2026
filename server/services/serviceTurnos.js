@@ -129,13 +129,13 @@ export class TurnoService {
     return turno; // ver retornos para despues
   }
 
-  aceptarCambioFecha(turnoId, medicoId, pacienteId) { // TODO: no valida
+  resolverCambioFecha(resolucion, turnoId, medicoId, pacienteId) { // TODO: no valida
     let medico = null;
     let paciente = null;
     try { medico = this.medicoService.obtenerPorId(medicoId); } catch { }
     try { paciente = this.pacienteService.obtenerPorId(pacienteId); } catch { }
     const turno = this.obtenerPorId(turnoId)
-    turno.aceptarCambioFecha(medico, paciente)
+    turno.resolverCambioFecha(resolucion, medico, paciente)
 
     return turno; // ver retornos para despues
   }

@@ -2,7 +2,7 @@ import {TurnoService} from "../services/serviceTurnos.js";
 import {BadRequestError} from "../errors/appError.js";
 import {crearTurnoSchema, modificarTurnoSchema} from "../domain/turno/turno.js";
 import {filtrosBusquedaTurnoSchema} from "../domain/turno/busquedaTurno.js";
-
+import { TipoModificacionEnum } from "../domain/turno/tipoModificacionEnum.js"
 export class TurnoController {
   constructor({
                 turnoService = new TurnoService()
@@ -29,7 +29,7 @@ export class TurnoController {
 
   modificarTurno = async (req, res, next) => {
     try {
-      let tipoModificacion = req.body.tipoModificacionEnum;
+      let tipoModificacion = req.body.tipoModificacion;
       const result = modificarTurnoSchema.safeParse(req.body);
 
       if (!result.success) {
@@ -50,7 +50,10 @@ export class TurnoController {
         turnoActualizado = this.proponerCambioFecha(result.id_turno, fecha, result.id_medico, result.id_paciente);
       }
       if (tipoModificacion === "ACEPTAR_CAMBIO_FECHA") {
-        turnoActualizado = this.aceptarCambioFecha(result.id_turno, result.id_medico, result.id_paciente);
+        turnoActualizado = this.resolverCambioFecha("ACEPTADO", result.id_turno, result.id_medico, result.id_paciente);
+      }
+      if (tipoModificacion === "RECHAZAR_CAMBIO_FECHA") {
+        turnoActualizado = this.resolverCambioFecha("RECHAZADO", result.id_turno, result.id_medico, result.id_paciente);
       }
 
       return res.status(200).json({status: "success", data: turnoActualizado});
@@ -95,9 +98,9 @@ export class TurnoController {
     }
   }
 
-  aceptarCambioFecha(turnoId, medicoId, pacienteId) {
+  aceptarCambioFecha(resolucion, turnoId, medicoId, pacienteId) {
     try {
-      const turno = this.turnoService.aceptarCambioFecha(turnoId, medicoId, pacienteId);
+      const turno = this.turnoService.resolverCambioFecha(resolucion, turnoId, medicoId, pacienteId);
       return res.status(200).json({status: "success", data: turno});
     } catch (error) {
       return next(error);

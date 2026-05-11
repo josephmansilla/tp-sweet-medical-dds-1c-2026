@@ -39,8 +39,8 @@ class Medico {
 class DisponibilidadHoraria {
   - id: Number
   - diaSemana: DiaSemanaEnum
-  - horaDesde: ISO_Datetime
-  - horaHasta: ISO_DateTime
+  - horaDesde: ISO_Time
+  - horaHasta: ISO_Time
   - sede: Sede
 }
 
@@ -129,7 +129,7 @@ class ModificacionTurno {
   - turnoID: Number
   - estadoAnterior: EstadoTurnoEnum
   - fechaModificacion: ISO_DateTime
-  - motivo: String
+  - motivo: EstadoTurnoEnum
   - modificadoPor : String 
 }
 
@@ -145,7 +145,7 @@ class BusquedaTurno {
 
 class Notificacion {
   - id: Number
-  - receptor: Usuario
+  - receptor: List<Usuario>
   - emisor: Usuario
   - mensaje: String
   - leida: Boolean
@@ -219,7 +219,7 @@ Rol --> RolEnum
 Rol -> "*" Permiso
 Usuario -> Rol
 
-Notificacion --> Usuario
+Notificacion --> "*" Usuario
 Notificacion .> Usuario
 
 Cobertura --> NivelCoberturaEnum

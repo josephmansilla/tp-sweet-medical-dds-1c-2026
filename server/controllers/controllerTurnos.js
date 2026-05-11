@@ -2,7 +2,7 @@ import {TurnoService} from "../services/serviceTurnos.js";
 import {BadRequestError} from "../errors/appError.js";
 import {crearTurnoSchema, modificarTurnoSchema} from "../domain/turno/turno.js";
 import {filtrosBusquedaTurnoSchema} from "../domain/turno/busquedaTurno.js";
-import { TipoModificacionEnum } from "../domain/turno/tipoModificacionEnum.js"
+
 export class TurnoController {
   constructor({
                 turnoService = new TurnoService()
@@ -62,7 +62,7 @@ export class TurnoController {
     }
   }
 
-  reservarTurno (turnoId, pacienteId) {
+  reservarTurno(turnoId, pacienteId) {
     try {
       turno = this.turnoService.reservar(turnoId, pacienteId);
       return res.status(200).json({status: "success", data: turno});

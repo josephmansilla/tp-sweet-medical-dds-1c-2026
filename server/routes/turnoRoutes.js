@@ -38,6 +38,4 @@ router.route("/:turnoId")
 // para cambiar la fecha (requiere confirmacion), cancelar el turno (1hora de anticipacion), marcar como realizado, reservarTurno
 
 
-
-
 export default router

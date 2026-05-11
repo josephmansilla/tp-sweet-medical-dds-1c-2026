@@ -23,14 +23,14 @@ export class TurnoRepository {
     if (filtros.especialidad !== undefined) {
       const nombre = filtros.especialidad.trim().toLowerCase()
       turnos = turnos.filter((t) =>
-        t.servicios.some(s => s.tipo === "ESPECIALIDAD" && s.nombre.trim().toLowerCase() === nombre)
+          t.servicios.some(s => s.tipo === "ESPECIALIDAD" && s.nombre.trim().toLowerCase() === nombre)
       )
     }
 
     if (filtros.practica !== undefined) {
       const nombre = filtros.practica.trim().toLowerCase()
       turnos = turnos.filter((t) =>
-        t.servicios.some(s => s.tipo === "PRACTICA" && s.nombre.trim().toLowerCase() === nombre)
+          t.servicios.some(s => s.tipo === "PRACTICA" && s.nombre.trim().toLowerCase() === nombre)
       )
     } // TODO: VERIFICAR TIPOS
 

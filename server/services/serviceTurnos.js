@@ -1,17 +1,16 @@
-import {BadRequestError, NotFoundError, UnprocessableEntityError, ConflictError} from "../errors/appError.js";
+import {BadRequestError, ConflictError, NotFoundError} from "../errors/appError.js";
 import {TurnoRepository} from "../repositories/repositoryTurnos.js";
 import {Turno} from "../domain/turno/turno.js";
 import {EstadoTurnoEnum} from "../domain/turno/estadoTurnoEnum.js";
-import {TurnoPacienteInvalidoError, TurnoEstadoInvalidoParaCancelacionError} from "../errors/turnoErrors.js";
 import {MedicoService} from "../services/serviceMedicos.js"
 import {PacienteService} from "../services/servicePacientes.js"
 
 export class TurnoService {
   constructor({
-    turnoRepository = new TurnoRepository(),
-    medicoService = new MedicoService(),
-    pacienteService = new PacienteService()
-  } = {}) {
+                turnoRepository = new TurnoRepository(),
+                medicoService = new MedicoService(),
+                pacienteService = new PacienteService()
+              } = {}) {
     this.turnoRepository = turnoRepository;
     this.medicoService = medicoService;
     this.pacienteService = pacienteService;
@@ -59,9 +58,9 @@ export class TurnoService {
     // Verificar solapamiento de turnos
     const turnosExistentes = this.turnoRepository.obtenerTodos()
     const hayConflicto = turnosExistentes.some(t =>
-      t.id_medico === datosTurno.id_medico &&
-      t.fechaHora === datosTurno.fechaHora &&
-      ![EstadoTurnoEnum.CANCELADO.nombre, EstadoTurnoEnum.REALIZADO.nombre].includes(t.estado)
+        t.id_medico === datosTurno.id_medico &&
+        t.fechaHora === datosTurno.fechaHora &&
+        ![EstadoTurnoEnum.CANCELADO.nombre, EstadoTurnoEnum.REALIZADO.nombre].includes(t.estado)
     )
     if (hayConflicto) {
       throw new ConflictError("El médico ya tiene un turno en ese horario");
@@ -100,18 +99,26 @@ export class TurnoService {
     return turno; // ver retornos para despues
   }
 
-  cancelar(turnoId, medicoId, pacienteId) { 
+  cancelar(turnoId, medicoId, pacienteId) {
     const turno = this.obtenerPorId(turnoId);
     let medico = null;
     let paciente = null;
-    try { medico = this.medicoService.obtenerPorId(medicoId); } catch(error) { medico = null }
-    try { paciente = this.pacienteService.obtenerPorId(pacienteId); } catch(error) { paciente = null }
-    turno.cancelarse(medico, paciente) 
+    try {
+      medico = this.medicoService.obtenerPorId(medicoId);
+    } catch (error) {
+      medico = null
+    }
+    try {
+      paciente = this.pacienteService.obtenerPorId(pacienteId);
+    } catch (error) {
+      paciente = null
+    }
+    turno.cancelarse(medico, paciente)
     return turno; // ver retornos para despues
   }
 
   marcarRealizado(turnoId, medicoId) {
-    const medico = this.medicoService.obtenerPorId(medicoId); 
+    const medico = this.medicoService.obtenerPorId(medicoId);
     const turno = this.obtenerPorId(turnoId);
     turno.marcarRealizado(medico);
 
@@ -121,8 +128,16 @@ export class TurnoService {
   proponerCambioFecha(turnoId, fecha, medicoId, pacienteId) { // TODO: no valida
     let medico = null;
     let paciente = null;
-    try { medico = this.medicoService.obtenerPorId(medicoId); } catch(error) { medico = null }
-    try { paciente = this.pacienteService.obtenerPorId(pacienteId); } catch(error) { paciente = null }
+    try {
+      medico = this.medicoService.obtenerPorId(medicoId);
+    } catch (error) {
+      medico = null
+    }
+    try {
+      paciente = this.pacienteService.obtenerPorId(pacienteId);
+    } catch (error) {
+      paciente = null
+    }
     const turno = this.obtenerPorId(turnoId)
     turno.proponerCambioFecha(fecha, medico, paciente)
 
@@ -132,15 +147,21 @@ export class TurnoService {
   resolverCambioFecha(resolucion, turnoId, medicoId, pacienteId) { // TODO: no valida
     let medico = null;
     let paciente = null;
-    try { medico = this.medicoService.obtenerPorId(medicoId); } catch { }
-    try { paciente = this.pacienteService.obtenerPorId(pacienteId); } catch { }
+    try {
+      medico = this.medicoService.obtenerPorId(medicoId);
+    } catch {
+    }
+    try {
+      paciente = this.pacienteService.obtenerPorId(pacienteId);
+    } catch {
+    }
     const turno = this.obtenerPorId(turnoId)
     turno.resolverCambioFecha(resolucion, medico, paciente)
 
     return turno; // ver retornos para despues
   }
 
-  
+
   validarFiltros({medico, sede, especialidad, practica, fecha_desde, fecha_hasta, estado} = {}) {
     if (medico !== undefined && (!Number.isInteger(Number(medico)) || Number(medico) <= 0)) {
       throw new BadRequestError("medico debe ser un id válido")

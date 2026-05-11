@@ -1,4 +1,4 @@
-import { BadRequestError, ConflictError } from "./appError.js";
+import {BadRequestError, ConflictError} from "./appError.js";
 
 
 // Error cuando un turno ya está reservado por otro paciente

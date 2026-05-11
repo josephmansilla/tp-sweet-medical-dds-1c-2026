@@ -14,3 +14,7 @@ FIJARSE QUE ESTEN BIEN LOS CODIGOS DE ESTADO
 -------------
 enum tiponotificaciones
 cambiar validaciones en los enums de estado de turno
+
+revisar formato de fechas con controllers, services y endpoints
+(isodate)
+

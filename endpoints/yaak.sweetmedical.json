@@ -1,7 +1,7 @@
 {
   "yaakVersion": "2026.3.1",
   "yaakSchema": 4,
-  "timestamp": "2026-05-07T22:33:41.012205200",
+  "timestamp": "2026-05-11T22:33:34.427292700",
   "resources": {
     "workspaces": [
       {
@@ -134,6 +134,118 @@
     "httpRequests": [
       {
         "model": "http_request",
+        "id": "rq_2PfJVqV3sT",
+        "createdAt": "2026-05-11T22:32:53.572089700",
+        "updatedAt": "2026-05-11T22:33:08.297421200",
+        "workspaceId": "wk_rVKn8z2mQD",
+        "folderId": "fl_MR8mnNShWz",
+        "authentication": {},
+        "authenticationType": null,
+        "body": {
+          "text": "{\n  \"estado\": \"RECHAZAR_CAMBIO_FECHA\",\n  \"id_medico\": 111,\n  \"id_paciente\": 111,\n}"
+        },
+        "bodyType": "application/json",
+        "description": "",
+        "headers": [
+          {
+            "enabled": true,
+            "name": "Content-Type",
+            "value": "application/json",
+            "id": "TWUkntZcnH"
+          }
+        ],
+        "method": "PATCH",
+        "name": "/:id - RECHAZAR CAMBIO FECHA",
+        "sortPriority": 9000.001,
+        "url": "${[ baseUrl ]}/turnos/:turnoId",
+        "urlParameters": []
+      },
+      {
+        "model": "http_request",
+        "id": "rq_xBn3Yq8tJd",
+        "createdAt": "2026-05-11T20:15:11.133670800",
+        "updatedAt": "2026-05-11T22:32:47.634686300",
+        "workspaceId": "wk_rVKn8z2mQD",
+        "folderId": "fl_MR8mnNShWz",
+        "authentication": {},
+        "authenticationType": null,
+        "body": {
+          "text": "{\n  \"estado\": \"ACEPTAR_CAMBIO_FECHA\",\n  \"id_medico\": 111,\n  \"id_paciente\": 111,\n}"
+        },
+        "bodyType": "application/json",
+        "description": "",
+        "headers": [
+          {
+            "enabled": true,
+            "name": "Content-Type",
+            "value": "application/json",
+            "id": "TWUkntZcnH"
+          }
+        ],
+        "method": "PATCH",
+        "name": "/:id - ACEPTAR CAMBIO FECHA",
+        "sortPriority": 9000.0,
+        "url": "${[ baseUrl ]}/turnos/:turnoId",
+        "urlParameters": []
+      },
+      {
+        "model": "http_request",
+        "id": "rq_hHSVr4AKLw",
+        "createdAt": "2026-05-11T20:15:00.348922500",
+        "updatedAt": "2026-05-11T22:32:00.942460200",
+        "workspaceId": "wk_rVKn8z2mQD",
+        "folderId": "fl_MR8mnNShWz",
+        "authentication": {},
+        "authenticationType": null,
+        "body": {
+          "text": "{\n  \"estado\": \"PROPONER_CAMBIO_FECHA\",\n  \"id_medico\": 111,\n  \"id_paciente\": 111,\n}"
+        },
+        "bodyType": "application/json",
+        "description": "",
+        "headers": [
+          {
+            "enabled": true,
+            "name": "Content-Type",
+            "value": "application/json",
+            "id": "TWUkntZcnH"
+          }
+        ],
+        "method": "PATCH",
+        "name": "/:id - PROPONER CAMBIO FECHA",
+        "sortPriority": 4037.0370370370374,
+        "url": "${[ baseUrl ]}/turnos/:turnoId",
+        "urlParameters": []
+      },
+      {
+        "model": "http_request",
+        "id": "rq_aDTSHUn3yQ",
+        "createdAt": "2026-05-11T20:14:40.128207300",
+        "updatedAt": "2026-05-11T22:31:03.461113500",
+        "workspaceId": "wk_rVKn8z2mQD",
+        "folderId": "fl_MR8mnNShWz",
+        "authentication": {},
+        "authenticationType": null,
+        "body": {
+          "text": "{\n  \"tipoModificacionEnum\": \"REALIZADO\",\n  \"id_medico\": 111,\n}"
+        },
+        "bodyType": "application/json",
+        "description": "",
+        "headers": [
+          {
+            "enabled": true,
+            "name": "Content-Type",
+            "value": "application/json",
+            "id": "TWUkntZcnH"
+          }
+        ],
+        "method": "PATCH",
+        "name": "/:id - MARCAR REALIZADO",
+        "sortPriority": 2555.5555555555557,
+        "url": "${[ baseUrl ]}/turnos/:turnoId",
+        "urlParameters": []
+      },
+      {
+        "model": "http_request",
         "id": "rq_6Z2uQiqgif",
         "createdAt": "2026-05-02T04:31:24.438801300",
         "updatedAt": "2026-05-07T22:23:32.835242800",
@@ -192,7 +304,7 @@
         "model": "http_request",
         "id": "rq_GzsvZSb4to",
         "createdAt": "2026-05-02T04:27:07.575029",
-        "updatedAt": "2026-05-07T22:23:54.695749100",
+        "updatedAt": "2026-05-11T19:12:29.751109700",
         "workspaceId": "wk_rVKn8z2mQD",
         "folderId": "fl_CiMQUXvPuF",
         "authentication": {},
@@ -393,13 +505,13 @@
         "model": "http_request",
         "id": "rq_VzvczRX8qd",
         "createdAt": "2026-05-02T03:44:53.825367600",
-        "updatedAt": "2026-05-02T03:46:00.088198500",
+        "updatedAt": "2026-05-11T22:30:21.041155400",
         "workspaceId": "wk_rVKn8z2mQD",
         "folderId": "fl_MR8mnNShWz",
         "authentication": {},
         "authenticationType": null,
         "body": {
-          "text": "{\n  \"estado\": \"RESERVADO\",\n  \"Fecha\": \"2026-05-15T15:30:00Z\"\n}"
+          "text": "{\n  \"estado\": \"RESERVAR\",\n  \"id_paciente\": 111,\n}"
         },
         "bodyType": "application/json",
         "description": "",
@@ -413,7 +525,7 @@
         ],
         "method": "PATCH",
         "name": "/:id - RESERVAR",
-        "sortPriority": 3000.001,
+        "sortPriority": 1444.4444444444446,
         "url": "${[ baseUrl ]}/turnos/:turnoId",
         "urlParameters": []
       },
@@ -421,13 +533,13 @@
         "model": "http_request",
         "id": "rq_5WjcV8KRsT",
         "createdAt": "2026-05-02T03:43:35.785883700",
-        "updatedAt": "2026-05-02T03:46:41.067968800",
+        "updatedAt": "2026-05-11T22:30:52.843170200",
         "workspaceId": "wk_rVKn8z2mQD",
         "folderId": "fl_MR8mnNShWz",
         "authentication": {},
         "authenticationType": null,
         "body": {
-          "text": "{\n  \"estado\": \"CANCELADO\",\n  \"motivoCancelacion\": \"Me surgió un viaje\"\n}"
+          "text": "{\n  \"estado\": \"CANCELAR\",\n  \"id_medico\": 111,\n  \"id_paciente\": 111,\n}"
         },
         "bodyType": "application/json",
         "description": "",
@@ -441,63 +553,7 @@
         ],
         "method": "PATCH",
         "name": "/:id - CANCELADO",
-        "sortPriority": 4000.0,
-        "url": "${[ baseUrl ]}/turnos/:turnoId",
-        "urlParameters": []
-      },
-      {
-        "model": "http_request",
-        "id": "rq_4bV3HbD24a",
-        "createdAt": "2026-05-02T03:42:28.541526700",
-        "updatedAt": "2026-05-02T03:46:52.743030200",
-        "workspaceId": "wk_rVKn8z2mQD",
-        "folderId": "fl_MR8mnNShWz",
-        "authentication": {},
-        "authenticationType": null,
-        "body": {
-          "text": "{\n  \"estado\": \"PENDIENTE_CONFIRMACION_FECHA\",\n  \"nuevaFechaSugerida\": \"2026-05-15T15:30:00Z\"\n}"
-        },
-        "bodyType": "application/json",
-        "description": "",
-        "headers": [
-          {
-            "enabled": true,
-            "name": "Content-Type",
-            "value": "application/json",
-            "id": "TWUkntZcnH"
-          }
-        ],
-        "method": "PATCH",
-        "name": "/:id - CAMBIO FECHA",
-        "sortPriority": 3000.0,
-        "url": "${[ baseUrl ]}/turnos/:turnoId",
-        "urlParameters": []
-      },
-      {
-        "model": "http_request",
-        "id": "rq_a89SbJ2zGu",
-        "createdAt": "2026-05-02T03:39:34.639698100",
-        "updatedAt": "2026-05-02T03:46:57.705757100",
-        "workspaceId": "wk_rVKn8z2mQD",
-        "folderId": "fl_MR8mnNShWz",
-        "authentication": {},
-        "authenticationType": null,
-        "body": {
-          "text": "{\n  \"estado\": \"REALIZADO\"\n}"
-        },
-        "bodyType": "application/json",
-        "description": "",
-        "headers": [
-          {
-            "enabled": true,
-            "name": "Content-Type",
-            "value": "application/json",
-            "id": "DgRaPiV8JA"
-          }
-        ],
-        "method": "PATCH",
-        "name": "/:id - REALIZADO",
-        "sortPriority": 2000.0,
+        "sortPriority": 2333.3333333333335,
         "url": "${[ baseUrl ]}/turnos/:turnoId",
         "urlParameters": []
       },
@@ -505,7 +561,7 @@
         "model": "http_request",
         "id": "rq_59SNVFDLAD",
         "createdAt": "2026-05-02T03:30:00.525213",
-        "updatedAt": "2026-05-02T17:32:37.751481600",
+        "updatedAt": "2026-05-11T22:28:56.595115600",
         "workspaceId": "wk_rVKn8z2mQD",
         "folderId": "fl_MR8mnNShWz",
         "authentication": {},
@@ -533,7 +589,7 @@
         "model": "http_request",
         "id": "rq_Ac5WNgyfNj",
         "createdAt": "2026-05-02T03:23:16.235067400",
-        "updatedAt": "2026-05-02T17:34:18.499792300",
+        "updatedAt": "2026-05-11T22:28:56.581311200",
         "workspaceId": "wk_rVKn8z2mQD",
         "folderId": "fl_MR8mnNShWz",
         "authentication": {},

@@ -13,18 +13,24 @@ export class TurnoRepository {
     return Object.values(this.turnos).filter((turno) => !turno.eliminado)
   }
 
-  obtenerPaginados(numeroPagina, limitePorPagina, filtros = {}) {
+  obtenerPaginados(numeroPagina, limitePorPagina, filtros = {}, ordenamiento = {}) {
     let turnos = this.obtenerTodos()
 
     if (filtros.medico !== undefined) {
-      turnos = turnos.filter((t) => t.medico === filtros.medico) // TODO: VERIFICAR TIPOS
+      turnos = turnos.filter((t) => t.id_medico === filtros.medico) // TODO: VERIFICAR TIPOS
     }
 
-    if (filtros.sede !== undefined) {
-      const sedeNormalizada = filtros.sede.trim().toLowerCase()
+    if (filtros.especialidad !== undefined) {
+      const nombre = filtros.especialidad.trim().toLowerCase()
+      turnos = turnos.filter((t) =>
+        t.servicios.some(s => s.tipo === "ESPECIALIDAD" && s.nombre.trim().toLowerCase() === nombre)
+      )
+    }
 
-      turnos = turnos.filter(
-          (t) => t.sede.trim().toLowerCase() === sedeNormalizada
+    if (filtros.practica !== undefined) {
+      const nombre = filtros.practica.trim().toLowerCase()
+      turnos = turnos.filter((t) =>
+        t.servicios.some(s => s.tipo === "PRACTICA" && s.nombre.trim().toLowerCase() === nombre)
       )
     } // TODO: VERIFICAR TIPOS
 
@@ -72,6 +78,21 @@ export class TurnoRepository {
       )
     }
 
+    if (ordenamiento.sortBy) {
+      const isDesc = ordenamiento.sortOrder === 'desc'
+      turnos.sort((a, b) => {
+        let valorA = a[ordenamiento.sortBy]
+        let valorB = b[ordenamiento.sortBy]
+        if (ordenamiento.sortBy === 'fechaHora') {
+          valorA = new Date(valorA).getTime()
+          valorB = new Date(valorB).getTime()
+        }
+        if (valorA < valorB) return isDesc ? 1 : -1
+        if (valorA > valorB) return isDesc ? -1 : 1
+        return 0
+      })
+    }
+
     const inicio = (numeroPagina - 1) * limitePorPagina
     const fin = inicio + limitePorPagina
 
@@ -109,7 +130,7 @@ export class TurnoRepository {
       return null
     }
     if (!incluirEliminados) {
-      return null
+      return turno
     }
 
     return turno

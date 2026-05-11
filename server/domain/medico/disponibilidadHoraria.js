@@ -10,7 +10,7 @@ export const disponibilidadHorariaSchema = z.object({
   sede: sedeSchema,
 });
 
-export class DisponbilidadHoraria {
+export class DisponibilidadHoraria  {
   id;
   diaSemana;
   horaDesde;
@@ -22,6 +22,6 @@ export class DisponbilidadHoraria {
   }
 
   static from(data) {
-    return new DisponbilidadHoraria(disponibilidadHorariaSchema.parse(data));
+    return new DisponibilidadHoraria (disponibilidadHorariaSchema.parse(data));
   }
 }

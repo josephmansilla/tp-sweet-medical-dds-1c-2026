@@ -1,8 +1,9 @@
-import {z} from "zod";
+import * as z from "zod";
 import {EstadoTurnoEnum, EstadoTurnoEnumValores} from "./estadoTurnoEnum.js";
 import {sedeSchema} from "../medico/sede.js";
 import {pacienteSchema} from "../paciente/paciente.js";
 import {FechaInvalidaError} from "../../errors/appError.js";
+import {TurnoEstadoInvalidoParaReservaError, TurnoPacienteInvalidoError, TurnoEstadoInvalidoParaCancelacionError, TurnoEstadoInvalidoParaConfirmacionError, TurnoEstadoInvalidoParaRealizacionError} from "../../errors/turnoErrors.js";
 import {ModificacionTurno, modificacionTurnoSchema} from "./modificacionTurno.js"
 import {servicioSchema} from "../medico/servicio.js";
 
@@ -28,8 +29,7 @@ export const crearTurnoSchema = z.object({
   fechaHora: z.iso.datetime(),
   duracion: z.iso.datetime(),
   sede: z.number().positive(),
-  practica: z.number().positive(),
-  especialidad: z.number().positive(),
+  servicios: z.array(z.number().positive()),
   costo: z.number().nonnegative(),
 });
 
@@ -39,8 +39,7 @@ export const modificarTurnoSchema = z.object({
   fechaHora: z.iso.datetime().optional(),
   duracion: z.iso.datetime().optional(),
   sede: z.number().positive().optional(),
-  practica: z.number().positive().optional(),
-  especialidad: z.number().positive().optional(),
+  servicios: z.array(z.number().positive()).optional(),
   estado: z.enum(EstadoTurnoEnumValores).optional(),
   costo: z.number().nonnegative().optional(),
 });
@@ -53,7 +52,7 @@ export class Turno {
   fechaCreacion;
   duracion;
   sede;
-  servicio = [];
+  servicios = [];
   estado;
   historial = [];
   cambiosPendientes = null;
@@ -69,15 +68,16 @@ export class Turno {
   }
 
   proponerCambioFecha(modificacion) {
-    if (!(modificacion instanceof Date) || isNan(modificacion.getTime())) {
+    if (!(modificacion instanceof Date) || isNaN(modificacion.getTime())) {
       throw new FechaInvalidaError(modificacion);
     }
     this.cambiosPendientes = modificacion;
   }
 
   aceptarCambioFecha() {
+    this.fechaHora = this.cambiosPendientes.toISOString();
     this.cambiosPendientes = null;
-    this.historial.add(new ModificacionTurno(
+    this.historial.push(new ModificacionTurno(
         this,
         this.estado,
         new Date(Date.now()),
@@ -98,5 +98,19 @@ export class Turno {
       throw new TurnoEstadoInvalidoParaCancelacionError()
     }
     this.estado = EstadoTurnoEnum.CANCELADO
+  }
+
+  confirmar() {
+    if (this.estado !== EstadoTurnoEnum.RESERVADO.nombre) {
+      throw new TurnoEstadoInvalidoParaConfirmacionError()
+    }
+    this.estado = EstadoTurnoEnum.CONFIRMADO.nombre
+  }
+
+  marcarRealizado() {
+    if (this.estado !== EstadoTurnoEnum.CONFIRMADO.nombre) {
+      throw new TurnoEstadoInvalidoParaRealizacionError()
+    }
+    this.estado = EstadoTurnoEnum.REALIZADO.nombre
   }
 }

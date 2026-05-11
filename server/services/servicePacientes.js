@@ -18,7 +18,7 @@ export class PacienteService {
     this.validarEnteroPositivo(id, "Id");
     const paciente = this.pacienteRepository.obtenerPorId(id);
     if (!paciente) {
-      throw new NotFoundError("Producto no encontrado");
+      throw new NotFoundError("Paciente no encontrado")
     }
     return paciente;
   }

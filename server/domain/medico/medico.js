@@ -40,11 +40,11 @@ export class Medico {
   }
 
   cambiarEstadoTurno(turno, estado) {
-    turno.estado(estado)
+    turno.estado = estado
   } // marcar como realizado y cancelarTurno
 
   tieneServicio(servicio) {
-    this.servicios.find(p => p.nombre === servicio.nombre)
+    return this.servicios.find(p => p.nombre === servicio.nombre)
   }
 
   proponerModificacionTurno(turno, modificacion) {

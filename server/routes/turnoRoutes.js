@@ -37,36 +37,7 @@ router.route("/:turnoId")
     })
 // para cambiar la fecha (requiere confirmacion), cancelar el turno (1hora de anticipacion), marcar como realizado, reservarTurno
 
-// Transiciones de estado
-router.route("/:turnoId/reservar")
-    .post((req, res, next) => {
-      turnoController.reservarTurno(req, res, next)
-    })
 
-router.route("/:turnoId/confirmar")
-    .post((req, res, next) => {
-      turnoController.confirmarTurno(req, res, next)
-    })
-
-router.route("/:turnoId/cancelar")
-    .post((req, res, next) => {
-      turnoController.cancelarTurno(req, res, next)
-    })
-
-router.route("/:turnoId/realizar")
-    .post((req, res, next) => {
-      turnoController.marcarTurnoRealizado(req, res, next)
-    })
-
-router.route("/:turnoId/proponer-cambio-fecha")
-    .post((req, res, next) => {
-      turnoController.proponerCambioFecha(req, res, next)
-    })
-
-router.route("/:turnoId/aceptar-cambio-fecha")
-    .post((req, res, next) => {
-      turnoController.aceptarCambioFecha(req, res, next)
-    })
 
 
 export default router

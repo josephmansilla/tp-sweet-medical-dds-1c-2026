@@ -12,7 +12,7 @@ import {
 import {ModificacionTurno, modificacionTurnoSchema} from "./modificacionTurno.js"
 import {servicioSchema} from "../medico/servicio.js";
 import {PacienteInactivoError} from "../../errors/pacienteErrors.js";
-
+import { TipoModificacionEnumValores } from "./tipoModificacionEnum.js"
 
 export const turnoSchema = z.object({
   id: z.number(),
@@ -41,7 +41,7 @@ export const crearTurnoSchema = z.object({
 });
 
 export const modificarTurnoSchema = z.object({
-  tipoModificacionEnum: z.enum(TipoModificacionEnum).optional(),
+  tipoModificacionEnum: z.enum(TipoModificacionEnumValores).optional(),
   id_medico: z.number().positive().optional(),
   id_turno: z.number().positive().optional(),
   id_paciente: z.number().positive().optional(),

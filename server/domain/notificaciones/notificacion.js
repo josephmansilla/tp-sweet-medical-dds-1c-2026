@@ -3,7 +3,7 @@ import {usuarioSchema} from "../usuario/usuario.js";
 
 export const notificacionSchema = z.object({
   id: z.number(),
-  receptor: usuarioSchema,
+  receptor: z.array(usuarioSchema),
   emisor: usuarioSchema,
   mensaje: z.string().min(4).max(1000),
   leida: z.stringbool(),
@@ -17,7 +17,7 @@ export const modificarNotificacionSchema = z.object({
 
 export class Notificacion {
   id;
-  receptor;
+  receptor = [];
   emisor;
   mensaje;
   leida = false;

@@ -18,6 +18,7 @@ export class EstadoTurnoEnum {
       EstadoTurnoEnum.CONFIRMADO,
       EstadoTurnoEnum.CANCELADO,
       EstadoTurnoEnum.REALIZADO,
+      EstadoTurnoEnum.PENDIENTE_CONFIRMACION,
     ];
   }
 
@@ -28,5 +29,6 @@ EstadoTurnoEnum.RESERVADO = new EstadoTurnoEnum("RESERVADO", 1);
 EstadoTurnoEnum.CONFIRMADO = new EstadoTurnoEnum("CONFIRMADO", 2);
 EstadoTurnoEnum.CANCELADO = new EstadoTurnoEnum("CANCELADO", 3);
 EstadoTurnoEnum.REALIZADO = new EstadoTurnoEnum("REALIZADO", 4);
+EstadoTurnoEnum.PENDIENTE_CONFIRMACION = new EstadoTurnoEnum("PENDIENTE_CONFIRMACION", 5);
 
 export const EstadoTurnoEnumValores = EstadoTurnoEnum.values().map((e) => e.nombre)

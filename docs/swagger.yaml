@@ -29,32 +29,144 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/DisparadorRequest'
+              type: object
+              properties:
+                periocidad:
+                  type: string
+                  example: semanal
+              required:
+                - periocidad
       responses:
         '201':
           description: Disparador creado correctamente
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/DisparadorResponse'
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                        example: 1
+                      periocidad:
+                        type: string
+                        example: semanal
+                      fechaRegistro:
+                        type: string
+                        format: date-time
         '400':
           description: Error de validación de la request
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: La periocidad es obligatoria y debe ser un string no vacío
   /sweetmedical/v1/turnos/disponibles:
     get:
       summary: Obtener turnos disponibles
       tags:
         - Turnos
+      parameters:
+        - name: medico
+          in: query
+          schema:
+            type: integer
+        - name: especialidad
+          in: query
+          schema:
+            type: string
+        - name: practica
+          in: query
+          schema:
+            type: string
+        - name: sede
+          in: query
+          schema:
+            type: integer
+        - name: fecha_desde
+          in: query
+          schema:
+            type: string
+            format: date-time
+        - name: fecha_hasta
+          in: query
+          schema:
+            type: string
+            format: date-time
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: limit
+          in: query
+          schema:
+            type: integer
       responses:
         '200':
           description: Listado de turnos disponibles
           content:
             application/json:
               schema:
-                type: object
+                type: array
+                items:
+                  $ref: '#/components/schemas/Turno'
+  /sweetmedical/v1/turnos/buscar:
+    get:
+      summary: Buscar todos los turnos con filtros opcionales (incluyendo estados)
+      tags:
+        - Turnos
+      parameters:
+        - name: medico
+          in: query
+          schema:
+            type: integer
+        - name: especialidad
+          in: query
+          schema:
+            type: string
+        - name: practica
+          in: query
+          schema:
+            type: string
+        - name: sede
+          in: query
+          schema:
+            type: integer
+        - name: fecha_desde
+          in: query
+          schema:
+            type: string
+            format: date-time
+        - name: fecha_hasta
+          in: query
+          schema:
+            type: string
+            format: date-time
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: limit
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Listado de turnos
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Turno'
   /sweetmedical/v1/turnos:
     post:
       summary: Crear un nuevo turno
@@ -66,13 +178,39 @@ paths:
           application/json:
             schema:
               type: object
+              properties:
+                id_medico:
+                  type: integer
+                paciente:
+                  type: integer
+                fechaHora:
+                  type: string
+                  format: date-time
+                duracion:
+                  type: string
+                  format: date-time
+                sede:
+                  type: integer
+                servicios:
+                  type: array
+                  items:
+                    type: integer
+                costo:
+                  type: number
+              required:
+                - id_medico
+                - paciente
+                - fechaHora
+                - duracion
+                - sede
+                - costo
       responses:
         '201':
           description: Turno creado
           content:
             application/json:
               schema:
-                type: object
+                $ref: '#/components/schemas/Turno'
   /sweetmedical/v1/turnos/{turnoId}:
     patch:
       summary: Modificar un turno existente
@@ -86,13 +224,38 @@ paths:
           application/json:
             schema:
               type: object
+              properties:
+                tipoModificacionEnum:
+                  type: string
+                id_medico:
+                  type: integer
+                id_turno:
+                  type: integer
+                id_paciente:
+                  type: integer
+                fechaHora:
+                  type: string
+                  format: date-time
+                duracion:
+                  type: string
+                  format: date-time
+                sede:
+                  type: integer
+                servicios:
+                  type: array
+                  items:
+                    type: integer
+                estado:
+                  type: string
+                costo:
+                  type: number
       responses:
         '200':
           description: Turno actualizado
           content:
             application/json:
               schema:
-                type: object
+                $ref: '#/components/schemas/Turno'
   /sweetmedical/v1/usuarios/{usuarioId}/notificaciones:
     get:
       summary: Buscar notificaciones de un usuario
@@ -106,7 +269,9 @@ paths:
           content:
             application/json:
               schema:
-                type: object
+                type: array
+                items:
+                  $ref: '#/components/schemas/Notificacion'
   /sweetmedical/v1/pacientes/{pacienteId}/turnos:
     get:
       summary: Buscar turnos de un paciente
@@ -120,7 +285,9 @@ paths:
           content:
             application/json:
               schema:
-                type: object
+                type: array
+                items:
+                  $ref: '#/components/schemas/Turno'
   /sweetmedical/v1/medicos/{medicoId}/disponibilidades:
     get:
       summary: Listar disponibilidades de un médico
@@ -134,7 +301,9 @@ paths:
           content:
             application/json:
               schema:
-                type: object
+                type: array
+                items:
+                  $ref: '#/components/schemas/DisponibilidadHoraria'
     post:
       summary: Agregar disponibilidad a un médico
       tags:
@@ -147,14 +316,61 @@ paths:
           application/json:
             schema:
               type: object
+              properties:
+                diaSemana:
+                  type: string
+                horaDesde:
+                  type: string
+                  format: time
+                horaHasta:
+                  type: string
+                  format: time
+                sede:
+                  type: integer
+              required:
+                - diaSemana
+                - horaDesde
+                - horaHasta
+                - sede
       responses:
-        '200':
+        '201':
           description: Disponibilidad agregada
           content:
             application/json:
               schema:
-                type: object
+                $ref: '#/components/schemas/DisponibilidadHoraria'
   /sweetmedical/v1/medicos/{medicoId}/disponibilidades/{disponibilidadId}:
+    patch:
+      summary: Modificar una disponibilidad de médico
+      tags:
+        - Médicos
+      parameters:
+        - $ref: '#/components/parameters/MedicoId'
+        - $ref: '#/components/parameters/DisponibilidadId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                diaSemana:
+                  type: string
+                horaDesde:
+                  type: string
+                  format: time
+                horaHasta:
+                  type: string
+                  format: time
+                sede:
+                  type: integer
+      responses:
+        '200':
+          description: Disponibilidad modificada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DisponibilidadHoraria'
     delete:
       summary: Eliminar una disponibilidad de médico
       tags:
@@ -182,36 +398,64 @@ paths:
           application/json:
             schema:
               type: object
+              properties:
+                nombre:
+                  type: string
+                descripcion:
+                  type: string
+                tipo:
+                  type: string
+                duracionEnMinutos:
+                  type: integer
+                costoConsulta:
+                  type: number
+              required:
+                - nombre
+                - descripcion
+                - tipo
+                - duracionEnMinutos
+                - costoConsulta
       responses:
-        '200':
-          description: Servicio agregada
+        '201':
+          description: Servicio agregado
           content:
             application/json:
               schema:
-                type: object
+                $ref: '#/components/schemas/Servicio'
   /sweetmedical/v1/medicos/{medicoId}/servicios/{servicioId}:
     put:
-      summary: Modificar una servicio de médico
+      summary: Modificar un servicio de médico
       tags:
         - Médicos
       parameters:
         - $ref: '#/components/parameters/MedicoId'
-        - $ref: '#/components/parameters/servicioId'
+        - $ref: '#/components/parameters/ServicioId'
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
+              properties:
+                nombre:
+                  type: string
+                descripcion:
+                  type: string
+                tipo:
+                  type: string
+                duracionEnMinutos:
+                  type: integer
+                costoConsulta:
+                  type: number
       responses:
         '200':
-          description: Servicio modificada
+          description: Servicio modificado
           content:
             application/json:
               schema:
-                type: object
+                $ref: '#/components/schemas/Servicio'
     delete:
-      summary: Eliminar una servicio de médico
+      summary: Eliminar un servicio de médico
       tags:
         - Médicos
       parameters:
@@ -219,7 +463,7 @@ paths:
         - $ref: '#/components/parameters/ServicioId'
       responses:
         '200':
-          description: Servicio eliminada
+          description: Servicio eliminado
           content:
             application/json:
               schema:
@@ -237,13 +481,16 @@ paths:
           application/json:
             schema:
               type: object
+              properties:
+                estado:
+                  type: boolean
       responses:
         '200':
           description: Notificación modificada
           content:
             application/json:
               schema:
-                type: object
+                $ref: '#/components/schemas/Notificacion'
 components:
   parameters:
     TurnoId:
@@ -276,7 +523,7 @@ components:
       required: true
       schema:
         type: integer
-    servicioId:
+    ServicioId:
       name: servicioId
       in: path
       required: true
@@ -289,41 +536,376 @@ components:
       schema:
         type: integer
   schemas:
-    HealthCheckResponse:
+    Turno:
       type: object
       properties:
+        id:
+          type: integer
+        id_medico:
+          type: integer
+        paciente:
+          $ref: '#/components/schemas/Paciente'
+        fechaHora:
+          type: string
+          format: date-time
+        fechaCreacion:
+          type: string
+          format: date-time
+        duracion:
+          type: string
+          format: date-time
+        sede:
+          $ref: '#/components/schemas/Sede'
+        servicios:
+          type: array
+          items:
+            $ref: '#/components/schemas/Servicio'
+        estado:
+          type: string
+          example: DISPONIBLE
+        historial:
+          type: array
+          items:
+            $ref: '#/components/schemas/ModificacionTurno'
+        cambiosPendientes:
+          type: string
+          format: date
+        costo:
+          type: number
+        eliminado:
+          type: string
+    Paciente:
+      type: object
+      properties:
+        id:
+          type: integer
+        nombre:
+          type: string
+        apellido:
+          type: string
+        dni:
+          type: string
+        fechaNacimiento:
+          type: string
+          format: date-time
+        activo:
+          type: string
+        plan:
+          $ref: '#/components/schemas/Plan'
+        historialTurnos:
+          type: array
+          items:
+            $ref: '#/components/schemas/ModificacionTurno'
+    Medico:
+      type: object
+      properties:
+        id:
+          type: integer
+        nombre:
+          type: string
+        apellido:
+          type: string
+        matricula:
+          type: string
+        servicios:
+          type: array
+          items:
+            $ref: '#/components/schemas/Servicio'
+        sedes:
+          type: array
+          items:
+            $ref: '#/components/schemas/Sede'
+        disponibilidades:
+          type: array
+          items:
+            $ref: '#/components/schemas/DisponibilidadHoraria'
+        activo:
+          type: string
+        turnos:
+          type: array
+          items:
+            $ref: '#/components/schemas/Turno'
+    Usuario:
+      type: object
+      properties:
+        id:
+          type: integer
+        nombreUsuario:
+          type: string
+        email:
+          type: string
+        contrasenia:
+          type: string
+        telefono:
+          type: integer
+        rol:
+          $ref: '#/components/schemas/Rol'
+    Notificacion:
+      type: object
+      properties:
+        id:
+          type: integer
+        receptor:
+          type: array
+          items:
+            $ref: '#/components/schemas/Usuario'
+        emisor:
+          $ref: '#/components/schemas/Usuario'
         mensaje:
           type: string
-          example: Todo marcha bien!
-    DisparadorRequest:
+        leida:
+          type: string
+        horaEntrega:
+          type: string
+          format: time
+        horaLeida:
+          type: string
+          format: time
+    Plan:
       type: object
       properties:
-        periocidad:
+        id:
+          type: integer
+        nombre:
           type: string
-          example: semanal
-      required:
-        - periocidad
-    DisparadorResponse:
+        coberturas:
+          type: array
+          items:
+            $ref: '#/components/schemas/Cobertura'
+    Servicio:
       type: object
       properties:
-        status:
+        id:
+          type: integer
+        nombre:
           type: string
-          example: success
-        data:
-          type: object
-          properties:
-            id:
-              type: integer
-              example: 1
-            periocidad:
-              type: string
-              example: semanal
-            fechaRegistro:
-              type: string
-              format: date-time
-    ErrorResponse:
+        descripcion:
+          type: string
+        tipo:
+          type: string
+        duracionEnMinutos:
+          type: integer
+        costoConsulta:
+          type: number
+    Sede:
       type: object
       properties:
-        error:
+        id:
+          type: integer
+        nombre:
           type: string
-          example: La periocidad es obligatoria y debe ser un string no vacío
+        descripcion:
+          type: string
+        direccion:
+          $ref: '#/components/schemas/Direccion'
+    DisponibilidadHoraria:
+      type: object
+      properties:
+        id:
+          type: integer
+        diaSemana:
+          type: string
+        horaDesde:
+          type: string
+          format: time
+        horaHasta:
+          type: string
+          format: time
+        sede:
+          $ref: '#/components/schemas/Sede'
+    Rol:
+      type: object
+      properties:
+        id:
+          type: integer
+        rol:
+          type: string
+        permisos:
+          type: array
+          items:
+            $ref: '#/components/schemas/Permiso'
+    Cobertura:
+      type: object
+      properties:
+        id:
+          type: integer
+        nivelCobertura:
+          type: string
+        servicio:
+          $ref: '#/components/schemas/Servicio'
+        porcentaje:
+          type: number
+    Direccion:
+      type: object
+      properties:
+        id:
+          type: integer
+        provincia:
+          type: string
+        ciudad:
+          type: string
+        direccion:
+          type: string
+        codigoPostal:
+          type: string
+    Permiso:
+      type: object
+      properties:
+        nombre:
+          type: string
+    ModificacionTurno:
+      type: object
+      properties:
+        estadoAnterior:
+          type: string
+        fechaModificacion:
+          type: string
+          format: date-time
+        motivo:
+          type: string
+        modificadoPor:
+          type: string
+        turnoID:
+          type: integer
+Requests:
+  Turnos:
+    GET_Disponibles:
+      description: Buscar turnos disponibles con filtros
+      method: GET
+      url: /sweetmedical/v1/turnos/disponibles
+      query_parameters:
+        medico: 1
+        especialidad: cardiologia
+        practica: electrocardiograma
+        sede: san_miguel
+        fecha_desde: "2026-05-04"
+        fecha_hasta: "2026-05-11"
+        page: 1
+        sort_by: costo
+        order: asc
+    POST_Crear:
+      description: Crear un nuevo turno
+      method: POST
+      url: /sweetmedical/v1/turnos
+      request_body:
+        medico: 1
+        sede: san_miguel
+        fechaHora: "2026-05-15T15:30:00Z"
+        duracion: "00:30:00"
+        especialidad: kinesiologia
+        practica: terapia_fisica
+        costo: 10000
+    PATCH_Reservar:
+      description: Reservar un turno
+      method: PATCH
+      url: /sweetmedical/v1/turnos/:turnoId
+      request_body:
+        estado: RESERVAR
+        id_paciente: 111
+    PATCH_Cancelar:
+      description: Cancelar un turno (requiere 1 hora de anticipación)
+      method: PATCH
+      url: /sweetmedical/v1/turnos/:turnoId
+      request_body:
+        estado: CANCELAR
+        id_medico: 111
+        id_paciente: 111
+    PATCH_MarcarRealizado:
+      description: Marcar un turno como realizado
+      method: PATCH
+      url: /sweetmedical/v1/turnos/:turnoId
+      request_body:
+        tipoModificacionEnum: REALIZADO
+        id_medico: 111
+    PATCH_ProponerCambioFecha:
+      description: Proponer un cambio de fecha para un turno
+      method: PATCH
+      url: /sweetmedical/v1/turnos/:turnoId
+      request_body:
+        estado: PROPONER_CAMBIO_FECHA
+        id_medico: 111
+        id_paciente: 111
+    PATCH_AceptarCambioFecha:
+      description: Aceptar el cambio de fecha propuesto
+      method: PATCH
+      url: /sweetmedical/v1/turnos/:turnoId
+      request_body:
+        estado: ACEPTAR_CAMBIO_FECHA
+        id_medico: 111
+        id_paciente: 111
+    PATCH_RechazarCambioFecha:
+      description: Rechazar el cambio de fecha propuesto
+      method: PATCH
+      url: /sweetmedical/v1/turnos/:turnoId
+      request_body:
+        estado: RECHAZAR_CAMBIO_FECHA
+        id_medico: 111
+        id_paciente: 111
+  Medicos:
+    GET_Disponibilidades:
+      description: Listar disponibilidades de un médico
+      method: GET
+      url: /sweetmedical/v1/medicos/:medicoId/disponibilidades
+    POST_AgregarDisponibilidad:
+      description: Agregar una disponibilidad a un médico
+      method: POST
+      url: /sweetmedical/v1/medicos/:medicoId/disponibilidades
+      request_body:
+        diaSemana: lunes
+        horaDesde: "08:00:00"
+        horaHasta: "17:00:00"
+    POST_AgregarServicio:
+      description: Agregar un servicio a un médico
+      method: POST
+      url: /sweetmedical/v1/medicos/:medicoId/servicios
+      request_body:
+        nombre: oftalmologia
+        descripcion: estudio de ojos
+    PUT_ModificarServicio:
+      description: Modificar un servicio de un médico
+      method: PUT
+      url: /sweetmedical/v1/medicos/:medicoId/servicios/:servicioId
+      request_body:
+        nombre: oftalmologia
+        descripcion: estudio de ojos
+    DELETE_EliminarServicio:
+      description: Eliminar un servicio de un médico
+      method: DELETE
+      url: /sweetmedical/v1/medicos/:medicoId/servicios/:servicioId
+    PATCH_ModificarDisponibilidad:
+      description: Modificar una disponibilidad de un médico
+      method: PATCH
+      url: /sweetmedical/v1/medicos/:medicoId/disponibilidades/:disponibilidadId
+      request_body:
+        diaSemana: lunes
+        horaDesde: "08:00:00"
+        horaHasta: "17:00:00"
+    DELETE_EliminarDisponibilidad:
+      description: Eliminar una disponibilidad de un médico
+      method: DELETE
+      url: /sweetmedical/v1/medicos/:medicoId/disponibilidades/:disponibilidadId
+  Pacientes:
+    GET_Turnos:
+      description: Buscar turnos de un paciente
+      method: GET
+      url: /sweetmedical/v1/pacientes/:pacienteId/turnos
+  Usuarios:
+    GET_NotificacionesLeidas:
+      description: Obtener notificaciones leídas de un usuario
+      method: GET
+      url: /sweetmedical/v1/usuarios/:usuarioId/notificaciones
+      query_parameters:
+        leidas: "true"
+    GET_NotificacionesNoLeidas:
+      description: Obtener notificaciones no leídas de un usuario
+      method: GET
+      url: /sweetmedical/v1/usuarios/:usuarioId/notificaciones
+      query_parameters:
+        leidas: "false"
+  Notificaciones:
+    PATCH_MarcarLeida:
+      description: Marcar una notificación como leída
+      method: PATCH
+      url: /sweetmedical/v1/notificaciones/:notificacionId
+      request_body:
+        leida: "true"

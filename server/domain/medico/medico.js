@@ -3,6 +3,7 @@ import {servicioSchema} from "./servicio.js"
 import {sedeSchema} from "./sede.js"
 import {disponibilidadHorariaSchema} from "./disponibilidadHoraria.js"
 import {turnoSchema} from "../turno/turno.js"
+import {notificacionSchema} from "../notificaciones/notificacion.js";
 
 export const medicoSchema = z.object({
   id: z.number(),
@@ -14,6 +15,7 @@ export const medicoSchema = z.object({
   disponibilidades: z.array(disponibilidadHorariaSchema),
   activo: z.stringbool(),
   turnos: z.array(turnoSchema),
+  notificaciones: z.array(notificacionSchema),
 });
 
 export class Medico {
@@ -26,6 +28,7 @@ export class Medico {
   disponibilidades = [];
   activo;
   turnos = [];
+  notificaciones = [];
 
   constructor(props) {
     Object.assign(this, props);

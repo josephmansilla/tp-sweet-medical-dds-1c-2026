@@ -90,6 +90,7 @@ export class Turno {
 
     this.historial.push(new ModificacionTurno(
         this.id,
+        this.paciente.id,
         this.estado,
         new Date(Date.now()),
         EstadoTurnoEnum.RESERVADO.nombre,
@@ -107,14 +108,14 @@ export class Turno {
 
     this.historial.push(new ModificacionTurno(
         this.id,
+        this.paciente.id,
         this.estado,
         new Date(Date.now()),
         EstadoTurnoEnum.CANCELADO.nombre,
         nombre
     ))
-    this.estado = EstadoTurnoEnum.CANCELADO;
+    this.estado = EstadoTurnoEnum.DISPONIBLE;
   }
-
 
   marcarRealizado(medico) {
     if (this.estado !== EstadoTurnoEnum.CONFIRMADO.nombre) {
@@ -126,6 +127,7 @@ export class Turno {
 
     this.historial.push(new ModificacionTurno(
         this.id,
+        null,
         this.estado,
         new Date(Date.now()),
         EstadoTurnoEnum.CANCELADO.nombre,
@@ -145,6 +147,7 @@ export class Turno {
 
     this.historial.push(new ModificacionTurno(
         this.id,
+        this.paciente.id,
         this.estado,
         new Date(Date.now()),
         "Propuesta cambio de fecha del turno",
@@ -163,6 +166,7 @@ export class Turno {
     if (resolucion === "ACEPTADO") {
       this.historial.push(new ModificacionTurno(
           this.id,
+          this.paciente.id, // si no está debería devovler nulo
           this.estado,
           new Date(Date.now()),
           EstadoTurnoEnum.CONFIRMADO.nombre,
@@ -173,6 +177,7 @@ export class Turno {
     if (resolucion === "RECHAZADO") {
       this.historial.push(new ModificacionTurno(
           this.id,
+          this.paciente.id, // si no está debería devovler nulo
           this.estado,
           new Date(Date.now()),
           EstadoTurnoEnum.CANCELADO.nombre,

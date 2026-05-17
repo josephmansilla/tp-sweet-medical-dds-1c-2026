@@ -1,6 +1,7 @@
 import {z} from "zod";
 import {planSchema} from "../plan/plan.js";
 import {modificacionTurnoSchema} from "../turno/modificacionTurno.js";
+import {notificacionSchema} from "../notificaciones/notificacion.js";
 
 export const pacienteSchema = z.object({
   id: z.number(),
@@ -11,6 +12,7 @@ export const pacienteSchema = z.object({
   activo: z.stringbool(),
   plan: planSchema,
   historialTurnos: z.array(modificacionTurnoSchema),
+  notificaciones: z.array(notificacionSchema),
 });
 
 export class Paciente {
@@ -22,6 +24,7 @@ export class Paciente {
   activo;
   plan;
   historialTurnos = [];
+  notificaciones = [];
 
   constructor(props) {
     Object.assign(this, props);
@@ -31,33 +34,7 @@ export class Paciente {
     return new Paciente(pacienteSchema.parse(data));
   }
 
-  reservarTurno(turno) {
-    try {
-      turno.reservarse()
-    } catch (error) {
-      throw error
-      // console.log("Error:", error.message)  //TODO ver como manejar el error
-    }
-  }
-
-  cancelarTurno(turno) {
-    try {
-      turno.cancelarse(this)
-    } catch (error) {
-      throw error
-      // console.log("Error", error.message) //TODO ver como manejar el error 
-    }
-  }
-
-  proponerModificacionTurno(turno) {
-
-  }
-
   verHistorialTurnos() {
     return this.historialTurnos;
-  }
-
-  buscarTurno(busquedaTurno) {
-    // return list<Turnos>
   }
 }

@@ -2,7 +2,6 @@ import * as z from "zod";
 import {EstadoTurnoEnum, EstadoTurnoEnumValores} from "./estadoTurnoEnum.js";
 import {sedeSchema} from "../medico/sede.js";
 import {pacienteSchema} from "../paciente/paciente.js";
-import {FechaInvalidaError} from "../../errors/appError.js";
 import {
   TurnoEstadoInvalidoParaCancelacionError,
   TurnoEstadoInvalidoParaRealizacionError,
@@ -13,6 +12,7 @@ import {ModificacionTurno, modificacionTurnoSchema} from "./modificacionTurno.js
 import {servicioSchema} from "../medico/servicio.js";
 import {PacienteInactivoError} from "../../errors/pacienteErrors.js";
 import { TipoModificacionEnumValores } from "./tipoModificacionEnum.js"
+import {MedicoNoEsAsignadoError} from "../../errors/medicoErrors.js";
 
 export const turnoSchema = z.object({
   id: z.number(),
@@ -25,7 +25,6 @@ export const turnoSchema = z.object({
   servicios: z.array(servicioSchema),
   estado: z.enum(EstadoTurnoEnumValores).default(EstadoTurnoEnum.DISPONIBLE),
   historial: z.array(modificacionTurnoSchema),
-  cambiosPendientes: z.coerce.date(),
   costo: z.number().nonnegative(),
   eliminado: z.stringbool(),
 });
@@ -64,7 +63,6 @@ export class Turno {
   servicios = [];
   estado;
   historial = [];
-  cambiosPendientes = null;
   costo;
   eliminado;
 
@@ -76,37 +74,28 @@ export class Turno {
     return new Turno(turnoSchema.parse(data));
   }
 
-  proponerCambioFecha(modificacion) {
-    if (!(modificacion instanceof Date) || isNaN(modificacion.getTime())) {
-      throw new FechaInvalidaError(modificacion);
-    }
-    this.cambiosPendientes = modificacion;
-  }
-
-  aceptarCambioFecha() {
-    this.fechaHora = this.cambiosPendientes.toISOString();
-    this.cambiosPendientes = null;
-    this.historial.push(new ModificacionTurno(
-        this,
-        this.estado,
-        new Date(Date.now()),
-        "Cambio de fecha"));
+  modificar(datosTurno, medico, paciente) {
+    const tipoModificacion = datosTurno.tipoModificacion;
+    if (tipoModificacion === "RESERVAR") { this.reservarse(datosTurno.paciente); }
+    if (tipoModificacion === "CANCELAR") { this.cancelarse(datosTurno.medico, datosTurno.paciente); }
+    if (tipoModificacion === "REALIZADO") { this.marcarRealizado(medico); }
+    if (tipoModificacion === "PROPONER_CAMBIO_FECHA") { this.proponerCambioFecha(datosTurno.fechaHora, medico, paciente); }
+    if (tipoModificacion === "ACEPTAR_CAMBIO_FECHA") { this.resolverCambioFecha("ACEPTADO", medico, paciente); }
+    if (tipoModificacion === "RECHAZAR_CAMBIO_FECHA") { this.resolverCambioFecha("RECHAZADO", medico, paciente); }
   }
 
   reservarse(paciente) {
-    this.validarPaciente(paciente)
-    if (this.estado !== EstadoTurnoEnum.DISPONIBLE) {
-      throw new TurnoEstadoInvalidoParaReservaError();
-    }
+    const nombre = this.validarPaciente(paciente)
+    if (this.estado !== EstadoTurnoEnum.DISPONIBLE) { throw new TurnoEstadoInvalidoParaReservaError(); }
 
     this.historial.push(new ModificacionTurno(
         this.id,
         this.estado,
         new Date(Date.now()),
         EstadoTurnoEnum.RESERVADO.nombre,
-        nombre = `Paciente: ${paciente.nombre} ${paciente.apellido}. Dni: ${paciente.dni}`
+        nombre
     ))
-    this.estado = EstadoTurnoEnum.RESERVADO
+    this.estado = EstadoTurnoEnum.RESERVADO;
   }
 
   cancelarse(medico, paciente) {
@@ -114,9 +103,7 @@ export class Turno {
     if (this.estado === "REALIZADO"
         || (this.estado === "DISPONIBLE" && medico === null)
         || this.estado === "CANCELADO"
-    ) {
-      throw new TurnoEstadoInvalidoParaCancelacionError();
-    }
+    ) { throw new TurnoEstadoInvalidoParaCancelacionError(); }
 
     this.historial.push(new ModificacionTurno(
         this.id,
@@ -156,11 +143,10 @@ export class Turno {
       throw new TurnoEstadoInvalidoParaCancelacionError();
     }
 
-
     this.historial.push(new ModificacionTurno(
         this.id,
         this.estado,
-        new Date(Date.now),
+        new Date(Date.now()),
         "Propuesta cambio de fecha del turno",
         nombre
     ))
@@ -178,7 +164,7 @@ export class Turno {
       this.historial.push(new ModificacionTurno(
           this.id,
           this.estado,
-          new Date(Date.now),
+          new Date(Date.now()),
           EstadoTurnoEnum.CONFIRMADO.nombre,
           nombre
       ))
@@ -188,7 +174,7 @@ export class Turno {
       this.historial.push(new ModificacionTurno(
           this.id,
           this.estado,
-          new Date(Date.now),
+          new Date(Date.now()),
           EstadoTurnoEnum.CANCELADO.nombre,
           nombre
       ))
@@ -201,6 +187,7 @@ export class Turno {
     if (paciente.activo === "false") {
       throw new PacienteInactivoError();
     }
+    return `Paciente: ${paciente.nombre} ${paciente.apellido}. Dni: ${paciente.dni}`;
   }
 
   validarMedicoPaciente(medico, paciente) {

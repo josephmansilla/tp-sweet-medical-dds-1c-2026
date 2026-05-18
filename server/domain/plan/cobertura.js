@@ -1,4 +1,4 @@
-import {coberturaServicioSchema} from "../../schemas/zod/coberturaSchema.js";
+import { coberturaServicioSchema } from "../../schemas/zod/coberturaSchema.js";
 
 
 export class CoberturaEspecialidad {
@@ -7,6 +7,7 @@ export class CoberturaEspecialidad {
   servicio;
   porcentaje;
   tarifaFija;
+  // TODO: agregar logica de porcentajes o tarifa fija
 
   constructor(props) {
     Object.assign(this, props);

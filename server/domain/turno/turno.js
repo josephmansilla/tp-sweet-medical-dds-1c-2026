@@ -1,5 +1,5 @@
 import * as z from "zod";
-import {EstadoTurnoEnum, EstadoTurnoEnumValores} from "./estadoTurnoEnum.js";
+import {EstadoTurnoEnum} from "../enums/estadoTurnoEnum.js";
 import {sedeSchema} from "../actores/sede/sede.js";
 import {pacienteSchema} from "../actores/paciente.js";
 import {
@@ -8,49 +8,12 @@ import {
   TurnoEstadoInvalidoParaReservaError, TurnoMedicoInvalidoError, TurnoPacienteInvalidoError,
   UsuarioModificadorInvalidoError
 } from "../../errors/turnoErrors.js";
-import {ModificacionTurno, modificacionTurnoSchema} from "./modificacionTurno.js"
-import {servicioSchema} from "../plan/servicio.js";
+import {ModificacionTurno} from "./modificacionTurno.js"
 import {PacienteInactivoError} from "../../errors/pacienteErrors.js";
-import {TipoModificacionEnumValores} from "./tipoModificacionEnum.js"
 import {MedicoNoEsAsignadoError} from "../../errors/medicoErrors.js";
+import {turnoSchema} from "../../schemas/zod/turnoSchema.js";
 
-export const turnoSchema = z.object({
-  id: z.number(),
-  id_medico: z.number(),
-  paciente: pacienteSchema,
-  fechaHora: z.iso.datetime(),
-  fechaCreacion: z.iso.datetime(),
-  duracion: z.iso.datetime(),
-  sede: sedeSchema,
-  servicios: z.array(servicioSchema),
-  estado: z.enum(EstadoTurnoEnumValores).default(EstadoTurnoEnum.DISPONIBLE),
-  historial: z.array(modificacionTurnoSchema),
-  costo: z.number().nonnegative(),
-  eliminado: z.stringbool(),
-});
 
-export const crearTurnoSchema = z.object({
-  id_medico: z.number().positive(),
-  paciente: z.number().positive(),
-  fechaHora: z.iso.datetime(),
-  duracion: z.iso.datetime(),
-  sede: z.number().positive(),
-  servicios: z.array(z.number().positive()),
-  costo: z.number().nonnegative(),
-});
-
-export const modificarTurnoSchema = z.object({
-  tipoModificacionEnum: z.enum(TipoModificacionEnumValores).optional(),
-  id_medico: z.number().positive().optional(),
-  id_turno: z.number().positive().optional(),
-  id_paciente: z.number().positive().optional(),
-  fechaHora: z.iso.datetime().optional(),
-  duracion: z.iso.datetime().optional(),
-  sede: z.number().positive().optional(),
-  servicios: z.array(z.number().positive()).optional(),
-  estado: z.enum(EstadoTurnoEnumValores).optional(),
-  costo: z.number().nonnegative().optional(),
-});
 
 export class Turno {
   id;
@@ -75,7 +38,7 @@ export class Turno {
   }
 
   modificar(datosTurno, medico, paciente) {
-    const tipoModificacion = datosTurno.tipoModificacion;
+    const tipoModificacion = datosTurno.tipoModificacionEnum;
     if (tipoModificacion === "RESERVAR") { this.reservarse(datosTurno.paciente); }
     if (tipoModificacion === "CANCELAR") { this.cancelarse(datosTurno.medico, datosTurno.paciente); }
     if (tipoModificacion === "REALIZADO") { this.marcarRealizado(medico); }

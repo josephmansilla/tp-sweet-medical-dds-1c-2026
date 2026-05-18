@@ -1,7 +1,7 @@
 import {BadRequestError, ConflictError, NotFoundError} from "../errors/appError.js";
 import {TurnoRepository} from "../repositories/repositoryTurnos.js";
 import {Turno} from "../domain/turno/turno.js";
-import {EstadoTurnoEnum} from "../domain/turno/estadoTurnoEnum.js";
+import {EstadoTurnoEnum} from "../domain/enums/estadoTurnoEnum.js";
 import {MedicoService} from "./serviceMedicos.js"
 import {PacienteService} from "./servicePacientes.js"
 

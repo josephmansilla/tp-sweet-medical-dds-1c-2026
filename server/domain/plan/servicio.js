@@ -1,14 +1,5 @@
-import {z} from "zod"
-import {TipoServicioEnumValores} from "./tipoServicioEnum.js";
+import {servicioSchema} from "../../schemas/zod/servicioSchema.js";
 
-export const servicioSchema = z.object({
-  id: z.number(),
-  nombre: z.string().min(3).max(40),
-  descripcion: z.string().min(1).max(250),
-  tipo: z.enum(TipoServicioEnumValores),
-  duracionEnMinutos: z.number(),
-  costoConsulta: z.float32(),
-});
 
 export class Servicio {
   id;

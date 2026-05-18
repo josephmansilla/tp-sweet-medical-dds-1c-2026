@@ -1,14 +1,4 @@
-import {z} from "zod"
-import {DiaSemanaEnumValores} from "./diaSemanaEnum.js";
-import {sedeSchema} from "../sede/sede.js";
-
-export const disponibilidadHorariaSchema = z.object({
-  id: z.number(),
-  diaSemana: z.enum(DiaSemanaEnumValores),
-  horaDesde: z.iso.time(),
-  horaHasta: z.iso.time(),
-  sede: sedeSchema,
-});
+import {disponibilidadHorariaSchema} from "../../../schemas/zod/disponibilidadHorarioSchema.js";
 
 export class DisponibilidadHoraria {
   id;

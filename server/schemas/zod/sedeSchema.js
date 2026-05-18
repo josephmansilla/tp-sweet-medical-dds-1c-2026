@@ -1,5 +1,6 @@
-import {direccionSchema} from "./direccionSchema.js";
+
 import {z} from "zod";
+import {direccionSchema} from "./direccionSchema.js";
 
 export const sedeSchema = z.object({
   id: z.number(),

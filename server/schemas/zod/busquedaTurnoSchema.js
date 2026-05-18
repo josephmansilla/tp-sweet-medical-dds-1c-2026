@@ -2,7 +2,7 @@ import {medicoSchema} from "./medicoSchema.js";
 import {sedeSchema} from "./sedeSchema.js";
 import {z} from "zod";
 import {EstadoTurnoEnumValores} from "../../domain/enums/estadoTurnoEnum.js";
-import {servicioSchema} from "../../domain/plan/servicio.js";
+import {servicioSchema} from "./servicioSchema.js";
 
 export const busquedaTurnoSchema = z.object({
   medico: medicoSchema,

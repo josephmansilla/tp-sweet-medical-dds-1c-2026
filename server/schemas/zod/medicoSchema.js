@@ -1,9 +1,9 @@
-import {servicioSchema} from "../../domain/plan/servicio.js";
-import {z} from "zod";
-import {disponibilidadHorariaSchema} from "./disponibilidadHorarioSchema.js";
-import {sedeSchema} from "../../domain/actores/sede/sede.js";
-import {notificacionSchema} from "../../domain/notificaciones/notificacion.js";
-import {turnoSchema} from "../../domain/turno/turno.js";
+import { servicioSchema } from "./servicioSchema.js";
+import { z } from "zod";
+import { disponibilidadHorariaSchema } from "./disponibilidadHorarioSchema.js";
+import { turnoSchema } from "./turnoSchema.js";
+import { sedeSchema } from "./sedeSchema.js";
+import { notificacionSchema } from "./notificacionSchema.js";
 
 export const medicoSchema = z.object({
   id: z.number(),

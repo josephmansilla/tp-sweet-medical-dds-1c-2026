@@ -1,7 +1,7 @@
 import {TurnoService} from "../services/serviceTurnos.js";
 import {BadRequestError} from "../errors/appError.js";
-import {crearTurnoSchema, modificarTurnoSchema} from "../domain/turno/turno.js";
-import {filtrosBusquedaTurnoSchema} from "../domain/turno/busquedaTurno.js";
+import {crearTurnoSchema, modificarTurnoSchema} from "../schemas/zod/turnoSchema.js";
+import {filtrosBusquedaTurnoSchema} from "../schemas/zod/busquedaTurnoSchema.js";
 
 export class TurnoController {
   constructor({

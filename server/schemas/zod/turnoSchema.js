@@ -1,10 +1,10 @@
-import {EstadoTurnoEnum, EstadoTurnoEnumValores} from "../../domain/enums/estadoTurnoEnum.js";
-import {servicioSchema} from "../../domain/plan/servicio.js";
-import {TipoModificacionEnumValores} from "../../domain/enums/tipoModificacionEnum.js";
-import {modificacionTurnoSchema} from "./modificacionTurnoSchema.js";
-import {pacienteSchema} from "./pacienteSchema.js";
-import {sedeSchema} from "./sedeSchema.js";
-import {z} from "zod";
+import { EstadoTurnoEnum, EstadoTurnoEnumValores } from "../../domain/enums/estadoTurnoEnum.js";
+import { servicioSchema } from "./servicioSchema.js";
+import { TipoModificacionEnumValores } from "../../domain/enums/tipoModificacionEnum.js";
+import { modificacionTurnoSchema } from "./modificacionTurnoSchema.js";
+import { pacienteSchema } from "./pacienteSchema.js";
+import { sedeSchema } from "./sedeSchema.js";
+import { z } from "zod";
 
 export const turnoSchema = z.object({
   id: z.number(),

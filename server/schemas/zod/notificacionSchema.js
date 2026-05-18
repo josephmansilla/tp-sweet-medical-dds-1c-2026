@@ -1,4 +1,4 @@
-import {z} from "zod";
+import { z } from "zod";
 
 export const notificacionSchema = z.object({
   id: z.number(),
@@ -7,7 +7,7 @@ export const notificacionSchema = z.object({
   horaEntrega: z.iso.time(),
   horaLeida: z.iso.time(),
 });
-
+// verificar que sea estado y q no sea leida
 export const modificarNotificacionSchema = z.object({
   estado: z.boolean(),
 });

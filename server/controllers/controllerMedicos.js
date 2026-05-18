@@ -1,14 +1,12 @@
-import {MedicoService} from "../services/serviceMedicos.js";
-import {BadRequestError} from "../errors/appError.js";
-import {
-  disponibilidadHorariaSchema
-} from "../domain/actores/disponbilidad/disponibilidadHoraria.js";
-import {servicioSchema} from "../domain/plan/servicio.js";
+import { MedicoService } from "../services/serviceMedicos.js";
+import { BadRequestError } from "../errors/appError.js";
+import { disponibilidadHorariaSchema } from "../schemas/zod/disponibilidadHorarioSchema.js";
+import { servicioSchema } from "../schemas/zod/servicioSchema.js";
 
 export class MedicoController {
   constructor({
-                medicoService = new MedicoService(),
-              } = {}) {
+    medicoService = new MedicoService(),
+  } = {}) {
     this.medicoService = medicoService;
   }
 
@@ -17,7 +15,7 @@ export class MedicoController {
     try {
       const id = this.parsearId(req.params.medicoId)
       const disponibilidad = this.medicoService.obtenerDisponibilidad(id)
-      return res.status(200).json({status: "success", data: disponibilidad})
+      return res.status(200).json({ status: "success", data: disponibilidad })
     } catch (error) {
       return next(error)
     }
@@ -34,7 +32,7 @@ export class MedicoController {
       }
 
       const disponibilidades = this.medicoService.modificarDisponibilidad(medicoId, disponibilidadId, result.data)
-      return res.status(200).json({status: "success", data: disponibilidades})
+      return res.status(200).json({ status: "success", data: disponibilidades })
     } catch (error) {
       return next(error)
     }
@@ -50,7 +48,7 @@ export class MedicoController {
       }
 
       const disponibilidades = this.medicoService.agregarDisponibilidad(id, result.data)
-      return res.status(200).json({status: "success", data: disponibilidades})
+      return res.status(200).json({ status: "success", data: disponibilidades })
     } catch (error) {
       return next(error)
     }
@@ -66,7 +64,7 @@ export class MedicoController {
       }
 
       const restantes = this.medicoService.eliminarDisponibilidad(id, result.data)
-      return res.status(200).json({status: "success", data: restantes})
+      return res.status(200).json({ status: "success", data: restantes })
     } catch (error) {
       return next(error)
     }
@@ -82,7 +80,7 @@ export class MedicoController {
       }
 
       const servicios = this.medicoService.agregarServicio(id, result.data)
-      return res.status(200).json({status: "success", data: servicios})
+      return res.status(200).json({ status: "success", data: servicios })
     } catch (error) {
       return next(error)
     }
@@ -99,7 +97,7 @@ export class MedicoController {
       }
 
       const servicios = this.medicoService.actualizarServicio(id, result.data)
-      return res.status(200).json({status: "success", data: servicios})
+      return res.status(200).json({ status: "success", data: servicios })
     } catch (error) {
       return next(error)
     }
@@ -115,7 +113,7 @@ export class MedicoController {
       }
 
       const restantes = this.medicoService.eliminarServicio(id, result.data)
-      return res.status(200).json({status: "success", data: restantes})
+      return res.status(200).json({ status: "success", data: restantes })
     } catch (error) {
       return next(error)
     }

@@ -1,11 +1,11 @@
-import {NotificacionService} from "../services/serviceNotificacion.js";
-import {BadRequestError} from "../errors/appError.js";
-import {modificarNotificacionSchema} from "../domain/notificaciones/notificacion.js";
+import { NotificacionService } from "../services/serviceNotificacion.js";
+import { BadRequestError } from "../errors/appError.js";
+import { modificarNotificacionSchema } from "../schemas/zod/notificacionSchema.js";
 
 export class NotificacionController {
   constructor({
-                notificacionService = new NotificacionService()
-              } = {}) {
+    notificacionService = new NotificacionService()
+  } = {}) {
     this.notificacionService = notificacionService;
   }
 
@@ -20,7 +20,7 @@ export class NotificacionController {
 
       const notificacionActualizada = this.notificacionService.actualizar(id, result.data)
 
-      return res.status(200).json({status: "success", data: notificacionActualizada})
+      return res.status(200).json({ status: "success", data: notificacionActualizada })
     } catch (error) {
       return next(error)
     }

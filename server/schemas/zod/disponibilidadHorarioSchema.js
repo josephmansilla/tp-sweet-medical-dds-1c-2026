@@ -1,6 +1,6 @@
-import {sedeSchema} from "../../domain/actores/sede/sede.js";
-import {z} from "zod";
-import {DiaSemanaEnumValores} from "../../domain/enums/diaSemanaEnum.js";
+import { z } from "zod";
+import { DiaSemanaEnumValores } from "../../domain/enums/diaSemanaEnum.js";
+import { sedeSchema } from "./sedeSchema.js";
 
 export const disponibilidadHorariaSchema = z.object({
   id: z.number(),

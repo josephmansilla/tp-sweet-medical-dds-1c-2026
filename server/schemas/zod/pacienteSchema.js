@@ -1,7 +1,9 @@
-import {modificacionTurnoSchema} from "../../domain/turno/modificacionTurno.js";
-import {planSchema} from "../../domain/plan/plan.js";
-import {z} from "zod";
-import {notificacionSchema} from "../../domain/notificaciones/notificacion.js";
+
+import { z } from "zod";
+import { notificacionSchema } from "./notificacionSchema.js";
+import { modificacionTurnoSchema } from "./modificacionTurnoSchema.js";
+import { planSchema } from "./planSchema.js";
+
 
 export const pacienteSchema = z.object({
   id: z.number(),

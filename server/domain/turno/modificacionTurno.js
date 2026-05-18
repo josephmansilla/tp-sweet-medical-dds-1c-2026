@@ -1,3 +1,4 @@
+import { modificacionTurnoSchema } from "../../schemas/zod/modificacionTurnoSchema.js";
 
 export class ModificacionTurno {
   turnoID;

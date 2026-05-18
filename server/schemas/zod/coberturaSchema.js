@@ -1,5 +1,5 @@
-import {z} from "zod";
-import {servicioSchema} from "../../domain/plan/servicio.js";
+import { z } from "zod";
+import { servicioSchema } from "./servicioSchema.js";
 import {NivelCoberturaEnumValores} from "../../domain/enums/nivelCoberturaEnum.js";
 
 export const coberturaServicioSchema = z.object({

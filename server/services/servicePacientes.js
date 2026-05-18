@@ -14,6 +14,11 @@ export class PacienteService {
     return paciente.obtenerHistorial();
   }
 
+  buscarNotificaciones(id) {
+    const paciente = this.obtenerPorId(id);
+    return paciente.notificaciones();
+  }
+
   obtenerPorId(id) {
     this.validarEnteroPositivo(id, "Id");
     const paciente = this.pacienteRepository.obtenerPorId(id);

@@ -52,6 +52,10 @@ export class MedicoService {
     return medico.servicios;
   }
 
+  buscarNotificaciones(id) {
+    const medico = this.obtenerPorId(id);
+    return medico.notificaciones;
+  }
 
   obtenerPorId(id) {
     this.validarEnteroPositivo(id, "Id")
@@ -116,11 +120,6 @@ export class MedicoService {
       throw new BadRequestError("Los datos del Medico son inválidos")
     }
 
-  }
-
-  validarPaginacion(numeroPagina, limitePorPagina) {
-    this.validarEnteroPositivo(numeroPagina, "Numero de página")
-    this.validarEnteroPositivo(limitePorPagina, "Límite por página")
   }
 
   validarEnteroPositivo(numero, parametro) {

@@ -5,7 +5,7 @@ import {pacienteSchema} from "../actores/paciente.js";
 import {
   TurnoEstadoInvalidoParaCancelacionError,
   TurnoEstadoInvalidoParaRealizacionError,
-  TurnoEstadoInvalidoParaReservaError,
+  TurnoEstadoInvalidoParaReservaError, TurnoMedicoInvalidoError, TurnoPacienteInvalidoError,
   UsuarioModificadorInvalidoError
 } from "../../errors/turnoErrors.js";
 import {ModificacionTurno, modificacionTurnoSchema} from "./modificacionTurno.js"
@@ -76,31 +76,17 @@ export class Turno {
 
   modificar(datosTurno, medico, paciente) {
     const tipoModificacion = datosTurno.tipoModificacion;
-    if (tipoModificacion === "RESERVAR") {
-      this.reservarse(datosTurno.paciente);
-    }
-    if (tipoModificacion === "CANCELAR") {
-      this.cancelarse(datosTurno.medico, datosTurno.paciente);
-    }
-    if (tipoModificacion === "REALIZADO") {
-      this.marcarRealizado(medico);
-    }
-    if (tipoModificacion === "PROPONER_CAMBIO_FECHA") {
-      this.proponerCambioFecha(datosTurno.fechaHora, medico, paciente);
-    }
-    if (tipoModificacion === "ACEPTAR_CAMBIO_FECHA") {
-      this.resolverCambioFecha("ACEPTADO", medico, paciente);
-    }
-    if (tipoModificacion === "RECHAZAR_CAMBIO_FECHA") {
-      this.resolverCambioFecha("RECHAZADO", medico, paciente);
-    }
+    if (tipoModificacion === "RESERVAR") { this.reservarse(datosTurno.paciente); }
+    if (tipoModificacion === "CANCELAR") { this.cancelarse(datosTurno.medico, datosTurno.paciente); }
+    if (tipoModificacion === "REALIZADO") { this.marcarRealizado(medico); }
+    if (tipoModificacion === "PROPONER_CAMBIO_FECHA") { this.proponerCambioFecha(datosTurno.fechaHora, medico, paciente); }
+    if (tipoModificacion === "ACEPTAR_CAMBIO_FECHA") { this.resolverCambioFecha("ACEPTADO", medico, paciente); }
+    if (tipoModificacion === "RECHAZAR_CAMBIO_FECHA") { this.resolverCambioFecha("RECHAZADO", medico, paciente); }
   }
 
   reservarse(paciente) {
     const nombre = this.validarPaciente(paciente)
-    if (this.estado !== EstadoTurnoEnum.DISPONIBLE) {
-      throw new TurnoEstadoInvalidoParaReservaError();
-    }
+    if (this.estado !== EstadoTurnoEnum.DISPONIBLE) { throw new TurnoEstadoInvalidoParaReservaError(); }
 
     this.historial.push(new ModificacionTurno(
         this.id,
@@ -110,6 +96,7 @@ export class Turno {
         EstadoTurnoEnum.RESERVADO.nombre,
         nombre
     ))
+    this.paciente = paciente;
     this.estado = EstadoTurnoEnum.RESERVADO;
   }
 
@@ -118,9 +105,7 @@ export class Turno {
     if (this.estado === "REALIZADO"
         || (this.estado === "DISPONIBLE" && medico === null)
         || this.estado === "CANCELADO"
-    ) {
-      throw new TurnoEstadoInvalidoParaCancelacionError();
-    }
+    ) { throw new TurnoEstadoInvalidoParaCancelacionError(); }
 
     this.historial.push(new ModificacionTurno(
         this.id,
@@ -130,16 +115,13 @@ export class Turno {
         EstadoTurnoEnum.CANCELADO.nombre,
         nombre
     ))
+    this.paciente = null;
     this.estado = EstadoTurnoEnum.DISPONIBLE;
   }
 
   marcarRealizado(medico) {
-    if (this.estado !== EstadoTurnoEnum.CONFIRMADO.nombre) {
-      throw new TurnoEstadoInvalidoParaRealizacionError();
-    }
-    if (medico.id !== this.id_medico) {
-      throw new MedicoNoEsAsignadoError();
-    }
+    if (this.estado !== EstadoTurnoEnum.CONFIRMADO.nombre) { throw new TurnoEstadoInvalidoParaRealizacionError(); }
+    if (medico.id !== this.id_medico) { throw new MedicoNoEsAsignadoError(); }
 
     this.historial.push(new ModificacionTurno(
         this.id,
@@ -157,9 +139,7 @@ export class Turno {
     if (this.estado === "REALIZADO"
         || (this.estado === "DISPONIBLE" && medico === null)
         || this.estado === "CANCELADO"
-    ) {
-      throw new TurnoEstadoInvalidoParaCancelacionError();
-    }
+    ) { throw new TurnoEstadoInvalidoParaCancelacionError(); }
 
     this.historial.push(new ModificacionTurno(
         this.id,
@@ -175,9 +155,7 @@ export class Turno {
 
   resolverCambioFecha(resolucion, medico, paciente) {
     let nombre = this.validarMedicoPaciente(medico, paciente);
-    if (this.estado === "PENDIENTE_CONFIRMACION") {
-      throw new TurnoEstadoInvalidoParaCancelacionError();
-    }
+    if (this.estado === "PENDIENTE_CONFIRMACION") { throw new TurnoEstadoInvalidoParaCancelacionError(); }
 
     if (resolucion === "ACEPTADO") {
       this.historial.push(new ModificacionTurno(
@@ -204,25 +182,19 @@ export class Turno {
   }
 
 
-  validarPaciente(paciente) {
-    if (paciente.activo === "false") {
-      throw new PacienteInactivoError();
-    }
+  validarPaciente(paciente, turno) {
+    if (paciente.activo === "false") { throw new PacienteInactivoError(); }
+    if (turno.paciente === paciente) { throw new TurnoPacienteInvalidoError() }
     return `Paciente: ${paciente.nombre} ${paciente.apellido}. Dni: ${paciente.dni}`;
   }
 
-  validarMedicoPaciente(medico, paciente) {
-    if (medico === null && paciente === null) {
-      throw new UsuarioModificadorInvalidoError();
-    }
-
+  validarMedicoPaciente(medico, paciente, turno) {
+    if (medico === null && paciente === null) { throw new UsuarioModificadorInvalidoError(); }
+    if (turno.paciente === paciente) { throw new TurnoPacienteInvalidoError() }
+    if (turno.medico === medico) { throw new TurnoMedicoInvalidoError() }
     let nombre = "";
-    if (medico === null) {
-      nombre = `Paciente: ${paciente.nombre} ${paciente.apellido}. Dni: ${paciente.dni}`
-    }
-    if (paciente === null) {
-      nombre = `Medico: ${medico.nombre} ${medico.apellido}.`
-    }
+    if (medico === null) { nombre = `Paciente: ${paciente.nombre} ${paciente.apellido}. Dni: ${paciente.dni}` }
+    if (paciente === null) { nombre = `Medico: ${medico.nombre} ${medico.apellido}.` }
     return nombre;
   }
 }

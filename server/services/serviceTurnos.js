@@ -2,8 +2,8 @@ import {BadRequestError, ConflictError, NotFoundError} from "../errors/appError.
 import {TurnoRepository} from "../repositories/repositoryTurnos.js";
 import {Turno} from "../domain/turno/turno.js";
 import {EstadoTurnoEnum} from "../domain/turno/estadoTurnoEnum.js";
-import {MedicoService} from "../services/serviceMedicos.js"
-import {PacienteService} from "../services/servicePacientes.js"
+import {MedicoService} from "./serviceMedicos.js"
+import {PacienteService} from "./servicePacientes.js"
 
 export class TurnoService {
   constructor({

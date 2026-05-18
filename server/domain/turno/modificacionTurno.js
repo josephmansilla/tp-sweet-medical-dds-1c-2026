@@ -1,5 +1,5 @@
 import {z} from "zod";
-import {EstadoTurnoEnumValores} from "../turno/estadoTurnoEnum.js";
+import {EstadoTurnoEnumValores} from "./estadoTurnoEnum.js";
 
 
 export const modificacionTurnoSchema = z.object({

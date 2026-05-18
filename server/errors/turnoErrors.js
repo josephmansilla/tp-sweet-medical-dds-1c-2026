@@ -9,6 +9,13 @@ export class TurnoPacienteInvalidoError extends BadRequestError {
   }
 }
 
+export class TurnoMedicoInvalidoError extends BadRequestError {
+  constructor(message = "El turno no pertenece al actores que intenta cancelarlo") {
+    super(message);
+    this.name = "TurnoPacienteInvalidoError";
+  }
+}
+
 // Error cuando se intenta cancelar un turno que no está reservado
 export class TurnoEstadoInvalidoParaCancelacionError extends ConflictError {
   constructor(message = "Solo se puede cancelar un turno que este reservado") {
@@ -24,16 +31,6 @@ export class TurnoEstadoInvalidoParaReservaError extends ConflictError {
     this.name = "TurnoEstadoInvalidoParaReservaError";
   }
 }
-
-// Error cuando hay solapamiento de horarios
-
-// Error cuando un turno se intenta cancelar tarde
-// export class TurnoCancelacionInvalidaError extends BadRequestError {
-//   constructor(message = "El turno solo puede cancelarse con al menos 1 hora de anticipación") {
-//     super(message);
-//     this.name = "TurnoCancelacionInvalidaError";
-//   }
-// }
 
 // Error cuando se intenta confirmar un turno que no está reservado
 export class TurnoEstadoInvalidoParaConfirmacionError extends ConflictError {

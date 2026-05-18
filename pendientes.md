@@ -1,13 +1,8 @@
-ver los tipos de los services de turnos y medicos 
+# testing con claude/ia
 
-testing con claude/ia
+### ver como aceptar los cambios de turnos --> solapamiento de turnos (si pueden verlo ahora)
 
-ver como aceptar los cambios de turnos --> solapamiento de turnos (si pueden verlo ahora)
-
-validar quien es el que está consultando por los turnos de un paciente --> mas adelante
-
-NO ESTÁ MANEJADO LOS DISTINTOS CASOS DE TURNOS PARA SU MODIFICACION
-NI CUANDO SE GENERA
+# Hacer las paginaciones de buscar notificaciones en pacientes y medicos y en el historial del paciente.
 
 FIJARSE QUE ESTEN BIEN LOS CODIGOS DE ESTADO
 

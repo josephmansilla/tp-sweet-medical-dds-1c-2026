@@ -121,6 +121,20 @@ export class MedicoController {
     }
   }
 
+  buscarNotificaciones = async (req, res, next) => {
+    try {
+      const id = this.parsearId(req.params.id)
+      const resultado = this.medicoService.buscarNotificaciones(id)
+
+      return res.status(200).json({
+        status: "success",
+        data: resultado.notificaciones
+      })
+    } catch (error) {
+      return next(error)
+    }
+  }
+
   extraerPaginacion(query) {
     const numeroPagina = query?.page === undefined ? 1 : Number(query.page)
     const limitePorPagina = query?.limit === undefined ? 10 : Number(query.limit)

@@ -54,7 +54,12 @@ export class MedicoService {
 
   buscarNotificaciones(id) {
     const medico = this.obtenerPorId(id);
-    return medico.notificaciones;
+    return medico.verNotificaciones();
+  }
+
+  tieneServicio(id, servicio) {
+    const medico = this.obtenerPorId(id);
+    return medico.poseeServicio(servicio);
   }
 
   obtenerPorId(id) {

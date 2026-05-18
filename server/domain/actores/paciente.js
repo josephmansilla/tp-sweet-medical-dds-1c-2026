@@ -37,4 +37,8 @@ export class Paciente {
   verHistorialTurnos() {
     return this.historialTurnos;
   }
+
+  verNotificaciones() {
+    return this.notificaciones;
+  }
 }

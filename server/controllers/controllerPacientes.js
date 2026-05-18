@@ -25,7 +25,7 @@ export class PacienteController {
 
       return res.status(200).json({
         status: "success",
-        data: resultado.notificaciones,
+        data: resultado,
       })
     } catch (error) {
       return next(error);

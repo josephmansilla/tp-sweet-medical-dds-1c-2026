@@ -128,21 +128,24 @@ export class MedicoController {
 
       return res.status(200).json({
         status: "success",
-        data: resultado.notificaciones
+        data: resultado
       })
     } catch (error) {
       return next(error)
     }
   }
 
-  extraerPaginacion(query) {
-    const numeroPagina = query?.page === undefined ? 1 : Number(query.page)
-    const limitePorPagina = query?.limit === undefined ? 10 : Number(query.limit)
+  tieneServicio = async (req, res, next) => {
+    try {
+      const resultado = this.medicoService.tieneServicio(req.params.id_medico, req.body.servicio)
 
-    this.validarEnteroPositivo(numeroPagina, "page")
-    this.validarEnteroPositivo(limitePorPagina, "limit")
-
-    return {numeroPagina, limitePorPagina}
+      return res.status(200).json({
+        status: "success",
+        data: resultado
+      })
+    } catch (error) {
+      return next(error)
+    }
   }
 
   parsearId(idParam) {

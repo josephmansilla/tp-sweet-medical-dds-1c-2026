@@ -11,12 +11,12 @@ export class PacienteService {
 
   obtenerHistorial(id) {
     const paciente = this.obtenerPorId(id);
-    return paciente.obtenerHistorial();
+    return paciente.verHistorialTurnos();
   }
 
   buscarNotificaciones(id) {
     const paciente = this.obtenerPorId(id);
-    return paciente.notificaciones();
+    return paciente.verNotificaciones();
   }
 
   obtenerPorId(id) {

@@ -35,6 +35,10 @@ router.route("/:medicoId/servicios/:servicioId")
     .delete((req, res, next) => {
       medicoController.eliminarServicio(req, res, next)
     })
+router.route("/:medicoId/servicios/:servicioId")
+    .get((req, res, next) => {
+      medicoController.tieneServicio(req, res, next)
+    })
 
 /* ==== NOTIFICACIONES ==== */
 router.route("/:pacienteId/notificaciones")

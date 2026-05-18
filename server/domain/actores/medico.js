@@ -18,6 +18,10 @@ export const medicoSchema = z.object({
   notificaciones: z.array(notificacionSchema),
 });
 
+export const tieneServicioSchema = z.object({
+  servicio: z.string().min(2).max(100),
+})
+
 export class Medico {
   id;
   nombre;
@@ -38,19 +42,10 @@ export class Medico {
     return new Medico(medicoSchema.parse(data));
   }
 
-  consultarHistorial(paciente) {
-    return paciente.verHistorialTurnos();
+  poseeServicio(servicio) {
+    return this.servicios.find(s => s.nombre === servicio)
   }
-
-  cambiarEstadoTurno(turno, estado) {
-    turno.estado = estado
-  } // marcar como realizado y cancelarTurno
-
-  tieneServicio(servicio) {
-    return this.servicios.find(p => p.nombre === servicio.nombre)
-  }
-
-  proponerModificacionTurno(turno, modificacion) {
-    turno.proponerCambioFecha(modificacion)
+  verNotificaciones() {
+    return this.notificaciones;
   }
 }

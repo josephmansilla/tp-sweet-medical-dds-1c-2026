@@ -2,7 +2,7 @@ import {BadRequestError} from "./appError.js";
 
 export class MedicoNoEsAsignadoError extends BadRequestError {
   constructor() {
-    super("El médico no es asignado a ningún paciente.");
+    super("El médico no es asignado a ningún actores.");
     this.name = "MedicoNoEsAsignadoError";
   }
 }

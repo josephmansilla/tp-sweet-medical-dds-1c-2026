@@ -1,9 +1,9 @@
 import {BadRequestError, ConflictError} from "./appError.js";
 
 
-// Error cuando un turno ya está reservado por otro paciente
+// Error cuando un turno ya está reservado por otro actores
 export class TurnoPacienteInvalidoError extends BadRequestError {
-  constructor(message = "El turno no pertenece al paciente que intenta cancelarlo") {
+  constructor(message = "El turno no pertenece al actores que intenta cancelarlo") {
     super(message);
     this.name = "TurnoPacienteInvalidoError";
   }
@@ -52,7 +52,7 @@ export class TurnoEstadoInvalidoParaRealizacionError extends ConflictError {
 }
 
 export class UsuarioModificadorInvalidoError extends ConflictError {
-  constructor(message = "Solo el paciente o el profesional asignado al turno pueden modificarlo") {
+  constructor(message = "Solo el actores o el profesional asignado al turno pueden modificarlo") {
     super(message);
     this.name = "UsuarioModificadorInvalidoError";
   }

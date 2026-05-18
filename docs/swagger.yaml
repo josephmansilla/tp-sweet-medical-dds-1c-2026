@@ -274,14 +274,14 @@ paths:
                   $ref: '#/components/schemas/Notificacion'
   /sweetmedical/v1/pacientes/{pacienteId}/turnos:
     get:
-      summary: Buscar turnos de un paciente
+      summary: Buscar turnos de un actores
       tags:
         - Pacientes
       parameters:
         - $ref: '#/components/parameters/PacienteId'
       responses:
         '200':
-          description: Turnos del paciente
+          description: Turnos del actores
           content:
             application/json:
               schema:
@@ -886,7 +886,7 @@ Requests:
       url: /sweetmedical/v1/medicos/:medicoId/disponibilidades/:disponibilidadId
   Pacientes:
     GET_Turnos:
-      description: Buscar turnos de un paciente
+      description: Buscar turnos de un actores
       method: GET
       url: /sweetmedical/v1/pacientes/:pacienteId/turnos
   Usuarios:

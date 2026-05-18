@@ -1,7 +1,7 @@
 import * as z from "zod";
 import {EstadoTurnoEnum, EstadoTurnoEnumValores} from "./estadoTurnoEnum.js";
-import {sedeSchema} from "../medico/sede.js";
-import {pacienteSchema} from "../paciente/paciente.js";
+import {sedeSchema} from "../actores/sede/sede.js";
+import {pacienteSchema} from "../actores/paciente.js";
 import {
   TurnoEstadoInvalidoParaCancelacionError,
   TurnoEstadoInvalidoParaRealizacionError,
@@ -9,9 +9,9 @@ import {
   UsuarioModificadorInvalidoError
 } from "../../errors/turnoErrors.js";
 import {ModificacionTurno, modificacionTurnoSchema} from "./modificacionTurno.js"
-import {servicioSchema} from "../medico/servicio.js";
+import {servicioSchema} from "../plan/servicio.js";
 import {PacienteInactivoError} from "../../errors/pacienteErrors.js";
-import { TipoModificacionEnumValores } from "./tipoModificacionEnum.js"
+import {TipoModificacionEnumValores} from "./tipoModificacionEnum.js"
 import {MedicoNoEsAsignadoError} from "../../errors/medicoErrors.js";
 
 export const turnoSchema = z.object({
@@ -76,17 +76,31 @@ export class Turno {
 
   modificar(datosTurno, medico, paciente) {
     const tipoModificacion = datosTurno.tipoModificacion;
-    if (tipoModificacion === "RESERVAR") { this.reservarse(datosTurno.paciente); }
-    if (tipoModificacion === "CANCELAR") { this.cancelarse(datosTurno.medico, datosTurno.paciente); }
-    if (tipoModificacion === "REALIZADO") { this.marcarRealizado(medico); }
-    if (tipoModificacion === "PROPONER_CAMBIO_FECHA") { this.proponerCambioFecha(datosTurno.fechaHora, medico, paciente); }
-    if (tipoModificacion === "ACEPTAR_CAMBIO_FECHA") { this.resolverCambioFecha("ACEPTADO", medico, paciente); }
-    if (tipoModificacion === "RECHAZAR_CAMBIO_FECHA") { this.resolverCambioFecha("RECHAZADO", medico, paciente); }
+    if (tipoModificacion === "RESERVAR") {
+      this.reservarse(datosTurno.paciente);
+    }
+    if (tipoModificacion === "CANCELAR") {
+      this.cancelarse(datosTurno.medico, datosTurno.paciente);
+    }
+    if (tipoModificacion === "REALIZADO") {
+      this.marcarRealizado(medico);
+    }
+    if (tipoModificacion === "PROPONER_CAMBIO_FECHA") {
+      this.proponerCambioFecha(datosTurno.fechaHora, medico, paciente);
+    }
+    if (tipoModificacion === "ACEPTAR_CAMBIO_FECHA") {
+      this.resolverCambioFecha("ACEPTADO", medico, paciente);
+    }
+    if (tipoModificacion === "RECHAZAR_CAMBIO_FECHA") {
+      this.resolverCambioFecha("RECHAZADO", medico, paciente);
+    }
   }
 
   reservarse(paciente) {
     const nombre = this.validarPaciente(paciente)
-    if (this.estado !== EstadoTurnoEnum.DISPONIBLE) { throw new TurnoEstadoInvalidoParaReservaError(); }
+    if (this.estado !== EstadoTurnoEnum.DISPONIBLE) {
+      throw new TurnoEstadoInvalidoParaReservaError();
+    }
 
     this.historial.push(new ModificacionTurno(
         this.id,
@@ -104,7 +118,9 @@ export class Turno {
     if (this.estado === "REALIZADO"
         || (this.estado === "DISPONIBLE" && medico === null)
         || this.estado === "CANCELADO"
-    ) { throw new TurnoEstadoInvalidoParaCancelacionError(); }
+    ) {
+      throw new TurnoEstadoInvalidoParaCancelacionError();
+    }
 
     this.historial.push(new ModificacionTurno(
         this.id,

@@ -1,6 +1,6 @@
 import {MedicoRepository} from "../repositories/repositoryMedicos.js";
 import {BadRequestError, NotFoundError} from "../errors/appError.js";
-import {Medico} from "../domain/medico/medico.js";
+import {Medico} from "../domain/actores/medico.js";
 
 export class MedicoService {
   constructor({

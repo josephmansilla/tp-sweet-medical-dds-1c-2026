@@ -13,7 +13,9 @@ export class TurnoController {
   crearTurno = async (req, res, next) => {
     try {
       const result = crearTurnoSchema.safeParse(req.body);
-      if (!result.success) { return res.status(400).json(result.error); }
+      if (!result.success) {
+        return res.status(400).json(result.error);
+      }
 
       //validacion solapacion turnos
       const turnoCreado = this.turnoService.crear(result.data)
@@ -26,7 +28,9 @@ export class TurnoController {
   modificarTurno = async (req, res, next) => {
     try {
       const result = modificarTurnoSchema.safeParse(req.body);
-      if (!result.success) { return res.status(400).json(result.error); }
+      if (!result.success) {
+        return res.status(400).json(result.error);
+      }
       const turnoActualizado = this.turnoService.modificarTurno(result.data)
       return res.status(200).json({status: "success", data: turnoActualizado});
     } catch (error) {

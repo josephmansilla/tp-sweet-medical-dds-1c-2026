@@ -1,7 +1,7 @@
 import {z} from "zod";
-import {sedeSchema} from "../medico/sede.js";
-import {servicioSchema} from "../medico/servicio.js";
-import {medicoSchema} from "../medico/medico.js";
+import {sedeSchema} from "../actores/sede/sede.js";
+import {servicioSchema} from "../plan/servicio.js";
+import {medicoSchema} from "../actores/medico.js";
 import {EstadoTurnoEnumValores} from "./estadoTurnoEnum.js";
 
 

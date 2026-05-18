@@ -1,7 +1,9 @@
 import {MedicoService} from "../services/serviceMedicos.js";
 import {BadRequestError} from "../errors/appError.js";
-import {disponibilidadHorariaSchema} from "../domain/medico/disponibilidadHoraria.js";
-import {servicioSchema} from "../domain/medico/servicio.js";
+import {
+  disponibilidadHorariaSchema
+} from "../domain/actores/disponbilidad/disponibilidadHoraria.js";
+import {servicioSchema} from "../domain/plan/servicio.js";
 
 export class MedicoController {
   constructor({

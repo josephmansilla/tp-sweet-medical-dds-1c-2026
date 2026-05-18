@@ -1,6 +1,6 @@
 import {z} from "zod"
 import {DiaSemanaEnumValores} from "./diaSemanaEnum.js";
-import {sedeSchema} from "./sede.js";
+import {sedeSchema} from "../sede/sede.js";
 
 export const disponibilidadHorariaSchema = z.object({
   id: z.number(),

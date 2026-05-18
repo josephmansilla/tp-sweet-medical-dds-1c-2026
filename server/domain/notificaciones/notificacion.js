@@ -1,5 +1,4 @@
 import {z} from "zod";
-import {usuarioSchema} from "../usuario/usuario.js";
 
 export const notificacionSchema = z.object({
   id: z.number(),

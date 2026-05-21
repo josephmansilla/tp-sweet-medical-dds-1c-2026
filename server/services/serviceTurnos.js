@@ -110,7 +110,7 @@ export class TurnoService {
         medico = null
       }
     }
-    turno.modificar(datosTurno, medico, paciente);
+    turno.actualizarEstado(datosTurno, medico, paciente);
 
     return turno;
   }

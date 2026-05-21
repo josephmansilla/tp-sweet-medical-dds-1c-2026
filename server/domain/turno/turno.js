@@ -35,7 +35,7 @@ export class Turno {
   }
 
   calcularCosto(plan) {
-    return this.servicios.sum(s => plan.calcularCopago(s));
+    return this.servicios.reduce((total, s) => total + plan.calcularCopago(s), 0);
   }
 
   actualizarEstado(datosTurno, medico, paciente) {
@@ -49,14 +49,14 @@ export class Turno {
   }
 
   reservarse(paciente) {
-    const nombre = this.validarPaciente(paciente)
+    const nombre = this.validarPaciente(paciente, this)
     if (this.estado !== EstadoTurnoEnum.DISPONIBLE
     && this.eliminado !== true) { throw new TurnoEstadoInvalidoParaReservaError(); }
 
     const motivoReservacion = "Agendar turno";
     this.historial.push(new ModificacionTurno(
       this.id,
-      this.paciente.id,
+      paciente.id,
       EstadoTurnoEnum.RESERVADO.nombre,
       this.estado,
       new Date(Date.now()),
@@ -68,10 +68,10 @@ export class Turno {
   }
 
   cancelarse(medico, paciente) {
-    let nombre = this.validarMedicoPaciente(medico, paciente);
-    if (this.estado === "REALIZADO"
-      || (this.estado === "DISPONIBLE" && medico === null)
-      || this.estado === "CANCELADO"
+    let nombre = this.validarMedicoPaciente(medico, paciente, this);
+    if (this.estado === EstadoTurnoEnum.REALIZADO
+      || (this.estado === EstadoTurnoEnum.DISPONIBLE && medico === null)
+      || this.estado === EstadoTurnoEnum.CANCELADO
     ) { throw new TurnoEstadoInvalidoParaCancelacionError(); }
 
     const motivoCancelado = "No se puede asistir al turno";
@@ -89,7 +89,7 @@ export class Turno {
   }
 
   marcarRealizado(medico) {
-    if (this.estado !== EstadoTurnoEnum.CONFIRMADO.nombre) { throw new TurnoEstadoInvalidoParaRealizacionError(); }
+    if (this.estado !== EstadoTurnoEnum.CONFIRMADO) { throw new TurnoEstadoInvalidoParaRealizacionError(); }
     if (medico.id !== this.id_medico) { throw new MedicoNoEsAsignadoError(); }
 
     const motivoRealizado = "El turno ha finalizado";
@@ -106,7 +106,7 @@ export class Turno {
   }
 
   proponerCambioFecha(fecha, medico, paciente) {
-    let nombre = this.validarMedicoPaciente(medico, paciente);
+    let nombre = this.validarMedicoPaciente(medico, paciente, this);
     if (this.estado === "REALIZADO"
       || (this.estado === "DISPONIBLE" && medico === null)
       || this.estado === "CANCELADO"
@@ -126,7 +126,7 @@ export class Turno {
   }
 
   resolverCambioFecha(resolucion, medico, paciente) {
-    let nombre = this.validarMedicoPaciente(medico, paciente);
+    let nombre = this.validarMedicoPaciente(medico, paciente, this);
     if (this.estado === "PENDIENTE_CONFIRMACION") { throw new TurnoEstadoInvalidoParaCancelacionError(); }
 
     const motivoAceptado = "Ambos están de acuerdo con el cambio";
@@ -159,14 +159,15 @@ export class Turno {
   }
 
   validarPaciente(paciente, turno) {
-    if (paciente.activo === "false") { throw new PacienteInactivoError(); }
-    if (turno.paciente === paciente) { throw new TurnoPacienteInvalidoError() }
+    if (paciente === null) { throw new UsuarioModificadorInvalidoError(); }
+    if (!paciente.activo) { throw new PacienteInactivoError(); }
+    if (turno.paciente) { throw new TurnoPacienteInvalidoError() }
     return `Paciente: ${paciente.nombre} ${paciente.apellido}. Dni: ${paciente.dni}`;
   }
 
   validarMedicoPaciente(medico, paciente, turno) {
     if (medico === null && paciente === null) { throw new UsuarioModificadorInvalidoError(); }
-    if (turno.paciente === paciente) { throw new TurnoPacienteInvalidoError() }
+    if (turno.paciente !== paciente) { throw new TurnoPacienteInvalidoError() }
     if (turno.medico === medico) { throw new TurnoMedicoInvalidoError() }
     let nombre = "";
     if (medico === null) { nombre = `Paciente: ${paciente.nombre} ${paciente.apellido}. Dni: ${paciente.dni}` }

@@ -1,5 +1,6 @@
 import {planSchema} from "../../schemas/zod/planSchema.js";
 import {isNil} from "lodash-es";
+import {NivelCoberturaEnum} from "../enums/nivelCoberturaEnum.js";
 
 export class Plan {
   id;
@@ -15,19 +16,26 @@ export class Plan {
   }
 
   obtenerCobertura(servicio) {
-    return this.coberturas.find(c => c.cubreA() === servicio).coberturaDada();
+    return this.coberturas.find(c => c.cubreA() === servicio);
   }
 
   calcularCopago(servicio) {
-    const nivelCobertura = this.obtenerCobertura(servicio);
-    if (nivelCobertura.nombre === "TOTAL") {
-      return 0;
-    } else if (!nivelCobertura) {
+    const cobertura = this.obtenerCobertura(servicio);
+    const nivelCobertura = cobertura?.coberturaDada();
+
+    if (isNil(nivelCobertura)
+        || NivelCoberturaEnum.NO_CUBIERTA === nivelCobertura
+        || cobertura === undefined) {
       return servicio.costo();
-    } else if (servicio.porcentajeCubierto()) {
-      return servicio.costo() * (1 - servicio.porcentajeCubierto());
-    } else if (servicio.tarifaCubierto()) {
-      return Math.max(servicio.costo() - servicio.tarifaCubierto(), 0);
+    }
+    else if (nivelCobertura === NivelCoberturaEnum.TOTAL) {
+      return 0;
+    }
+    else if (!isNil(cobertura.porcentajeCubierto())) {
+      return Math.round(servicio.costo() * (1 - cobertura.porcentajeCubierto()));
+    }
+    else if (!isNil(cobertura.tarifaCubierto())) {
+      return Math.max(servicio.costo() - cobertura.tarifaCubierto(), 0);
     }
   }
 }

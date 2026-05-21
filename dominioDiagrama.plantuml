@@ -1,19 +1,34 @@
 @startuml Dominio-Sweet-Medical
+class Usuario {
+  - id: Number
+  - notificaciones: List<Notificacion>
+}
+
 class Medico {
   - id: Number
+  - usuario: Usuario
   - nombre: String
   - apellido: String
   - matricula: String
   - servicios: List<Servicio>
+  - espacioEnAgenda: List<EspacioEnAgenda>
   - sedes: List<Sede>
   - disponibilidades: List<DisponibilidadHoraria>
   - activo: Boolean
   - turnos: List<Turno>
-  - notificaciones: List<Notificacion>
 
   + poseeServicio(servicio: String): Servicio
   + verNotificaciones(): List<Notificacion>
+  + generarEspaciosEnAgenda(): void
+  + actualizarDisponibilidades(bloqueHorario: DisponibilidadHoraria): void
+  + buscarEspaciosEnAgenda(filtrosDeBusqueda: ???): void
 }
+class EspacioEnAgenda {
+    - fechaHora: ISO_DateTime,
+    - sede: Sede
+    - ocupado: Boolean
+}
+
 
 class DisponibilidadHoraria {
   - id: Number
@@ -40,6 +55,7 @@ class Direccion {
 
 class Paciente {
   - id: Number
+  - usuario: Usuario
   - nombre: String
   - apellido: String
   - dni: String
@@ -47,7 +63,6 @@ class Paciente {
   - activo: Boolean
   - plan: Plan
   - historialTurnos: List<ModificacionTurno>
-  - notificaciones: List<Notificacion>
 
   + verHistorialTurnos(): List<ModificacionTurno>
   + verNotificaciones(): List<Notificacion>
@@ -64,6 +79,9 @@ class Plan {
   - id: Number
   - nombre: String
   - coberturas: List<CoberturaEspecialidad>
+
+  + obtenerCobertura(servicio: Servicio): NivelCoberturaEnum
+  + calcularCopago(servicio: Servicio): Number
 }
 
 class CoberturaEspecialidad {
@@ -72,13 +90,15 @@ class CoberturaEspecialidad {
   - servicio: Servicio
   - porcentaje: Float32
   - tarifaFija: Float32
+  + porcentajeCubierto(): Float32
+  + tarifaCubierto(): Float32
 }
 
 class Servicio {
   - id: Number
   - nombre: String
   - descripcion: String
-  - tipo: TipoServicioEnum
+  - tipoServicio: TipoServicioEnum
   - duracionEnMinutos: Number
   - costoConsulta: Float32
 }
@@ -97,20 +117,22 @@ class Turno {
   - costo: Number
   - eliminado: Boolean
 
-  + modificar(datosTurno, medico, paciente): void
-  + reservarse(paciente: Paciente): void
-  + cancelarse(medico: Medico, paciente: Paciente): void
-  + marcarRealizado(medico: Medico): void
-  + proponerCambioFecha(fecha: ISO_DateTime, medico: Medico, paciente: Paciente): void
-  + resolverCambioFecha(resolucion: String, medico: Medico, paciente: Paciente): void
-  + validarPaciente(paciente: Paciente): String
-  + validarMedicoPaciente(medico: Medico, paciente: Paciente): String
+  + calcularCosto(plan: Plan): Number
+  + actualizarEstado(datosTurno: Object, medico: Medico, paciente: Paciente): void
+  '+ reservarse(paciente: Paciente): void
+  '+ cancelarse(medico: Medico, paciente: Paciente): void
+  '+ marcarRealizado(medico: Medico): void
+  '+ proponerCambioFecha(fecha: ISO_DateTime, medico: Medico, paciente: Paciente): void
+  '+ resolverCambioFecha(resolucion: String, medico: Medico, paciente: Paciente): void
+  '+ validarPaciente(paciente: Paciente, turno: Turno): String
+  '+ validarMedicoPaciente(medico: Medico, paciente: Paciente, turno: Turno): String
 }
 
 class ModificacionTurno {
   - turnoID: Number
   - pacienteID: Number
   - estadoAnterior: EstadoTurnoEnum
+  - estadoNuevo: EstadoTurnoEnum
   - fechaModificacion: ISO_DateTime
   - motivo: String
   - modificadoPor: String
@@ -176,19 +198,25 @@ enum TipoServicioEnum {
   PRACTICA
 }
 
+Usuario --> "*" Notificacion
+
+Medico --> Usuario
 Medico -> "*" DisponibilidadHoraria
 Medico ---> "*" Servicio
 Medico ---> "*" Sede
 Medico ---> "*" Turno
-Medico ---> "*" Notificacion
+Medico -> EspacioEnAgenda
 
 DisponibilidadHoraria -> DiaSemanaEnum
 DisponibilidadHoraria -> Sede
+
+Sede <- EspacioEnAgenda
 Sede --> Direccion
 
+Paciente --> Usuario
 Paciente --> Plan
 Paciente ---> "*" ModificacionTurno
-Paciente ---> "*" Notificacion
+
 ObraSocial ---> "*" Plan
 Plan ---> "*" CoberturaEspecialidad
 CoberturaEspecialidad ---> Servicio

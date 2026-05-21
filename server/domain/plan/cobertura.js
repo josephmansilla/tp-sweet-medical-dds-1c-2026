@@ -7,7 +7,6 @@ export class CoberturaEspecialidad {
   servicio;
   porcentaje;
   tarifaFija;
-  // TODO: agregar logica de porcentajes o tarifa fija
 
   constructor(props) {
     Object.assign(this, props);
@@ -15,6 +14,20 @@ export class CoberturaEspecialidad {
 
   static from(data) {
     return new CoberturaEspecialidad(coberturaServicioSchema.parse(data));
+  }
+
+  cubreA() {
+    return this.servicio;
+  }
+  coberturaDada() {
+    return this.nivelCobertura;
+  }
+
+  porcentajeCubierto() {
+    return this.porcentaje;
+  }
+  tarifaCubierto() {
+    return this.tarifaFija;
   }
 }
 

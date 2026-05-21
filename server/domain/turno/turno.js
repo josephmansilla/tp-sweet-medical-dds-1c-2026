@@ -34,7 +34,11 @@ export class Turno {
     return new Turno(turnoSchema.parse(data));
   }
 
-  modificar(datosTurno, medico, paciente) {
+  calcularCosto(plan) {
+    return this.servicios.sum(s => plan.calcularCopago(s));
+  }
+
+  actualizarEstado(datosTurno, medico, paciente) {
     const tipoModificacion = datosTurno.tipoModificacionEnum;
     if (tipoModificacion === "RESERVAR") { this.reservarse(datosTurno.paciente); }
     if (tipoModificacion === "CANCELAR") { this.cancelarse(datosTurno.medico, datosTurno.paciente); }
@@ -46,15 +50,18 @@ export class Turno {
 
   reservarse(paciente) {
     const nombre = this.validarPaciente(paciente)
-    if (this.estado !== EstadoTurnoEnum.DISPONIBLE) { throw new TurnoEstadoInvalidoParaReservaError(); }
+    if (this.estado !== EstadoTurnoEnum.DISPONIBLE
+    && this.eliminado !== true) { throw new TurnoEstadoInvalidoParaReservaError(); }
 
+    const motivoReservacion = "Agendar turno";
     this.historial.push(new ModificacionTurno(
       this.id,
       this.paciente.id,
+      EstadoTurnoEnum.RESERVADO.nombre,
       this.estado,
       new Date(Date.now()),
-      EstadoTurnoEnum.RESERVADO.nombre,
-      nombre
+      motivoReservacion,
+      nombre,
     ))
     this.paciente = paciente;
     this.estado = EstadoTurnoEnum.RESERVADO;
@@ -67,13 +74,15 @@ export class Turno {
       || this.estado === "CANCELADO"
     ) { throw new TurnoEstadoInvalidoParaCancelacionError(); }
 
+    const motivoCancelado = "No se puede asistir al turno";
     this.historial.push(new ModificacionTurno(
       this.id,
       this.paciente.id,
+      EstadoTurnoEnum.CANCELADO.nombre,
       this.estado,
       new Date(Date.now()),
-      EstadoTurnoEnum.CANCELADO.nombre,
-      nombre
+      motivoCancelado,
+      nombre,
     ))
     this.paciente = null;
     this.estado = EstadoTurnoEnum.DISPONIBLE;
@@ -83,12 +92,14 @@ export class Turno {
     if (this.estado !== EstadoTurnoEnum.CONFIRMADO.nombre) { throw new TurnoEstadoInvalidoParaRealizacionError(); }
     if (medico.id !== this.id_medico) { throw new MedicoNoEsAsignadoError(); }
 
+    const motivoRealizado = "El turno ha finalizado";
     this.historial.push(new ModificacionTurno(
       this.id,
       null,
       this.estado,
       new Date(Date.now()),
       EstadoTurnoEnum.CANCELADO.nombre,
+      motivoRealizado,
       `Medico: ${medico.nombre} ${medico.apellido}.`
     ))
     this.estado = EstadoTurnoEnum.REALIZADO
@@ -101,12 +112,13 @@ export class Turno {
       || this.estado === "CANCELADO"
     ) { throw new TurnoEstadoInvalidoParaCancelacionError(); }
 
+    const motivoPropuesta = "Propuesta cambio de fecha del turno";
     this.historial.push(new ModificacionTurno(
       this.id,
       this.paciente.id,
       this.estado,
       new Date(Date.now()),
-      "Propuesta cambio de fecha del turno",
+      motivoPropuesta,
       nombre
     ))
     this.estado = EstadoTurnoEnum.PENDIENTE_CONFIRMACION;
@@ -117,6 +129,7 @@ export class Turno {
     let nombre = this.validarMedicoPaciente(medico, paciente);
     if (this.estado === "PENDIENTE_CONFIRMACION") { throw new TurnoEstadoInvalidoParaCancelacionError(); }
 
+    const motivoAceptado = "Ambos están de acuerdo con el cambio";
     if (resolucion === "ACEPTADO") {
       this.historial.push(new ModificacionTurno(
         this.id,
@@ -124,10 +137,12 @@ export class Turno {
         this.estado,
         new Date(Date.now()),
         EstadoTurnoEnum.CONFIRMADO.nombre,
+        motivoAceptado,
         nombre
       ))
       this.estado = EstadoTurnoEnum.CONFIRMADO;
     }
+    const motivoRechazado = "Una parte no está de acuerdo con el cambio";
     if (resolucion === "RECHAZADO") {
       this.historial.push(new ModificacionTurno(
         this.id,
@@ -135,12 +150,13 @@ export class Turno {
         this.estado,
         new Date(Date.now()),
         EstadoTurnoEnum.CANCELADO.nombre,
+        motivoRechazado,
         nombre
       ))
-      this.estado = EstadoTurnoEnum.CANCELADO;
+      this.paciente = null;
+      this.estado = EstadoTurnoEnum.DISPONIBLE;
     }
   }
-
 
   validarPaciente(paciente, turno) {
     if (paciente.activo === "false") { throw new PacienteInactivoError(); }

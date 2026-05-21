@@ -5,7 +5,7 @@ export class Servicio {
   id;
   nombre;
   descripcion;
-  tipo;
+  tipoServicio;
   duracionEnMinutos;
   costoConsulta;
 
@@ -15,5 +15,9 @@ export class Servicio {
 
   static from(data) {
     return new Servicio(servicioSchema.parse(data));
+  }
+
+  costo() {
+    return this.costoConsulta;
   }
 }

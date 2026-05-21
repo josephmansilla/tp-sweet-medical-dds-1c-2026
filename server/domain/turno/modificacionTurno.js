@@ -4,6 +4,7 @@ export class ModificacionTurno {
   turnoID;
   pacienteID;
   estadoAnterior;
+  estadoNuevo;
   fechaModificacion;
   motivo;
   modificadoPor;

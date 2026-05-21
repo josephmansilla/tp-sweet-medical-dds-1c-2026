@@ -2,15 +2,16 @@ import {medicoSchema} from "../../schemas/zod/medicoSchema.js";
 
 export class Medico {
   id;
+  usuario;
   nombre;
   apellido;
   matricula;
   servicios = [];
+  espacioEnAgenda = []
   sedes = [];
   disponibilidades = [];
   activo;
   turnos = [];
-  notificaciones = [];
 
   constructor(props) {
     Object.assign(this, props);
@@ -24,6 +25,15 @@ export class Medico {
     return this.servicios.find(s => s.nombre === servicio)
   }
   verNotificaciones() {
-    return this.notificaciones;
+    return this.usuario.verNotificaciones;
+  }
+  generarEspaciosEnAgenda() {
+
+  }
+  actualizarDisponibilidades(bloqueHorario) {
+
+  }
+  buscarEspaciosEnAgenda(filtrosDeBusqueda) {
+
   }
 }

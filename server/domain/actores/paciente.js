@@ -2,6 +2,7 @@ import {pacienteSchema} from "../../schemas/zod/pacienteSchema.js";
 
 export class Paciente {
   id;
+  usuario;
   nombre;
   apellido;
   dni;
@@ -9,7 +10,6 @@ export class Paciente {
   activo;
   plan;
   historialTurnos = [];
-  notificaciones = [];
 
   constructor(props) {
     Object.assign(this, props);
@@ -24,6 +24,6 @@ export class Paciente {
   }
 
   verNotificaciones() {
-    return this.notificaciones;
+    return this.usuario.verNotificaciones;
   }
 }

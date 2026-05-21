@@ -31,4 +31,4 @@ NivelCoberturaEnum.NO_CUBIERTA =
     new NivelCoberturaEnum("NO_CUBIERTA", 2)
 
 export const NivelCoberturaEnumValores =
-    NivelCoberturaEnum.values().map((e) => e.nombre)
+    NivelCoberturaEnum.values().map((e) => e.nombre())

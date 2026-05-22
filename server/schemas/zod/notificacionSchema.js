@@ -9,5 +9,5 @@ export const notificacionSchema = z.object({
 });
 // verificar que sea estado y q no sea leida
 export const modificarNotificacionSchema = z.object({
-  estado: z.boolean(),
+  leida: z.boolean(),
 });

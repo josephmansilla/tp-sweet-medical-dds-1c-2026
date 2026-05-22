@@ -7,6 +7,9 @@ export class MedicoRepository {
     this.nextId = 1
   }
 
+  obtenerTodos() {
+    return Object.values(this.medicos).filter((medico) => !medico.eliminado)
+  }
 
   obtenerPorId(id, {incluirEliminados = false} = {}) {
     this.validarId(id)

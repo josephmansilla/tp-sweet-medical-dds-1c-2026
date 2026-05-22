@@ -9,6 +9,10 @@ export class PacienteService {
     this.pacienteRepository = pacienteRepository;
   }
 
+  obtenerTodos() {
+    return this.pacienteRepository.obtenerTodos()
+  }
+
   obtenerHistorial(id) {
     const paciente = this.obtenerPorId(id);
     return paciente.verHistorialTurnos();

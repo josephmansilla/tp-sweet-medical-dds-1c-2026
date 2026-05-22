@@ -18,6 +18,7 @@ export class Notificacion {
 
   marcarComoLeida() {
     this.leida = true;
+    this.horaLeida = new Date().toISOString();
   }
 
   notificar() {

@@ -1,6 +1,6 @@
 # testing con claude/ia
 
-### implementar periocidad y agendadeturnos
+### implementar periocidad y agendadeturnos --> revisar
 ### manejar correctamente notificaciones por endpoints
 ### agregar más tests
 ### hacer query params para las notificaciones de usuario/pacientes/medicos

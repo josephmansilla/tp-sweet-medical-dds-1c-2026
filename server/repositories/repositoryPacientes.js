@@ -7,6 +7,10 @@ export class PacienteRepository {
     this.nextId = 1
   }
 
+  obtenerTodos() {
+    return Object.values(this.pacientes).filter((paciente) => paciente.activo)
+  }
+
   guardar(paciente) {
     this.validarPaciente(paciente)
 

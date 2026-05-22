@@ -9,6 +9,10 @@ export class MedicoService {
     this.medicoRepository = medicoRepository;
   }
 
+  obtenerTodos() {
+    return this.medicoRepository.obtenerTodos()
+  }
+
   obtenerDisponibilidad(id) {
     const medico = this.obtenerPorId(id);
     return medico.disponibilidades;

@@ -24,7 +24,7 @@ class Medico {
   + buscarEspaciosEnAgenda(filtrosDeBusqueda: ???): void
 }
 class EspacioEnAgenda {
-    - fechaHora: ISO_DateTime,
+    - fechaHora: ISO_DateTime
     - sede: Sede
     - ocupado: Boolean
 }
@@ -33,8 +33,8 @@ class EspacioEnAgenda {
 class DisponibilidadHoraria {
   - id: Number
   - diaSemana: DiaSemanaEnum
-  - horaDesde: ISO_Time
-  - horaHasta: ISO_Time
+  - horaDesde: ISO_DateTime
+  - horaHasta: ISO_DateTime
   - sede: Sede
 }
 
@@ -88,10 +88,10 @@ class CoberturaEspecialidad {
   - id: Number
   - nivelCobertura: NivelCoberturaEnum
   - servicio: Servicio
-  - porcentaje: Float32
-  - tarifaFija: Float32
-  + porcentajeCubierto(): Float32
-  + tarifaCubierto(): Float32
+  - porcentaje: Number
+  - tarifaFija: Number
+  + porcentajeCubierto(): Number
+  + tarifaCubierto(): Number
 }
 
 class Servicio {
@@ -100,7 +100,7 @@ class Servicio {
   - descripcion: String
   - tipoServicio: TipoServicioEnum
   - duracionEnMinutos: Number
-  - costoConsulta: Float32
+  - costoConsulta: Number
 }
 
 class Turno {

@@ -1,7 +1,7 @@
 import { MedicoService } from "../services/serviceMedicos.js";
 import { BadRequestError } from "../errors/appError.js";
-import { disponibilidadHorariaSchema } from "../schemas/zod/disponibilidadHorarioSchema.js";
-import { servicioSchema } from "../schemas/zod/servicioSchema.js";
+import { disponibilidadHorariaSchema } from "../schemas/disponibilidadHorarioSchema.js";
+import { servicioSchema } from "../schemas/servicioSchema.js";
 
 export class MedicoController {
   constructor({

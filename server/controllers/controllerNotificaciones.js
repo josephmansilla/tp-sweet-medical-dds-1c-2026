@@ -1,6 +1,6 @@
 import { NotificacionService } from "../services/serviceNotificacion.js";
 import { BadRequestError } from "../errors/appError.js";
-import { modificarNotificacionSchema } from "../schemas/zod/notificacionSchema.js";
+import { modificarNotificacionSchema } from "../schemas/notificacionSchema.js";
 
 export class NotificacionController {
   constructor({

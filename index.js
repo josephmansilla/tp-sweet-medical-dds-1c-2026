@@ -1,13 +1,10 @@
 import express from 'express';
+import { MongoDBClient } from "./config/database.js"
 
 const app = express();
-const port = process.env.PORT;
+const PORT = process.env.PORT;
 const host = 'localhost';
 
-app.get("/healthCheck", (req, res) => {
-  res.status(200).json({mensaje: "Todo marcha bien!"});
-});
-
-app.listen(port, host, () => {
-  console.log(`Servidor corriendo en http://${host}:${port}`);
+app.listen(PORT, host, () => {
+  console.log(`Servidor corriendo en http://${host}:${PORT}`);
 });

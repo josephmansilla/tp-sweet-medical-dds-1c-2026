@@ -12,3 +12,4 @@
 - [Pre-entrega - Corrección](https://docs.google.com/document/d/10Sg5O2SOA_ia2qxbkgNkmECnukEzOUEB9ufHBG3eMuA/)
 - [Entrega 1](https://docs.google.com/document/d/14NseYDiks7dx9kz4Cwc1eqwDq4ksAR_NouxCfkVq_EQ/)
 - [Entrega 1 - Corrección](https://docs.google.com/document/d/1TiQk5HYYXyjH9tkHNuDGv81n01kEpn_BXvdtnhX4VC8/edit?usp=sharing)
+- [Entrega 2](https://docs.google.com/document/d/18Jbmdm0Fr4-ADFsomWHBmBK-YplIsifXviC2f9QSbds/edit?usp=sharing)

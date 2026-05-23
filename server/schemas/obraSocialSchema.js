@@ -1,4 +1,4 @@
-import {planSchema} from "../../domain/plan/plan.js";
+import {planSchema} from "./planSchema.js";
 import {z} from "zod";
 
 export const obraSocialSchema = z.object({

@@ -3,7 +3,6 @@ import { modificacionTurnoSchema } from "./modificacionTurnoSchema.js";
 import { planSchema } from "./planSchema.js";
 import {usuarioSchema} from "./usuarioSchema.js";
 
-
 export const pacienteSchema = z.object({
   id: z.number(),
   usuario: usuarioSchema,

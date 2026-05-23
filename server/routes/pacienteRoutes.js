@@ -10,5 +10,9 @@ router.route("/:pacienteId/turnos")
       pacienteController.buscarTurnos(req, res, next)
     })
 
+router.route("/:pacienteId/notificaciones")
+    .get((req, res, next) => {
+      pacienteController.buscarNotificaciones(req, res, next)
+    })
 
 export default router

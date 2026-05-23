@@ -1,10 +1,14 @@
 import {BadRequestError, NotFoundError, UnprocessableEntityError} from "../errors/appError.js";
-import {Paciente} from "../domain/paciente/paciente.js";
+import {Paciente} from "../domain/actores/paciente.js";
 
 export class PacienteRepository {
   constructor() {
     this.pacientes = {}
     this.nextId = 1
+  }
+
+  obtenerTodos() {
+    return Object.values(this.pacientes).filter((paciente) => paciente.activo)
   }
 
   guardar(paciente) {
@@ -56,7 +60,7 @@ export class PacienteRepository {
 
   validarPaciente(paciente) {
     if (!(paciente instanceof Paciente)) {
-      throw new UnprocessableEntityError("El paciente es inválido")
+      throw new UnprocessableEntityError("El actores es inválido")
     }
   }
 

@@ -1,5 +1,5 @@
 import {BadRequestError, UnprocessableEntityError} from "../errors/appError.js";
-import {Medico} from "../domain/medico/medico.js";
+import {Medico} from "../domain/actores/medico.js";
 
 export class MedicoRepository {
   constructor() {
@@ -7,6 +7,9 @@ export class MedicoRepository {
     this.nextId = 1
   }
 
+  obtenerTodos() {
+    return Object.values(this.medicos).filter((medico) => !medico.eliminado)
+  }
 
   obtenerPorId(id, {incluirEliminados = false} = {}) {
     this.validarId(id)

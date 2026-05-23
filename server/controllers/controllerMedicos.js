@@ -1,12 +1,12 @@
-import {MedicoService} from "../services/serviceMedicos.js";
-import {BadRequestError} from "../errors/appError.js";
-import {disponibilidadHorariaSchema} from "../domain/medico/disponibilidadHoraria.js";
-import {servicioSchema} from "../domain/medico/servicio.js";
+import { MedicoService } from "../services/serviceMedicos.js";
+import { BadRequestError } from "../errors/appError.js";
+import { disponibilidadHorariaSchema } from "../schemas/zod/disponibilidadHorarioSchema.js";
+import { servicioSchema } from "../schemas/zod/servicioSchema.js";
 
 export class MedicoController {
   constructor({
-                medicoService = new MedicoService(),
-              } = {}) {
+    medicoService = new MedicoService(),
+  } = {}) {
     this.medicoService = medicoService;
   }
 
@@ -15,7 +15,7 @@ export class MedicoController {
     try {
       const id = this.parsearId(req.params.medicoId)
       const disponibilidad = this.medicoService.obtenerDisponibilidad(id)
-      return res.status(200).json({status: "success", data: disponibilidad})
+      return res.status(200).json({ status: "success", data: disponibilidad })
     } catch (error) {
       return next(error)
     }
@@ -32,7 +32,7 @@ export class MedicoController {
       }
 
       const disponibilidades = this.medicoService.modificarDisponibilidad(medicoId, disponibilidadId, result.data)
-      return res.status(200).json({status: "success", data: disponibilidades})
+      return res.status(200).json({ status: "success", data: disponibilidades })
     } catch (error) {
       return next(error)
     }
@@ -48,7 +48,7 @@ export class MedicoController {
       }
 
       const disponibilidades = this.medicoService.agregarDisponibilidad(id, result.data)
-      return res.status(200).json({status: "success", data: disponibilidades})
+      return res.status(200).json({ status: "success", data: disponibilidades })
     } catch (error) {
       return next(error)
     }
@@ -64,7 +64,7 @@ export class MedicoController {
       }
 
       const restantes = this.medicoService.eliminarDisponibilidad(id, result.data)
-      return res.status(200).json({status: "success", data: restantes})
+      return res.status(200).json({ status: "success", data: restantes })
     } catch (error) {
       return next(error)
     }
@@ -80,7 +80,7 @@ export class MedicoController {
       }
 
       const servicios = this.medicoService.agregarServicio(id, result.data)
-      return res.status(200).json({status: "success", data: servicios})
+      return res.status(200).json({ status: "success", data: servicios })
     } catch (error) {
       return next(error)
     }
@@ -97,7 +97,7 @@ export class MedicoController {
       }
 
       const servicios = this.medicoService.actualizarServicio(id, result.data)
-      return res.status(200).json({status: "success", data: servicios})
+      return res.status(200).json({ status: "success", data: servicios })
     } catch (error) {
       return next(error)
     }
@@ -113,20 +113,37 @@ export class MedicoController {
       }
 
       const restantes = this.medicoService.eliminarServicio(id, result.data)
-      return res.status(200).json({status: "success", data: restantes})
+      return res.status(200).json({ status: "success", data: restantes })
     } catch (error) {
       return next(error)
     }
   }
 
-  extraerPaginacion(query) {
-    const numeroPagina = query?.page === undefined ? 1 : Number(query.page)
-    const limitePorPagina = query?.limit === undefined ? 10 : Number(query.limit)
+  buscarNotificaciones = async (req, res, next) => {
+    try {
+      const id = this.parsearId(req.params.id)
+      const resultado = this.medicoService.buscarNotificaciones(id)
 
-    this.validarEnteroPositivo(numeroPagina, "page")
-    this.validarEnteroPositivo(limitePorPagina, "limit")
+      return res.status(200).json({
+        status: "success",
+        data: resultado
+      })
+    } catch (error) {
+      return next(error)
+    }
+  }
 
-    return {numeroPagina, limitePorPagina}
+  tieneServicio = async (req, res, next) => {
+    try {
+      const resultado = this.medicoService.tieneServicio(req.params.id_medico, req.body.servicio)
+
+      return res.status(200).json({
+        status: "success",
+        data: resultado
+      })
+    } catch (error) {
+      return next(error)
+    }
   }
 
   parsearId(idParam) {

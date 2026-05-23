@@ -1,40 +1,34 @@
 @startuml Dominio-Sweet-Medical
 class Usuario {
   - id: Number
-  - nombreUsuario: String
-  - email: String
-  - contrasenia: String
-  - telefono: Number
-  - rol: Rol
-}
-
-class Rol {
-  - id: Number
-  - rol: RolEnum
-  - permisos: List<Permiso>
-}
-
-class Permiso {
-  - id: Number
-  - nombre: String
+  - notificaciones: List<Notificacion>
 }
 
 class Medico {
   - id: Number
+  - usuario: Usuario
   - nombre: String
   - apellido: String
   - matricula: String
   - servicios: List<Servicio>
+  - espacioEnAgenda: List<EspacioEnAgenda>
   - sedes: List<Sede>
   - disponibilidades: List<DisponibilidadHoraria>
   - activo: Boolean
   - turnos: List<Turno>
 
-  + consultarHistorial(Paciente paciente): List<ModificacionTurno>
-  + cambiarEstadoTurno(Turno turno, EstadoTurnoEnum estado): void
-  + tieneServicio(Servicio servicio): Boolean
-  + proponerModificacionTurno(Turno turno, Date modificacion): void
+  + poseeServicio(servicio: String): Servicio
+  + verNotificaciones(): List<Notificacion>
+  + generarEspaciosEnAgenda(): void
+  + actualizarDisponibilidades(bloqueHorario: DisponibilidadHoraria): void
+  + buscarEspaciosEnAgenda(filtrosDeBusqueda: ???): void
 }
+class EspacioEnAgenda {
+    - fechaHora: ISO_DateTime,
+    - sede: Sede
+    - ocupado: Boolean
+}
+
 
 class DisponibilidadHoraria {
   - id: Number
@@ -61,6 +55,7 @@ class Direccion {
 
 class Paciente {
   - id: Number
+  - usuario: Usuario
   - nombre: String
   - apellido: String
   - dni: String
@@ -69,10 +64,8 @@ class Paciente {
   - plan: Plan
   - historialTurnos: List<ModificacionTurno>
 
-  + reservarTurno(Turno turno): void
-  + cancelarTurno(Turno turno): void
   + verHistorialTurnos(): List<ModificacionTurno>
-  + buscarTurno(BusquedaTurno busqueda): List<Turno>
+  + verNotificaciones(): List<Notificacion>
 }
 
 class ObraSocial {
@@ -85,22 +78,27 @@ class ObraSocial {
 class Plan {
   - id: Number
   - nombre: String
-  - coberturas: List<Cobertura>
+  - coberturas: List<CoberturaEspecialidad>
+
+  + obtenerCobertura(servicio: Servicio): NivelCoberturaEnum
+  + calcularCopago(servicio: Servicio): Number
 }
 
-class Cobertura {
+class CoberturaEspecialidad {
   - id: Number
   - nivelCobertura: NivelCoberturaEnum
   - servicio: Servicio
   - porcentaje: Float32
+  - tarifaFija: Float32
+  + porcentajeCubierto(): Float32
+  + tarifaCubierto(): Float32
 }
-
 
 class Servicio {
   - id: Number
   - nombre: String
   - descripcion: String
-  - tipo: TipoServicioEnum
+  - tipoServicio: TipoServicioEnum
   - duracionEnMinutos: Number
   - costoConsulta: Float32
 }
@@ -113,24 +111,31 @@ class Turno {
   - fechaCreacion: ISO_DateTime
   - duracion: Number
   - sede: Sede
-  - servicio: Servicio
+  - servicios: List<Servicio>
   - estado: EstadoTurnoEnum
   - historial: List<ModificacionTurno>
-  - cambiosPendientes: Date
   - costo: Number
   - eliminado: Boolean
-  +proponerCambioFecha(modificacion: Date): void 
-  +aceptarCambioFecha(): void
-  +reservarse(): void
-  +cancelarse(paciente: Paciente): void
+
+  + calcularCosto(plan: Plan): Number
+  + actualizarEstado(datosTurno: Object, medico: Medico, paciente: Paciente): void
+  '+ reservarse(paciente: Paciente): void
+  '+ cancelarse(medico: Medico, paciente: Paciente): void
+  '+ marcarRealizado(medico: Medico): void
+  '+ proponerCambioFecha(fecha: ISO_DateTime, medico: Medico, paciente: Paciente): void
+  '+ resolverCambioFecha(resolucion: String, medico: Medico, paciente: Paciente): void
+  '+ validarPaciente(paciente: Paciente, turno: Turno): String
+  '+ validarMedicoPaciente(medico: Medico, paciente: Paciente, turno: Turno): String
 }
 
 class ModificacionTurno {
   - turnoID: Number
+  - pacienteID: Number
   - estadoAnterior: EstadoTurnoEnum
+  - estadoNuevo: EstadoTurnoEnum
   - fechaModificacion: ISO_DateTime
-  - motivo: EstadoTurnoEnum
-  - modificadoPor : String 
+  - motivo: String
+  - modificadoPor: String
 }
 
 class BusquedaTurno {
@@ -145,15 +150,13 @@ class BusquedaTurno {
 
 class Notificacion {
   - id: Number
-  - receptor: List<Usuario>
-  - emisor: Usuario
   - mensaje: String
   - leida: Boolean
   - horaEntrega: ISO_DateTime
   - horaLeida: ISO_DateTime
 
   + marcarComoLeida(): void
-  + notificar(usuario: Usuario): void
+  + notificar(): String
 }
 
 enum NivelCoberturaEnum {
@@ -172,17 +175,22 @@ enum DiaSemanaEnum {
   DOMINGO
 }
 
-enum RolEnum {
-  USUARIO
-  ADMINISTRADOR
-}
-
 enum EstadoTurnoEnum {
   DISPONIBLE
   RESERVADO
   CONFIRMADO
   CANCELADO
   REALIZADO
+  PENDIENTE_CONFIRMACION
+}
+
+enum TipoModificacionEnum {
+  RESERVAR
+  CANCELAR
+  REALIZADO
+  PROPONER_CAMBIO_FECHA
+  ACEPTAR_CAMBIO_FECHA
+  RECHAZAR_CAMBIO_FECHA
 }
 
 enum TipoServicioEnum {
@@ -190,38 +198,39 @@ enum TipoServicioEnum {
   PRACTICA
 }
 
+Usuario --> "*" Notificacion
+
+Medico --> Usuario
 Medico -> "*" DisponibilidadHoraria
 Medico ---> "*" Servicio
 Medico ---> "*" Sede
 Medico ---> "*" Turno
+Medico -> EspacioEnAgenda
 
 DisponibilidadHoraria -> DiaSemanaEnum
 DisponibilidadHoraria -> Sede
+
+Sede <- EspacioEnAgenda
 Sede --> Direccion
 
+Paciente --> Usuario
 Paciente --> Plan
 Paciente ---> "*" ModificacionTurno
+
 ObraSocial ---> "*" Plan
-Plan ---> "*" Cobertura
-Cobertura ---> Servicio
+Plan ---> "*" CoberturaEspecialidad
+CoberturaEspecialidad ---> Servicio
 
 Turno ---> Paciente
 Turno ---> Sede
-Turno ---> Servicio
+Turno ---> "*" Servicio
 Turno -> EstadoTurnoEnum
 Turno -> "*" ModificacionTurno
 
 BusquedaTurno ---> Medico
-BusquedaTurno ---> Servicio
+BusquedaTurno ---> "*" Servicio
 BusquedaTurno ---> Sede
 
-Rol --> RolEnum
-Rol -> "*" Permiso
-Usuario -> Rol
-
-Notificacion --> "*" Usuario
-Notificacion .> Usuario
-
-Cobertura --> NivelCoberturaEnum
+CoberturaEspecialidad --> NivelCoberturaEnum
 Servicio --> TipoServicioEnum
 @enduml

@@ -1,11 +1,6 @@
-import {z} from "zod";
-import {coberturaServicioSchema} from "./cobertura.js"
-
-export const planSchema = z.object({
-  id: z.number(),
-  nombre: z.string().min(2).max(40),
-  coberturas: z.array(coberturaServicioSchema),
-});
+import {planSchema} from "../../schemas/zod/planSchema.js";
+import {isNil} from "lodash-es";
+import {NivelCoberturaEnum} from "../enums/nivelCoberturaEnum.js";
 
 export class Plan {
   id;
@@ -18,5 +13,29 @@ export class Plan {
 
   static from(data) {
     return new Plan(planSchema.parse(data));
+  }
+
+  obtenerCobertura(servicio) {
+    return this.coberturas.find(c => c.cubreA() === servicio);
+  }
+
+  calcularCopago(servicio) {
+    const cobertura = this.obtenerCobertura(servicio);
+    const nivelCobertura = cobertura?.coberturaDada();
+
+    if (isNil(nivelCobertura)
+        || NivelCoberturaEnum.NO_CUBIERTA === nivelCobertura
+        || cobertura === undefined) {
+      return servicio.costo();
+    }
+    else if (nivelCobertura === NivelCoberturaEnum.TOTAL) {
+      return 0;
+    }
+    else if (!isNil(cobertura.porcentajeCubierto())) {
+      return Math.round(servicio.costo() * (1 - cobertura.porcentajeCubierto()));
+    }
+    else if (!isNil(cobertura.tarifaCubierto())) {
+      return Math.max(servicio.costo() - cobertura.tarifaCubierto(), 0);
+    }
   }
 }

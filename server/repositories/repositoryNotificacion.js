@@ -56,7 +56,7 @@ export class NotificacionRepository {
     if (!notificacion) {
       return null
     }
-    if (!incluirEliminados) {
+    if (!incluirEliminados && notificacion.eliminada) {
       return null
     }
 

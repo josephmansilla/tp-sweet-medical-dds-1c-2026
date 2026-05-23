@@ -1,57 +1,16 @@
-import * as z from "zod";
-import {EstadoTurnoEnum, EstadoTurnoEnumValores} from "./estadoTurnoEnum.js";
-import {sedeSchema} from "../medico/sede.js";
-import {pacienteSchema} from "../paciente/paciente.js";
-import {FechaInvalidaError} from "../../errors/appError.js";
+import { EstadoTurnoEnum } from "../enums/estadoTurnoEnum.js";
 import {
   TurnoEstadoInvalidoParaCancelacionError,
   TurnoEstadoInvalidoParaRealizacionError,
-  TurnoEstadoInvalidoParaReservaError,
+  TurnoEstadoInvalidoParaReservaError, TurnoMedicoInvalidoError, TurnoPacienteInvalidoError,
   UsuarioModificadorInvalidoError
 } from "../../errors/turnoErrors.js";
-import {ModificacionTurno, modificacionTurnoSchema} from "./modificacionTurno.js"
-import {servicioSchema} from "../medico/servicio.js";
-import {PacienteInactivoError} from "../../errors/pacienteErrors.js";
-import { TipoModificacionEnumValores } from "./tipoModificacionEnum.js"
+import { ModificacionTurno } from "./modificacionTurno.js"
+import { PacienteInactivoError } from "../../errors/pacienteErrors.js";
+import { MedicoNoEsAsignadoError } from "../../errors/medicoErrors.js";
+import { turnoSchema } from "../../schemas/zod/turnoSchema.js";
 
-export const turnoSchema = z.object({
-  id: z.number(),
-  id_medico: z.number(),
-  paciente: pacienteSchema,
-  fechaHora: z.iso.datetime(),
-  fechaCreacion: z.iso.datetime(),
-  duracion: z.iso.datetime(),
-  sede: sedeSchema,
-  servicios: z.array(servicioSchema),
-  estado: z.enum(EstadoTurnoEnumValores).default(EstadoTurnoEnum.DISPONIBLE),
-  historial: z.array(modificacionTurnoSchema),
-  cambiosPendientes: z.coerce.date(),
-  costo: z.number().nonnegative(),
-  eliminado: z.stringbool(),
-});
 
-export const crearTurnoSchema = z.object({
-  id_medico: z.number().positive(),
-  paciente: z.number().positive(),
-  fechaHora: z.iso.datetime(),
-  duracion: z.iso.datetime(),
-  sede: z.number().positive(),
-  servicios: z.array(z.number().positive()),
-  costo: z.number().nonnegative(),
-});
-
-export const modificarTurnoSchema = z.object({
-  tipoModificacionEnum: z.enum(TipoModificacionEnumValores).optional(),
-  id_medico: z.number().positive().optional(),
-  id_turno: z.number().positive().optional(),
-  id_paciente: z.number().positive().optional(),
-  fechaHora: z.iso.datetime().optional(),
-  duracion: z.iso.datetime().optional(),
-  sede: z.number().positive().optional(),
-  servicios: z.array(z.number().positive()).optional(),
-  estado: z.enum(EstadoTurnoEnumValores).optional(),
-  costo: z.number().nonnegative().optional(),
-});
 
 export class Turno {
   id;
@@ -64,7 +23,6 @@ export class Turno {
   servicios = [];
   estado;
   historial = [];
-  cambiosPendientes = null;
   costo;
   eliminado;
 
@@ -76,145 +34,144 @@ export class Turno {
     return new Turno(turnoSchema.parse(data));
   }
 
-  proponerCambioFecha(modificacion) {
-    if (!(modificacion instanceof Date) || isNaN(modificacion.getTime())) {
-      throw new FechaInvalidaError(modificacion);
-    }
-    this.cambiosPendientes = modificacion;
+  calcularCosto(plan) {
+    return this.servicios.reduce((total, s) => total + plan.calcularCopago(s), 0);
   }
 
-  aceptarCambioFecha() {
-    this.fechaHora = this.cambiosPendientes.toISOString();
-    this.cambiosPendientes = null;
-    this.historial.push(new ModificacionTurno(
-        this,
-        this.estado,
-        new Date(Date.now()),
-        "Cambio de fecha"));
+  actualizarEstado(datosTurno, medico, paciente) {
+    const tipoModificacion = datosTurno.tipoModificacionEnum;
+    if (tipoModificacion === "RESERVAR") { this.reservarse(datosTurno.paciente); }
+    if (tipoModificacion === "CANCELAR") { this.cancelarse(datosTurno.medico, datosTurno.paciente); }
+    if (tipoModificacion === "REALIZADO") { this.marcarRealizado(medico); }
+    if (tipoModificacion === "PROPONER_CAMBIO_FECHA") { this.proponerCambioFecha(datosTurno.fechaHora, medico, paciente); }
+    if (tipoModificacion === "ACEPTAR_CAMBIO_FECHA") { this.resolverCambioFecha("ACEPTADO", medico, paciente); }
+    if (tipoModificacion === "RECHAZAR_CAMBIO_FECHA") { this.resolverCambioFecha("RECHAZADO", medico, paciente); }
   }
 
   reservarse(paciente) {
-    this.validarPaciente(paciente)
-    if (this.estado !== EstadoTurnoEnum.DISPONIBLE) {
-      throw new TurnoEstadoInvalidoParaReservaError();
-    }
+    const nombre = this.validarPaciente(paciente, this)
+    if (this.estado !== EstadoTurnoEnum.DISPONIBLE
+    && this.eliminado !== true) { throw new TurnoEstadoInvalidoParaReservaError(); }
 
+    const motivoReservacion = "Agendar turno";
     this.historial.push(new ModificacionTurno(
-        this.id,
-        this.estado,
-        new Date(Date.now()),
-        EstadoTurnoEnum.RESERVADO.nombre,
-        nombre = `Paciente: ${paciente.nombre} ${paciente.apellido}. Dni: ${paciente.dni}`
+      this.id,
+      paciente.id,
+      EstadoTurnoEnum.RESERVADO.nombre,
+      this.estado,
+      new Date(Date.now()),
+      motivoReservacion,
+      nombre,
     ))
-    this.estado = EstadoTurnoEnum.RESERVADO
+    this.paciente = paciente;
+    this.estado = EstadoTurnoEnum.RESERVADO;
   }
 
   cancelarse(medico, paciente) {
-    let nombre = this.validarMedicoPaciente(medico, paciente);
-    if (this.estado === "REALIZADO"
-        || (this.estado === "DISPONIBLE" && medico === null)
-        || this.estado === "CANCELADO"
-    ) {
-      throw new TurnoEstadoInvalidoParaCancelacionError();
-    }
+    let nombre = this.validarMedicoPaciente(medico, paciente, this);
+    if (this.estado === EstadoTurnoEnum.REALIZADO
+      || (this.estado === EstadoTurnoEnum.DISPONIBLE && medico === null)
+      || this.estado === EstadoTurnoEnum.CANCELADO
+    ) { throw new TurnoEstadoInvalidoParaCancelacionError(); }
 
+    const motivoCancelado = "No se puede asistir al turno";
     this.historial.push(new ModificacionTurno(
-        this.id,
-        this.estado,
-        new Date(Date.now()),
-        EstadoTurnoEnum.CANCELADO.nombre,
-        nombre
+      this.id,
+      this.paciente.id,
+      EstadoTurnoEnum.CANCELADO.nombre,
+      this.estado,
+      new Date(Date.now()),
+      motivoCancelado,
+      nombre,
     ))
-    this.estado = EstadoTurnoEnum.CANCELADO;
+    this.paciente = null;
+    this.estado = EstadoTurnoEnum.DISPONIBLE;
   }
 
-
   marcarRealizado(medico) {
-    if (this.estado !== EstadoTurnoEnum.CONFIRMADO.nombre) {
-      throw new TurnoEstadoInvalidoParaRealizacionError();
-    }
-    if (medico.id !== this.id_medico) {
-      throw new MedicoNoEsAsignadoError();
-    }
+    if (this.estado !== EstadoTurnoEnum.CONFIRMADO) { throw new TurnoEstadoInvalidoParaRealizacionError(); }
+    if (medico.id !== this.id_medico) { throw new MedicoNoEsAsignadoError(); }
 
+    const motivoRealizado = "El turno ha finalizado";
     this.historial.push(new ModificacionTurno(
-        this.id,
-        this.estado,
-        new Date(Date.now()),
-        EstadoTurnoEnum.CANCELADO.nombre,
-        `Medico: ${medico.nombre} ${medico.apellido}.`
+      this.id,
+      null,
+      this.estado,
+      new Date(Date.now()),
+      EstadoTurnoEnum.CANCELADO.nombre,
+      motivoRealizado,
+      `Medico: ${medico.nombre} ${medico.apellido}.`
     ))
     this.estado = EstadoTurnoEnum.REALIZADO
   }
 
   proponerCambioFecha(fecha, medico, paciente) {
-    let nombre = this.validarMedicoPaciente(medico, paciente);
+    let nombre = this.validarMedicoPaciente(medico, paciente, this);
     if (this.estado === "REALIZADO"
-        || (this.estado === "DISPONIBLE" && medico === null)
-        || this.estado === "CANCELADO"
-    ) {
-      throw new TurnoEstadoInvalidoParaCancelacionError();
-    }
+      || (this.estado === "DISPONIBLE" && medico === null)
+      || this.estado === "CANCELADO"
+    ) { throw new TurnoEstadoInvalidoParaCancelacionError(); }
 
-
+    const motivoPropuesta = "Propuesta cambio de fecha del turno";
     this.historial.push(new ModificacionTurno(
-        this.id,
-        this.estado,
-        new Date(Date.now),
-        "Propuesta cambio de fecha del turno",
-        nombre
+      this.id,
+      this.paciente.id,
+      this.estado,
+      new Date(Date.now()),
+      motivoPropuesta,
+      nombre
     ))
     this.estado = EstadoTurnoEnum.PENDIENTE_CONFIRMACION;
     this.fechaHora = fecha;
   }
 
   resolverCambioFecha(resolucion, medico, paciente) {
-    let nombre = this.validarMedicoPaciente(medico, paciente);
-    if (this.estado === "PENDIENTE_CONFIRMACION") {
-      throw new TurnoEstadoInvalidoParaCancelacionError();
-    }
+    let nombre = this.validarMedicoPaciente(medico, paciente, this);
+    if (this.estado === "PENDIENTE_CONFIRMACION") { throw new TurnoEstadoInvalidoParaCancelacionError(); }
 
+    const motivoAceptado = "Ambos están de acuerdo con el cambio";
     if (resolucion === "ACEPTADO") {
       this.historial.push(new ModificacionTurno(
-          this.id,
-          this.estado,
-          new Date(Date.now),
-          EstadoTurnoEnum.CONFIRMADO.nombre,
-          nombre
+        this.id,
+        this.paciente.id, // si no está debería devovler nulo
+        this.estado,
+        new Date(Date.now()),
+        EstadoTurnoEnum.CONFIRMADO.nombre,
+        motivoAceptado,
+        nombre
       ))
       this.estado = EstadoTurnoEnum.CONFIRMADO;
     }
+    const motivoRechazado = "Una parte no está de acuerdo con el cambio";
     if (resolucion === "RECHAZADO") {
       this.historial.push(new ModificacionTurno(
-          this.id,
-          this.estado,
-          new Date(Date.now),
-          EstadoTurnoEnum.CANCELADO.nombre,
-          nombre
+        this.id,
+        this.paciente.id, // si no está debería devovler nulo
+        this.estado,
+        new Date(Date.now()),
+        EstadoTurnoEnum.CANCELADO.nombre,
+        motivoRechazado,
+        nombre
       ))
-      this.estado = EstadoTurnoEnum.CANCELADO;
+      this.paciente = null;
+      this.estado = EstadoTurnoEnum.DISPONIBLE;
     }
   }
 
-
-  validarPaciente(paciente) {
-    if (paciente.activo === "false") {
-      throw new PacienteInactivoError();
-    }
+  validarPaciente(paciente, turno) {
+    if (paciente === null) { throw new UsuarioModificadorInvalidoError(); }
+    if (!paciente.activo) { throw new PacienteInactivoError(); }
+    if (turno.paciente) { throw new TurnoPacienteInvalidoError() }
+    return `Paciente: ${paciente.nombre} ${paciente.apellido}. Dni: ${paciente.dni}`;
   }
 
-  validarMedicoPaciente(medico, paciente) {
-    if (medico === null && paciente === null) {
-      throw new UsuarioModificadorInvalidoError();
-    }
-
+  validarMedicoPaciente(medico, paciente, turno) {
+    if (medico === null && paciente === null) { throw new UsuarioModificadorInvalidoError(); }
+    if (turno.paciente !== paciente) { throw new TurnoPacienteInvalidoError() }
+    if (turno.medico === medico) { throw new TurnoMedicoInvalidoError() }
     let nombre = "";
-    if (medico === null) {
-      nombre = `Paciente: ${paciente.nombre} ${paciente.apellido}. Dni: ${paciente.dni}`
-    }
-    if (paciente === null) {
-      nombre = `Medico: ${medico.nombre} ${medico.apellido}.`
-    }
+    if (medico === null) { nombre = `Paciente: ${paciente.nombre} ${paciente.apellido}. Dni: ${paciente.dni}` }
+    if (paciente === null) { nombre = `Medico: ${medico.nombre} ${medico.apellido}.` }
     return nombre;
   }
 }

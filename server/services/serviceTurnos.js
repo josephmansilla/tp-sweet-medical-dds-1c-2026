@@ -1,9 +1,9 @@
 import {BadRequestError, ConflictError, NotFoundError} from "../errors/appError.js";
 import {TurnoRepository} from "../repositories/repositoryTurnos.js";
 import {Turno} from "../domain/turno/turno.js";
-import {EstadoTurnoEnum} from "../domain/turno/estadoTurnoEnum.js";
-import {MedicoService} from "../services/serviceMedicos.js"
-import {PacienteService} from "../services/servicePacientes.js"
+import {EstadoTurnoEnum} from "../domain/enums/estadoTurnoEnum.js";
+import {MedicoService} from "./serviceMedicos.js"
+import {PacienteService} from "./servicePacientes.js"
 
 export class TurnoService {
   constructor({
@@ -92,75 +92,28 @@ export class TurnoService {
     return this.turnoRepository.guardar(turno)
   }
 
-  reservar(turnoId, pacienteId) {
-    const turno = this.obtenerPorId(turnoId);
-    const paciente = this.pacienteService.obtenerPorId(pacienteId);
-    turno.reservarse(paciente)
-    return turno; // ver retornos para despues
-  }
-
-  cancelar(turnoId, medicoId, pacienteId) {
-    const turno = this.obtenerPorId(turnoId);
-    let medico = null;
+  modificarTurno(datosTurno) {
+    const turno = this.obtenerPorId(datosTurno.id_turno);
     let paciente = null;
-    try {
-      medico = this.medicoService.obtenerPorId(medicoId);
-    } catch (error) {
-      medico = null
-    }
-    try {
-      paciente = this.pacienteService.obtenerPorId(pacienteId);
-    } catch (error) {
-      paciente = null
-    }
-    turno.cancelarse(medico, paciente)
-    return turno; // ver retornos para despues
-  }
-
-  marcarRealizado(turnoId, medicoId) {
-    const medico = this.medicoService.obtenerPorId(medicoId);
-    const turno = this.obtenerPorId(turnoId);
-    turno.marcarRealizado(medico);
-
-    return turno; // ver retornos
-  }
-
-  proponerCambioFecha(turnoId, fecha, medicoId, pacienteId) { // TODO: no valida
     let medico = null;
-    let paciente = null;
-    try {
-      medico = this.medicoService.obtenerPorId(medicoId);
-    } catch (error) {
-      medico = null
+    if (datosTurno.id_paciente !== null) {
+      try {
+        paciente = this.pacienteService.obtenerPorId(datosTurno.id_paciente);
+      } catch (error) {
+        paciente = null
+      }
     }
-    try {
-      paciente = this.pacienteService.obtenerPorId(pacienteId);
-    } catch (error) {
-      paciente = null
+    if (datosTurno.id_medico !== null) {
+      try {
+        medico = this.medicoService.obtenerPorId(datosTurno.id_medico);
+      } catch (error) {
+        medico = null
+      }
     }
-    const turno = this.obtenerPorId(turnoId)
-    turno.proponerCambioFecha(fecha, medico, paciente)
+    turno.actualizarEstado(datosTurno, medico, paciente);
 
-    return turno; // ver retornos para despues
+    return turno;
   }
-
-  resolverCambioFecha(resolucion, turnoId, medicoId, pacienteId) { // TODO: no valida
-    let medico = null;
-    let paciente = null;
-    try {
-      medico = this.medicoService.obtenerPorId(medicoId);
-    } catch {
-    }
-    try {
-      paciente = this.pacienteService.obtenerPorId(pacienteId);
-    } catch {
-    }
-    const turno = this.obtenerPorId(turnoId)
-    turno.resolverCambioFecha(resolucion, medico, paciente)
-
-    return turno; // ver retornos para despues
-  }
-
 
   validarFiltros({medico, sede, especialidad, practica, fecha_desde, fecha_hasta, estado} = {}) {
     if (medico !== undefined && (!Number.isInteger(Number(medico)) || Number(medico) <= 0)) {

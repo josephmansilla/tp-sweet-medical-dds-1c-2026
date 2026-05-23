@@ -1,20 +1,12 @@
-ver los tipos de los services de turnos y medicos 
+# testing con claude/ia
 
-testing con claude/ia
+### implementar periocidad y agendadeturnos --> revisar
+### manejar correctamente notificaciones por endpoints
+### agregar más tests
+### hacer query params para las notificaciones de usuario/pacientes/medicos
+### Hacer las paginaciones de buscar notificaciones en pacientes y medicos y en el historial del paciente.
 
-ver como aceptar los cambios de turnos --> solapamiento de turnos (si pueden verlo ahora)
 
-validar quien es el que está consultando por los turnos de un paciente --> mas adelante
-
-NO ESTÁ MANEJADO LOS DISTINTOS CASOS DE TURNOS PARA SU MODIFICACION
-NI CUANDO SE GENERA
-
-FIJARSE QUE ESTEN BIEN LOS CODIGOS DE ESTADO
-
--------------
-enum tiponotificaciones
-cambiar validaciones en los enums de estado de turno
-
-revisar formato de fechas con controllers, services y endpoints
-(isodate)
+###### FIJARSE QUE ESTEN BIEN LOS CODIGOS DE ESTADO
+###### revisar formato de fechas con controllers, services y endpoints (isodate)
 

@@ -1,7 +1,7 @@
 import {TurnoService} from "../services/serviceTurnos.js";
 import {BadRequestError} from "../errors/appError.js";
-import {crearTurnoSchema, modificarTurnoSchema} from "../domain/turno/turno.js";
-import {filtrosBusquedaTurnoSchema} from "../domain/turno/busquedaTurno.js";
+import {crearTurnoSchema, modificarTurnoSchema} from "../schemas/zod/turnoSchema.js";
+import {filtrosBusquedaTurnoSchema} from "../schemas/zod/busquedaTurnoSchema.js";
 
 export class TurnoController {
   constructor({
@@ -13,14 +13,12 @@ export class TurnoController {
   crearTurno = async (req, res, next) => {
     try {
       const result = crearTurnoSchema.safeParse(req.body);
-
       if (!result.success) {
         return res.status(400).json(result.error);
       }
 
       //validacion solapacion turnos
       const turnoCreado = this.turnoService.crear(result.data)
-
       return res.status(201).json({status: "success", data: turnoCreado});
     } catch (error) {
       return next(error);
@@ -29,79 +27,12 @@ export class TurnoController {
 
   modificarTurno = async (req, res, next) => {
     try {
-      let tipoModificacion = req.body.tipoModificacion;
       const result = modificarTurnoSchema.safeParse(req.body);
-
       if (!result.success) {
         return res.status(400).json(result.error);
       }
-      let turnoActualizado = null;
-
-      if (tipoModificacion === "RESERVAR") {
-        turnoActualizado = this.reservarTurno(result.id_turno, result.id_paciente);
-      }
-      if (tipoModificacion === "CANCELAR") {
-        turnoActualizado = this.cancelarTurno(result.id_turno, result.id_medico, result.id_paciente);
-      }
-      if (tipoModificacion === "REALIZADO") {
-        turnoActualizado = this.marcarTurnoRealizado(result.id_turno, result.id_medico);
-      }
-      if (tipoModificacion === "PROPONER_CAMBIO_FECHA") {
-        turnoActualizado = this.proponerCambioFecha(result.id_turno, fecha, result.id_medico, result.id_paciente);
-      }
-      if (tipoModificacion === "ACEPTAR_CAMBIO_FECHA") {
-        turnoActualizado = this.resolverCambioFecha("ACEPTADO", result.id_turno, result.id_medico, result.id_paciente);
-      }
-      if (tipoModificacion === "RECHAZAR_CAMBIO_FECHA") {
-        turnoActualizado = this.resolverCambioFecha("RECHAZADO", result.id_turno, result.id_medico, result.id_paciente);
-      }
-
+      const turnoActualizado = this.turnoService.modificarTurno(result.data)
       return res.status(200).json({status: "success", data: turnoActualizado});
-    } catch (error) {
-      return next(error);
-    }
-  }
-
-  reservarTurno(turnoId, pacienteId) {
-    try {
-      turno = this.turnoService.reservar(turnoId, pacienteId);
-      return res.status(200).json({status: "success", data: turno});
-    } catch (error) {
-      return next(error);
-    }
-  }
-
-  cancelarTurno(turnoId, medicoId, pacienteId) {
-    try {
-      const turno = this.turnoService.cancelar(turnoId, medicoId, pacienteId);
-      return res.status(200).json({status: "success", data: turno});
-    } catch (error) {
-      return next(error);
-    }
-  }
-
-  marcarTurnoRealizado(turnoId, medicoId) {
-    try {
-      const turno = this.turnoService.marcarRealizado(turnoId, medicoId);
-      return res.status(200).json({status: "success", data: turno});
-    } catch (error) {
-      return next(error);
-    }
-  }
-
-  proponerCambioFecha(turnoId, fecha, medicoId, pacienteId) {
-    try {
-      const turno = this.turnoService.proponerCambioFecha(turnoId, fecha, medicoId, pacienteId);
-      return res.status(200).json({status: "success", data: turno});
-    } catch (error) {
-      return next(error);
-    }
-  }
-
-  aceptarCambioFecha(resolucion, turnoId, medicoId, pacienteId) {
-    try {
-      const turno = this.turnoService.resolverCambioFecha(resolucion, turnoId, medicoId, pacienteId);
-      return res.status(200).json({status: "success", data: turno});
     } catch (error) {
       return next(error);
     }

@@ -10,33 +10,38 @@ export class PacienteController {
 
   buscarTurnos = async (req, res, next) => {
     try {
-      const id = this.parsearId(req.params.id)
-      const historial = this.pacienteService.obtenerHistorial(id)
-      return res.status(200).json({status: "success", data: historial})
+      const id = this.parsearId(req.params.id);
+      const historial = this.pacienteService.obtenerHistorial(id);
+      return res.status(200).json({status: "success", data: historial});
     } catch (error) {
-      return next(error)
+      return next(error);
     }
   }
 
-  extraerPaginacion(query) {
-    const numeroPagina = query?.page === undefined ? 1 : Number(query.page)
-    const limitePorPagina = query?.limit === undefined ? 10 : Number(query.limit)
+  buscarNotificaciones = async (req, res, next) => {
+    try {
+      const id = this.parsearId(req.params.id);
+      const resultado = this.pacienteService.buscarNotificaciones(id);
 
-    this.validarEnteroPositivo(numeroPagina, "page")
-    this.validarEnteroPositivo(limitePorPagina, "limit")
-
-    return {numeroPagina, limitePorPagina}
+      return res.status(200).json({
+        status: "success",
+        data: resultado,
+      })
+    } catch (error) {
+      return next(error);
+    }
   }
 
+
   parsearId(idParam) {
-    const id = Number(idParam)
-    this.validarEnteroPositivo(id, "id")
-    return id
+    const id = Number(idParam);
+    this.validarEnteroPositivo(id, "id");
+    return id;
   }
 
   validarEnteroPositivo(numero, parametro) {
     if (!Number.isInteger(numero) || numero <= 0) {
-      throw new BadRequestError(`El parámetro ${parametro} debe ser un entero positivo`)
+      throw new BadRequestError(`El parámetro ${parametro} debe ser un entero positivo`);
     }
   }
 }

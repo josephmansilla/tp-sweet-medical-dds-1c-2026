@@ -256,16 +256,32 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Turno'
-  /sweetmedical/v1/usuarios/{usuarioId}/notificaciones:
+  /sweetmedical/v1/medicos/{medicoId}/notificaciones:
     get:
-      summary: Buscar notificaciones de un usuario
+      summary: Buscar notificaciones de un médico
       tags:
-        - Usuarios
+        - Médicos
       parameters:
-        - $ref: '#/components/parameters/UsuarioId'
+        - $ref: '#/components/parameters/MedicoId'
       responses:
         '200':
-          description: Notificaciones del usuario
+          description: Notificaciones del médico
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Notificacion'
+  /sweetmedical/v1/pacientes/{pacienteId}/notificaciones:
+    get:
+      summary: Buscar notificaciones de un paciente
+      tags:
+        - Pacientes
+      parameters:
+        - $ref: '#/components/parameters/PacienteId'
+      responses:
+        '200':
+          description: Notificaciones del paciente
           content:
             application/json:
               schema:
@@ -274,14 +290,14 @@ paths:
                   $ref: '#/components/schemas/Notificacion'
   /sweetmedical/v1/pacientes/{pacienteId}/turnos:
     get:
-      summary: Buscar turnos de un paciente
+      summary: Buscar turnos de un actores
       tags:
         - Pacientes
       parameters:
         - $ref: '#/components/parameters/PacienteId'
       responses:
         '200':
-          description: Turnos del paciente
+          description: Turnos del actores
           content:
             application/json:
               schema:
@@ -423,6 +439,31 @@ paths:
               schema:
                 $ref: '#/components/schemas/Servicio'
   /sweetmedical/v1/medicos/{medicoId}/servicios/{servicioId}:
+    get:
+      summary: Verificar si un médico tiene un servicio
+      tags:
+        - Médicos
+      parameters:
+        - $ref: '#/components/parameters/MedicoId'
+        - $ref: '#/components/parameters/ServicioId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                servicio:
+                  type: string
+              required:
+                - servicio
+      responses:
+        '200':
+          description: Resultado de si el médico tiene el servicio
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Servicio'
     put:
       summary: Modificar un servicio de médico
       tags:
@@ -499,12 +540,6 @@ components:
       required: true
       schema:
         type: integer
-    UsuarioId:
-      name: usuarioId
-      in: path
-      required: true
-      schema:
-        type: integer
     PacienteId:
       name: pacienteId
       in: path
@@ -552,8 +587,8 @@ components:
           type: string
           format: date-time
         duracion:
-          type: string
-          format: date-time
+          type: integer
+          description: Duración en minutos
         sede:
           $ref: '#/components/schemas/Sede'
         servicios:
@@ -562,18 +597,16 @@ components:
             $ref: '#/components/schemas/Servicio'
         estado:
           type: string
+          enum: [DISPONIBLE, RESERVADO, CONFIRMADO, CANCELADO, REALIZADO, PENDIENTE_CONFIRMACION]
           example: DISPONIBLE
         historial:
           type: array
           items:
             $ref: '#/components/schemas/ModificacionTurno'
-        cambiosPendientes:
-          type: string
-          format: date
         costo:
           type: number
         eliminado:
-          type: string
+          type: boolean
     Paciente:
       type: object
       properties:
@@ -589,13 +622,17 @@ components:
           type: string
           format: date-time
         activo:
-          type: string
+          type: boolean
         plan:
           $ref: '#/components/schemas/Plan'
         historialTurnos:
           type: array
           items:
             $ref: '#/components/schemas/ModificacionTurno'
+        notificaciones:
+          type: array
+          items:
+            $ref: '#/components/schemas/Notificacion'
     Medico:
       type: object
       properties:
@@ -620,47 +657,30 @@ components:
           items:
             $ref: '#/components/schemas/DisponibilidadHoraria'
         activo:
-          type: string
+          type: boolean
         turnos:
           type: array
           items:
             $ref: '#/components/schemas/Turno'
-    Usuario:
-      type: object
-      properties:
-        id:
-          type: integer
-        nombreUsuario:
-          type: string
-        email:
-          type: string
-        contrasenia:
-          type: string
-        telefono:
-          type: integer
-        rol:
-          $ref: '#/components/schemas/Rol'
+        notificaciones:
+          type: array
+          items:
+            $ref: '#/components/schemas/Notificacion'
     Notificacion:
       type: object
       properties:
         id:
           type: integer
-        receptor:
-          type: array
-          items:
-            $ref: '#/components/schemas/Usuario'
-        emisor:
-          $ref: '#/components/schemas/Usuario'
         mensaje:
           type: string
         leida:
-          type: string
+          type: boolean
         horaEntrega:
           type: string
-          format: time
+          format: date-time
         horaLeida:
           type: string
-          format: time
+          format: date-time
     Plan:
       type: object
       properties:
@@ -671,7 +691,7 @@ components:
         coberturas:
           type: array
           items:
-            $ref: '#/components/schemas/Cobertura'
+            $ref: '#/components/schemas/CoberturaEspecialidad'
     Servicio:
       type: object
       properties:
@@ -713,27 +733,19 @@ components:
           format: time
         sede:
           $ref: '#/components/schemas/Sede'
-    Rol:
-      type: object
-      properties:
-        id:
-          type: integer
-        rol:
-          type: string
-        permisos:
-          type: array
-          items:
-            $ref: '#/components/schemas/Permiso'
-    Cobertura:
+    CoberturaEspecialidad:
       type: object
       properties:
         id:
           type: integer
         nivelCobertura:
           type: string
+          enum: [TOTAL, PARCIAL, NINGUNA]
         servicio:
           $ref: '#/components/schemas/Servicio'
         porcentaje:
+          type: number
+        tarifaFija:
           type: number
     Direccion:
       type: object
@@ -748,16 +760,16 @@ components:
           type: string
         codigoPostal:
           type: string
-    Permiso:
-      type: object
-      properties:
-        nombre:
-          type: string
     ModificacionTurno:
       type: object
       properties:
+        turnoID:
+          type: integer
+        pacienteID:
+          type: integer
         estadoAnterior:
           type: string
+          enum: [DISPONIBLE, RESERVADO, CONFIRMADO, CANCELADO, REALIZADO, PENDIENTE_CONFIRMACION]
         fechaModificacion:
           type: string
           format: date-time
@@ -765,8 +777,6 @@ components:
           type: string
         modificadoPor:
           type: string
-        turnoID:
-          type: integer
 Requests:
   Turnos:
     GET_Disponibles:
@@ -884,28 +894,30 @@ Requests:
       description: Eliminar una disponibilidad de un médico
       method: DELETE
       url: /sweetmedical/v1/medicos/:medicoId/disponibilidades/:disponibilidadId
+    GET_Notificaciones:
+      description: Obtener notificaciones de un médico
+      method: GET
+      url: /sweetmedical/v1/medicos/:medicoId/notificaciones
+    GET_TieneServicio:
+      description: Verificar si un médico tiene un servicio
+      method: GET
+      url: /sweetmedical/v1/medicos/:medicoId/servicios/:servicioId
+      request_body:
+        servicio: cardiologia
   Pacientes:
     GET_Turnos:
       description: Buscar turnos de un paciente
       method: GET
       url: /sweetmedical/v1/pacientes/:pacienteId/turnos
-  Usuarios:
-    GET_NotificacionesLeidas:
-      description: Obtener notificaciones leídas de un usuario
+    GET_Notificaciones:
+      description: Obtener notificaciones de un paciente
       method: GET
-      url: /sweetmedical/v1/usuarios/:usuarioId/notificaciones
-      query_parameters:
-        leidas: "true"
-    GET_NotificacionesNoLeidas:
-      description: Obtener notificaciones no leídas de un usuario
-      method: GET
-      url: /sweetmedical/v1/usuarios/:usuarioId/notificaciones
-      query_parameters:
-        leidas: "false"
+      url: /sweetmedical/v1/pacientes/:pacienteId/notificaciones
+
   Notificaciones:
     PATCH_MarcarLeida:
       description: Marcar una notificación como leída
       method: PATCH
       url: /sweetmedical/v1/notificaciones/:notificacionId
       request_body:
-        leida: "true"
+        leida: true

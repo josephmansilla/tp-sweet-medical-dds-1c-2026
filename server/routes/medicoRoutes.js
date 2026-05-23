@@ -5,6 +5,7 @@ const medicoController = new MedicoController()
 
 const router = express.Router()
 
+/* ==== DISPONIBILIDADES ==== */
 router.route("/:medicoId/disponibilidades")
     .get((req, res, next) => {
       medicoController.buscarDisponibilidades(req, res, next)
@@ -21,6 +22,8 @@ router.route("/:medicoId/disponibilidades/:disponibilidadId")
       medicoController.eliminarDisponibilidad(req, res, next)
     })
 
+
+/* ==== SERVICIOS ==== */
 router.route("/:medicoId/servicios")
     .post((req, res, next) => {
       medicoController.agregarServicio(req, res, next)
@@ -32,5 +35,14 @@ router.route("/:medicoId/servicios/:servicioId")
     .delete((req, res, next) => {
       medicoController.eliminarServicio(req, res, next)
     })
+router.route("/:medicoId/servicios/:servicioId")
+    .get((req, res, next) => {
+      medicoController.tieneServicio(req, res, next)
+    })
 
+/* ==== NOTIFICACIONES ==== */
+router.route("/:pacienteId/notificaciones")
+    .get((req, res, next) => {
+      medicoController.buscarNotificaciones(req, res, next)
+    })
 export default router

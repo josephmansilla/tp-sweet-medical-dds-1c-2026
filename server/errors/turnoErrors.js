@@ -1,9 +1,16 @@
 import {BadRequestError, ConflictError} from "./appError.js";
 
 
-// Error cuando un turno ya está reservado por otro paciente
+// Error cuando un turno ya está reservado por otro actores
 export class TurnoPacienteInvalidoError extends BadRequestError {
   constructor(message = "El turno no pertenece al paciente que intenta cancelarlo") {
+    super(message);
+    this.name = "TurnoPacienteInvalidoError";
+  }
+}
+
+export class TurnoMedicoInvalidoError extends BadRequestError {
+  constructor(message = "El turno no pertenece al medico que intenta cancelarlo") {
     super(message);
     this.name = "TurnoPacienteInvalidoError";
   }
@@ -25,16 +32,6 @@ export class TurnoEstadoInvalidoParaReservaError extends ConflictError {
   }
 }
 
-// Error cuando hay solapamiento de horarios
-
-// Error cuando un turno se intenta cancelar tarde
-// export class TurnoCancelacionInvalidaError extends BadRequestError {
-//   constructor(message = "El turno solo puede cancelarse con al menos 1 hora de anticipación") {
-//     super(message);
-//     this.name = "TurnoCancelacionInvalidaError";
-//   }
-// }
-
 // Error cuando se intenta confirmar un turno que no está reservado
 export class TurnoEstadoInvalidoParaConfirmacionError extends ConflictError {
   constructor(message = "Solo se puede confirmar un turno que esté reservado") {
@@ -52,7 +49,7 @@ export class TurnoEstadoInvalidoParaRealizacionError extends ConflictError {
 }
 
 export class UsuarioModificadorInvalidoError extends ConflictError {
-  constructor(message = "Solo el paciente o el profesional asignado al turno pueden modificarlo") {
+  constructor(message = "Solo el actor o el profesional asignado al turno pueden modificarlo") {
     super(message);
     this.name = "UsuarioModificadorInvalidoError";
   }

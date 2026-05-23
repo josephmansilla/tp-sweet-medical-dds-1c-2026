@@ -1,12 +1,16 @@
 import {MedicoRepository} from "../repositories/repositoryMedicos.js";
 import {BadRequestError, NotFoundError} from "../errors/appError.js";
-import {Medico} from "../domain/medico/medico.js";
+import {Medico} from "../domain/actores/medico.js";
 
 export class MedicoService {
   constructor({
                 medicoRepository = new MedicoRepository()
               } = {}) {
     this.medicoRepository = medicoRepository;
+  }
+
+  obtenerTodos() {
+    return this.medicoRepository.obtenerTodos()
   }
 
   obtenerDisponibilidad(id) {
@@ -52,6 +56,15 @@ export class MedicoService {
     return medico.servicios;
   }
 
+  buscarNotificaciones(id) {
+    const medico = this.obtenerPorId(id);
+    return medico.verNotificaciones();
+  }
+
+  tieneServicio(id, servicio) {
+    const medico = this.obtenerPorId(id);
+    return medico.poseeServicio(servicio);
+  }
 
   obtenerPorId(id) {
     this.validarEnteroPositivo(id, "Id")
@@ -116,11 +129,6 @@ export class MedicoService {
       throw new BadRequestError("Los datos del Medico son inválidos")
     }
 
-  }
-
-  validarPaginacion(numeroPagina, limitePorPagina) {
-    this.validarEnteroPositivo(numeroPagina, "Numero de página")
-    this.validarEnteroPositivo(limitePorPagina, "Límite por página")
   }
 
   validarEnteroPositivo(numero, parametro) {

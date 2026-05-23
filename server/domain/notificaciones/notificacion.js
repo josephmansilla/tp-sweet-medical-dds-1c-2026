@@ -1,24 +1,8 @@
-import {z} from "zod";
-import {usuarioSchema} from "../usuario/usuario.js";
+import {notificacionSchema} from "../../schemas/zod/notificacionSchema.js";
 
-export const notificacionSchema = z.object({
-  id: z.number(),
-  receptor: z.array(usuarioSchema),
-  emisor: usuarioSchema,
-  mensaje: z.string().min(4).max(1000),
-  leida: z.stringbool(),
-  horaEntrega: z.iso.time(),
-  horaLeida: z.iso.time(),
-});
-
-export const modificarNotificacionSchema = z.object({
-  estado: z.boolean(),
-});
 
 export class Notificacion {
   id;
-  receptor = [];
-  emisor;
   mensaje;
   leida = false;
   horaEntrega;
@@ -34,9 +18,10 @@ export class Notificacion {
 
   marcarComoLeida() {
     this.leida = true;
+    this.horaLeida = new Date().toISOString();
   }
 
   notificar() {
-    // TODO
+    return this.mensaje;
   }
 }

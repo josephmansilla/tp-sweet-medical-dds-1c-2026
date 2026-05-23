@@ -1,11 +1,17 @@
 import {NotificacionRepository} from "../repositories/repositoryNotificacion.js";
 import {BadRequestError, NotFoundError, UnprocessableEntityError} from "../errors/appError.js";
+import {MedicoService} from "./serviceMedicos.js";
+import {PacienteService} from "./servicePacientes.js";
 
 export class NotificacionService {
   constructor({
-                notificacionRepository = new NotificacionRepository()
+                notificacionRepository = new NotificacionRepository(),
+                medicoService = new MedicoService(),
+                pacienteService = new PacienteService()
               } = {}) {
     this.notificacionRepository = notificacionRepository;
+    this.medicoService = medicoService;
+    this.pacienteService = pacienteService;
   }
 
   obtenerPorId(id) {
@@ -21,20 +27,20 @@ export class NotificacionService {
     this.validarPaginacion(numeroPagina, limitePorPagina)
     this.validarFiltros(filtros)
 
-    const {productos, totalProductos} = this.notificacionRepository.obtenerPaginados(
+    const {notificaciones, totalNotificaciones} = this.notificacionRepository.obtenerPaginados(
         numeroPagina,
         limitePorPagina,
         filtros
     )
 
-    const totalPaginas = totalProductos === 0 ? 0 : Math.ceil(totalProductos / limitePorPagina)
+    const totalPaginas = totalNotificaciones === 0 ? 0 : Math.ceil(totalNotificaciones / limitePorPagina)
 
     return {
-      productos,
+      notificaciones,
       numeroPagina,
       limitePorPagina,
       totalPaginas,
-      totalProductos
+      totalNotificaciones
     }
   }
 
@@ -47,6 +53,61 @@ export class NotificacionService {
     notificacionExistente.leida = datosNotificacion.leida
 
     return this.notificacionRepository.guardar(notificacionExistente)
+  }
+
+  obtenerNoLeidasDeUsuario(usuarioId) {
+    return this.obtenerNotificacionesDeUsuario(usuarioId, false)
+  }
+
+  obtenerLeidasDeUsuario(usuarioId) {
+    return this.obtenerNotificacionesDeUsuario(usuarioId, true)
+  }
+
+  marcarComoLeida(usuarioId, notificacionId) {
+    this.validarEnteroPositivo(notificacionId, "Id de notificacion")
+    const usuario = this.obtenerUsuarioPorId(usuarioId)
+    const notificacion = this.obtenerNotificaciones(usuario)
+        .find((n) => n.id === notificacionId)
+
+    if (!notificacion) {
+      throw new NotFoundError("Notificacion no encontrada para el usuario")
+    }
+
+    if (typeof notificacion.marcarComoLeida === "function") {
+      notificacion.marcarComoLeida()
+    } else {
+      notificacion.leida = true
+      notificacion.horaLeida = new Date().toISOString()
+    }
+
+    return notificacion
+  }
+
+  obtenerNotificacionesDeUsuario(usuarioId, leida) {
+    const usuario = this.obtenerUsuarioPorId(usuarioId)
+    return this.obtenerNotificaciones(usuario).filter((notificacion) => notificacion.leida === leida)
+  }
+
+  obtenerUsuarioPorId(usuarioId) {
+    this.validarEnteroPositivo(usuarioId, "Id de usuario")
+
+    const medicos = this.medicoService.obtenerTodos()
+    const pacientes = this.pacienteService.obtenerTodos()
+    const actor = [...medicos, ...pacientes].find((a) => a.usuario?.id === usuarioId)
+
+    if (!actor) {
+      throw new NotFoundError("Usuario no encontrado")
+    }
+
+    return actor.usuario
+  }
+
+  obtenerNotificaciones(usuario) {
+    if (!Array.isArray(usuario.notificaciones)) {
+      usuario.notificaciones = []
+    }
+
+    return usuario.notificaciones
   }
 
   validarFiltros({receptor} = {}) {

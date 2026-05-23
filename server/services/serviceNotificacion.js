@@ -2,6 +2,7 @@ import {NotificacionRepository} from "../repositories/repositoryNotificacion.js"
 import {BadRequestError, NotFoundError, UnprocessableEntityError} from "../errors/appError.js";
 import {MedicoService} from "./serviceMedicos.js";
 import {PacienteService} from "./servicePacientes.js";
+import logger from "../utils/logger.js";
 
 export class NotificacionService {
   constructor({
@@ -15,15 +16,19 @@ export class NotificacionService {
   }
 
   obtenerPorId(id) {
+    logger.trace('Buscando notificación por ID: %s', id);
     this.validarEnteroPositivo(id, "Id")
     const notificacion = this.notificacionRepository.obtenerPorId(id)
     if (!notificacion) {
+      logger.warn('Notificación no encontrada con ID: %s', id);
       throw new NotFoundError("Notificacion no encontrada")
     }
+    logger.debug('Notificación encontrada: %s', id);
     return notificacion
   }
 
   obtenerTodos({numeroPagina = 1, limitePorPagina = 10, filtros = {}} = {}) {
+    logger.trace('Obteniendo todas las notificaciones paginadas');
     this.validarPaginacion(numeroPagina, limitePorPagina)
     this.validarFiltros(filtros)
 
@@ -45,6 +50,7 @@ export class NotificacionService {
   }
 
   actualizar(id, datosNotificacion) {
+    logger.info('Actualizando notificación con ID: %s', id);
     this.validarEnteroPositivo(id, "Id")
 
     this.validarDatosNotificacion(datosNotificacion)
@@ -64,6 +70,7 @@ export class NotificacionService {
   }
 
   marcarComoLeida(usuarioId, notificacionId) {
+    logger.info('Marcando notificación %s como leída para usuarioId: %s', notificacionId, usuarioId);
     this.validarEnteroPositivo(notificacionId, "Id de notificacion")
     const usuario = this.obtenerUsuarioPorId(usuarioId)
     const notificacion = this.obtenerNotificaciones(usuario)
@@ -89,6 +96,7 @@ export class NotificacionService {
   }
 
   obtenerUsuarioPorId(usuarioId) {
+    logger.trace('Obteniendo usuario por ID: %s', usuarioId);
     this.validarEnteroPositivo(usuarioId, "Id de usuario")
 
     const medicos = this.medicoService.obtenerTodos()

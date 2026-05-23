@@ -1,6 +1,7 @@
 import {MedicoRepository} from "../repositories/repositoryMedicos.js";
 import {BadRequestError, NotFoundError} from "../errors/appError.js";
 import {Medico} from "../domain/actores/medico.js";
+import logger from "../utils/logger.js";
 
 export class MedicoService {
   constructor({
@@ -10,27 +11,33 @@ export class MedicoService {
   }
 
   obtenerTodos() {
+    logger.trace('MedicoService.obtenerTodos() llamado');
     return this.medicoRepository.obtenerTodos()
   }
 
   obtenerDisponibilidad(id) {
+    logger.debug('Obteniendo disponibilidad para medicoId: %s', id);
     const medico = this.obtenerPorId(id);
     return medico.disponibilidades;
   }
 
   agregarDisponibilidad(id, disponibilidad) {
+    logger.info('Agregando disponibilidad al medicoId: %s', id);
     const medico = this.obtenerPorId(id);
     medico.disponibilidades.push(disponibilidad);
+    logger.debug('Disponibilidad agregada');
     return medico.disponibilidades;
   }
 
   eliminarDisponibilidad(id, disponibilidad) {
+    logger.warn('Eliminando disponibilidad %s del medicoId: %s', disponibilidad.id, id);
     const medico = this.obtenerPorId(id);
     medico.disponibilidades = medico.disponibilidades.filter(d => d.id !== disponibilidad.id)
     return medico.disponibilidades;
   }
 
   modificarDisponibilidad(medicoId, disponibilidadId, disponibilidad) {
+    logger.info('Modificando disponibilidad %s del medicoId: %s', disponibilidadId, medicoId);
     const medico = this.obtenerPorId(medicoId);
     medico.disponibilidades = medico.disponibilidades.filter(d => d.id !== disponibilidadId)
     medico.disponibilidades.push(disponibilidad);
@@ -67,15 +74,19 @@ export class MedicoService {
   }
 
   obtenerPorId(id) {
+    logger.trace('Buscando médico por ID: %s', id);
     this.validarEnteroPositivo(id, "Id")
     const medico = this.medicoRepository.obtenerPorId(id)
     if (!medico) {
+      logger.warn('Médico no encontrado con ID: %s', id);
       throw new NotFoundError("medico no encontrado")
     }
+    logger.debug('Médico encontrado: %s', id);
     return medico
   }
 
   crear(datosMedico) {
+    logger.info('Creando nuevo médico con matrícula: %s', datosMedico.matricula);
     this.validarDatosMedico(datosMedico)
 
     const medico = new Medico(
@@ -93,6 +104,7 @@ export class MedicoService {
   }
 
   eliminar(id) {
+    logger.warn('Eliminando médico con ID: %s', id);
     this.validarEnteroPositivo(id, "Id")
     const medico = this.obtenerPorId(id)
 
@@ -102,6 +114,7 @@ export class MedicoService {
   }
 
   actualizar(id, datosMedico) {
+    logger.info('Actualizando médico con ID: %s', id);
     this.validarEnteroPositivo(id, "Id")
 
     this.validarDatosMedico(datosMedico)

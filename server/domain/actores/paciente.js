@@ -1,4 +1,5 @@
 import {pacienteSchema} from "../../schemas/pacienteSchema.js";
+import logger from "../../utils/logger.js";
 
 export class Paciente {
   id;
@@ -13,6 +14,7 @@ export class Paciente {
 
   constructor(props) {
     Object.assign(this, props);
+    logger.debug('Paciente instanciado');
   }
 
   static from(data) {
@@ -20,6 +22,7 @@ export class Paciente {
   }
 
   verHistorialTurnos() {
+    logger.info('Viendo historial de turnos del paciente %s', this.id);
     return this.historialTurnos;
   }
 

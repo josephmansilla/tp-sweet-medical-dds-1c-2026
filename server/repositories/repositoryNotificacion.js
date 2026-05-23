@@ -1,5 +1,6 @@
 import {BadRequestError, NotFoundError, UnprocessableEntityError} from "../errors/appError.js";
 import {Notificacion} from "../domain/notificaciones/notificacion.js";
+import logger from "../utils/logger.js";
 
 export class NotificacionRepository {
   constructor() {
@@ -8,6 +9,7 @@ export class NotificacionRepository {
   }
 
   obtenerTodos() {
+    logger.trace('NotificacionRepository.obtenerTodos() llamado');
     return Object.values(this.notificaciones)
   }
 
@@ -33,12 +35,14 @@ export class NotificacionRepository {
   }
 
   guardar(notificacion) {
+    logger.trace('NotificacionRepository.guardar() llamado');
     this.validarNotificacion(notificacion)
 
     const id = notificacion.id ?? this.nextId++
     notificacion.id = id
     this.notificaciones[id] = notificacion
 
+    logger.debug('Notificación guardada con ID: %s', id);
     return notificacion
   }
 
@@ -51,15 +55,19 @@ export class NotificacionRepository {
   }
 
   obtenerPorId(id, {incluirEliminados = false} = {}) {
+    logger.trace('NotificacionRepository.obtenerPorId() llamado con ID: %s', id);
     this.validarId(id)
     const notificacion = this.notificaciones[id] ?? null
     if (!notificacion) {
+      logger.warn('Notificación no encontrada en el repositorio con ID: %s', id);
       return null
     }
     if (!incluirEliminados && notificacion.eliminada) {
+      logger.debug('Notificación con ID: %s está eliminada, retornando null', id);
       return null
     }
 
+    logger.debug('Notificación encontrada y retornada con ID: %s', id);
     return notificacion
   }
 

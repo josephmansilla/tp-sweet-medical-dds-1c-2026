@@ -1,5 +1,6 @@
 import {BadRequestError, UnprocessableEntityError} from "../errors/appError.js";
 import {Turno} from "../domain/turno/turno.js";
+import logger from "../utils/logger.js";
 
 export class TurnoRepository {
   constructor() {
@@ -10,6 +11,7 @@ export class TurnoRepository {
   }
 
   obtenerTodos() {
+    logger.trace('TurnoRepository.obtenerTodos() llamado');
     return Object.values(this.turnos).filter((turno) => !turno.eliminado)
   }
 
@@ -103,12 +105,14 @@ export class TurnoRepository {
   }
 
   guardar(turno) {
+    logger.trace('TurnoRepository.guardar() llamado');
     this.validarTurno(turno)
 
     const id = turno.id ?? this.nextId++
     turno.id = id
     this.turnos[id] = turno
 
+    logger.debug('Turno guardado con ID: %s', id);
     return turno
   }
 
@@ -124,15 +128,19 @@ export class TurnoRepository {
   }
 
   obtenerPorId(id, {incluirEliminados = false} = {}) {
+    logger.trace('TurnoRepository.obtenerPorId() llamado con ID: %s', id);
     this.validarId(id)
     const turno = this.turnos[id] ?? null
     if (!turno) {
+      logger.warn('Turno no encontrado en el repositorio con ID: %s', id);
       return null
     }
-    if (!incluirEliminados) {
-      return turno
+    if (!incluirEliminados && turno.eliminado) {
+      logger.debug('Turno con ID: %s está eliminado, retornando null', id);
+      return null
     }
 
+    logger.debug('Turno encontrado y retornado con ID: %s', id);
     return turno
   }
 

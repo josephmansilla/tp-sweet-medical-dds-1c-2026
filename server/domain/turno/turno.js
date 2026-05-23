@@ -9,6 +9,7 @@ import { ModificacionTurno } from "./modificacionTurno.js"
 import { PacienteInactivoError } from "../../errors/pacienteErrors.js";
 import { MedicoNoEsAsignadoError } from "../../errors/medicoErrors.js";
 import { turnoSchema } from "../../schemas/turnoSchema.js";
+import logger from "../../utils/logger.js";
 
 
 
@@ -28,6 +29,7 @@ export class Turno {
 
   constructor(props) {
     Object.assign(this, props);
+    logger.debug('Turno instanciado');
   }
 
   static from(data) {
@@ -40,6 +42,7 @@ export class Turno {
 
   actualizarEstado(datosTurno, medico, paciente) {
     const tipoModificacion = datosTurno.tipoModificacionEnum;
+    logger.info('Actualizando estado del turno %s con tipo de modificación: %s', this.id, tipoModificacion);
     if (tipoModificacion === "RESERVAR") { this.reservarse(datosTurno.paciente); }
     if (tipoModificacion === "CANCELAR") { this.cancelarse(datosTurno.medico, datosTurno.paciente); }
     if (tipoModificacion === "REALIZADO") { this.marcarRealizado(medico); }
@@ -49,9 +52,13 @@ export class Turno {
   }
 
   reservarse(paciente) {
+    logger.info('Reservando turno %s para paciente %s', this.id, paciente?.id);
     const nombre = this.validarPaciente(paciente, this)
     if (this.estado !== EstadoTurnoEnum.DISPONIBLE
-    && this.eliminado !== true) { throw new TurnoEstadoInvalidoParaReservaError(); }
+    && this.eliminado !== true) { 
+      logger.warn('Estado inválido para reservar turno %s', this.id);
+      throw new TurnoEstadoInvalidoParaReservaError(); 
+    }
 
     const motivoReservacion = "Agendar turno";
     this.historial.push(new ModificacionTurno(
@@ -68,11 +75,15 @@ export class Turno {
   }
 
   cancelarse(medico, paciente) {
+    logger.info('Cancelando turno %s', this.id);
     let nombre = this.validarMedicoPaciente(medico, paciente, this);
     if (this.estado === EstadoTurnoEnum.REALIZADO
       || (this.estado === EstadoTurnoEnum.DISPONIBLE && medico === null)
       || this.estado === EstadoTurnoEnum.CANCELADO
-    ) { throw new TurnoEstadoInvalidoParaCancelacionError(); }
+    ) { 
+      logger.warn('Estado inválido para cancelar turno %s', this.id);
+      throw new TurnoEstadoInvalidoParaCancelacionError(); 
+    }
 
     const motivoCancelado = "No se puede asistir al turno";
     this.historial.push(new ModificacionTurno(
@@ -89,7 +100,11 @@ export class Turno {
   }
 
   marcarRealizado(medico) {
-    if (this.estado !== EstadoTurnoEnum.CONFIRMADO) { throw new TurnoEstadoInvalidoParaRealizacionError(); }
+    logger.info('Marcando turno %s como realizado', this.id);
+    if (this.estado !== EstadoTurnoEnum.CONFIRMADO) { 
+      logger.warn('Estado inválido para realizar turno %s', this.id);
+      throw new TurnoEstadoInvalidoParaRealizacionError(); 
+    }
     if (medico.id !== this.id_medico) { throw new MedicoNoEsAsignadoError(); }
 
     const motivoRealizado = "El turno ha finalizado";

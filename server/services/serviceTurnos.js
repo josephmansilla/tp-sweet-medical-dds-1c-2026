@@ -4,6 +4,7 @@ import {Turno} from "../domain/turno/turno.js";
 import {EstadoTurnoEnum} from "../domain/enums/estadoTurnoEnum.js";
 import {MedicoService} from "./serviceMedicos.js"
 import {PacienteService} from "./servicePacientes.js"
+import logger from "../utils/logger.js";
 
 export class TurnoService {
   constructor({
@@ -17,6 +18,7 @@ export class TurnoService {
   }
 
   obtenerTodos({numeroPagina = 1, limitePorPagina = 10, filtros = {}, ordenamiento = {}} = {}) {
+    logger.trace('Obteniendo todos los turnos con filtros: %s', JSON.stringify(filtros));
     this.validarPaginacion(numeroPagina, limitePorPagina)
     this.validarFiltros(filtros)
 
@@ -37,21 +39,27 @@ export class TurnoService {
   }
 
   obtenerPorId(id) {
+    logger.trace('Buscando turno por ID: %s', id);
     this.validarEnteroPositivo(id, "Id");
     const turno = this.turnoRepository.obtenerPorId(id);
     if (!turno) {
+      logger.warn('Turno no encontrado con ID: %s', id);
       throw new NotFoundError("Turno no encontrado");
     }
+    logger.debug('Turno encontrado: %s', id);
     return turno;
   }
 
   disparadorTurnos(periocidad) {
+    logger.info('Ejecutando disparador de turnos con periocidad: %s', periocidad);
     return this.turnoRepository.guardarPeriocidadDisparador(periocidad);
   }
 
   crear(datosTurno) {
+    logger.info('Creando nuevo turno para medicoId: %s', datosTurno.id_medico);
     const medico = this.medicoService.obtenerPorId(datosTurno.id_medico);
     if (!medico) {
+      logger.warn('Médico no existe al crear turno: %s', datosTurno.id_medico);
       throw new NotFoundError("El médico no existe");
     }
 
@@ -93,6 +101,7 @@ export class TurnoService {
   }
 
   modificarTurno(datosTurno) {
+    logger.info('Modificando turno con ID: %s', datosTurno.id_turno);
     const turno = this.obtenerPorId(datosTurno.id_turno);
     let paciente = null;
     let medico = null;

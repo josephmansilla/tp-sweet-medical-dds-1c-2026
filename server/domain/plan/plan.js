@@ -1,4 +1,4 @@
-import {planSchema} from "../../schemas/zod/planSchema.js";
+import {planSchema} from "../../schemas/planSchema.js";
 import {isNil} from "lodash-es";
 import {NivelCoberturaEnum} from "../enums/nivelCoberturaEnum.js";
 

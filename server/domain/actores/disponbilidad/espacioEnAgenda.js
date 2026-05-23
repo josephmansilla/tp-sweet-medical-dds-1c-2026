@@ -1,4 +1,4 @@
-import {espacioEnAgendaSchema} from "../../../schemas/zod/espacioEnAgendaSchema.js";
+import {espacioEnAgendaSchema} from "../../../schemas/espacioEnAgendaSchema.js";
 
 export class EspacioEnAgenda {
   fechaHora;

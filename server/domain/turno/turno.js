@@ -8,7 +8,7 @@ import {
 import { ModificacionTurno } from "./modificacionTurno.js"
 import { PacienteInactivoError } from "../../errors/pacienteErrors.js";
 import { MedicoNoEsAsignadoError } from "../../errors/medicoErrors.js";
-import { turnoSchema } from "../../schemas/zod/turnoSchema.js";
+import { turnoSchema } from "../../schemas/turnoSchema.js";
 
 
 

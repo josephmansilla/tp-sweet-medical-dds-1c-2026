@@ -1,4 +1,4 @@
-import {medicoSchema} from "../../schemas/zod/medicoSchema.js";
+import {medicoSchema} from "../../schemas/medicoSchema.js";
 
 export class Medico {
   id;

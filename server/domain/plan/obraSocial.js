@@ -1,4 +1,4 @@
-import {obraSocialSchema} from "../../schemas/zod/obraSocialSchema.js";
+import {obraSocialSchema} from "../../schemas/obraSocialSchema.js";
 
 export class ObraSocial {
   id;

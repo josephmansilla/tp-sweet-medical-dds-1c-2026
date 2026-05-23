@@ -1,4 +1,4 @@
-import {usuarioSchema} from "../../schemas/zod/usuarioSchema.js";
+import {usuarioSchema} from "../../schemas/usuarioSchema.js";
 
 
 export class Usuario {

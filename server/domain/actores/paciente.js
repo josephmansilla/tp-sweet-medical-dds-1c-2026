@@ -1,4 +1,4 @@
-import {pacienteSchema} from "../../schemas/zod/pacienteSchema.js";
+import {pacienteSchema} from "../../schemas/pacienteSchema.js";
 
 export class Paciente {
   id;

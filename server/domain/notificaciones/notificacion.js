@@ -1,4 +1,4 @@
-import {notificacionSchema} from "../../schemas/zod/notificacionSchema.js";
+import {notificacionSchema} from "../../schemas/notificacionSchema.js";
 
 
 export class Notificacion {

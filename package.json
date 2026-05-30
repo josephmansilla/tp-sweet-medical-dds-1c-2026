@@ -12,7 +12,8 @@
     "lint": "eslint ."
   },
   "jest": {
-    "testEnvironment": "node"
+    "testEnvironment": "node",
+    "testMatch": ["**/test/**/*.test.js"]
   },
   "keywords": [],
   "author": "",

@@ -1,4 +1,4 @@
-import {direccionSchema} from "../../../schemas/zod/direccionSchema.js";
+import {direccionSchema} from "../../../schemas/direccionSchema.js";
 
 export class Direccion {
   id;

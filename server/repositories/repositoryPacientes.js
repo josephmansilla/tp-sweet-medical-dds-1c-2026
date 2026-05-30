@@ -1,5 +1,6 @@
 import {BadRequestError, NotFoundError, UnprocessableEntityError} from "../errors/appError.js";
 import {Paciente} from "../domain/actores/paciente.js";
+import logger from "../utils/logger.js";
 
 export class PacienteRepository {
   constructor() {
@@ -8,16 +9,19 @@ export class PacienteRepository {
   }
 
   obtenerTodos() {
+    logger.trace('PacienteRepository.obtenerTodos() llamado');
     return Object.values(this.pacientes).filter((paciente) => paciente.activo)
   }
 
   guardar(paciente) {
+    logger.trace('PacienteRepository.guardar() llamado');
     this.validarPaciente(paciente)
 
     const id = paciente.id ?? this.nextId++
     paciente.id = id
     this.pacientes[id] = paciente
 
+    logger.debug('Paciente guardado con ID: %s', id);
     return paciente
   }
 
@@ -30,18 +34,22 @@ export class PacienteRepository {
   }
 
   obtenerPorId(id, {incluirDesactivados = false} = {}) {
+    logger.trace('PacienteRepository.obtenerPorId() llamado con ID: %s', id);
     this.validarId(id)
 
     const paciente = this.pacientes[id] ?? null
 
     if (!paciente) {
+      logger.warn('Paciente no encontrado en el repositorio con ID: %s', id);
       return null
     }
 
-    if (!incluirDesactivados && paciente.activo) {
+    if (!incluirDesactivados && paciente.activo === false) {
+      logger.debug('Paciente con ID: %s está inactivo, retornando null', id);
       return null
     }
 
+    logger.debug('Paciente encontrado y retornado con ID: %s', id);
     return paciente
   }
 

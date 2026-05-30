@@ -1,4 +1,4 @@
-import { coberturaServicioSchema } from "../../schemas/zod/coberturaSchema.js";
+import { coberturaServicioSchema } from "../../schemas/coberturaSchema.js";
 
 
 export class CoberturaEspecialidad {

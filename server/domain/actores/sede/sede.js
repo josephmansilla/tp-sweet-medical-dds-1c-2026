@@ -1,4 +1,4 @@
-import {sedeSchema} from "../../../schemas/zod/sedeSchema.js";
+import {sedeSchema} from "../../../schemas/sedeSchema.js";
 
 
 export class Sede {

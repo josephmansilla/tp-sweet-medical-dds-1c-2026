@@ -1,4 +1,4 @@
-import {servicioSchema} from "../../schemas/zod/servicioSchema.js";
+import {servicioSchema} from "../../schemas/servicioSchema.js";
 
 
 export class Servicio {

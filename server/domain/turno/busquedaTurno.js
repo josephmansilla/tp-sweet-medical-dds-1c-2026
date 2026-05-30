@@ -1,4 +1,4 @@
-import {busquedaTurnoSchema} from "../../schemas/zod/busquedaTurnoSchema.js";
+import {busquedaTurnoSchema} from "../../schemas/busquedaTurnoSchema.js";
 
 export class BusquedaTurno {
   medico;

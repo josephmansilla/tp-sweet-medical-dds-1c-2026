@@ -23,11 +23,31 @@ export class PlanService {
 
   async obtenerPorId(id) {
     this.validarMongoId(id, "Id");
-    const plan = await this.planRepository.obtenerPorId(id);
-    if (!plan) {
+    // Simulamos que el respositorio devuelve la entidad
+    let planData = await this.planRepository.obtenerPorId(id);
+    if (!planData) {
       throw new NotFoundError("Plan no encontrado");
     }
-    return plan;
+    // Convert to domain entity for rich operations
+    return new Plan(planData);
+  }
+  
+  async agregarCobertura(id, cobertura) {
+    const plan = await this.obtenerPorId(id);
+    plan.agregarCobertura(cobertura);
+    return await this.planRepository.guardar(plan);
+  }
+
+  async modificarCobertura(id, servicio, nuevaCobertura) {
+    const plan = await this.obtenerPorId(id);
+    plan.modificarCobertura(servicio, nuevaCobertura);
+    return await this.planRepository.guardar(plan);
+  }
+
+  async darDeBaja(id) {
+    const plan = await this.obtenerPorId(id);
+    plan.darDeBaja();
+    return await this.planRepository.guardar(plan);
   }
 
   validarDatosPlan(datosPlan) {

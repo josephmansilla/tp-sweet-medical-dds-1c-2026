@@ -19,6 +19,16 @@ export class PlanController {
     }
   }
 
+  obtenerPorId = async (req, res, next) => {
+    try {
+      const plan = await this.planService.obtenerPorId(req.params.id);
+      return res.status(200).json(plan);
+    } catch (error) {
+      if (error.message.includes("no encontrado")) return res.status(404).json({ error: error.message });
+      return next(error);
+    }
+  }
+
   crearPlan = async (req, res, next) => {
     try {
       const result = planSchema.safeParse(req.body);
@@ -33,6 +43,38 @@ export class PlanController {
     } catch (error) {
       logger.error('Error al crear plan: %s', error.message);
       return next(error);
+    }
+  }
+
+  agregarCobertura = async (req, res, next) => {
+    try {
+      await this.planService.agregarCobertura(req.params.id, req.body);
+      const plan = await this.planService.obtenerPorId(req.params.id);
+      return res.status(200).json(plan);
+    } catch (error) {
+      if (error.message.includes("no encontrado")) return res.status(404).json({ error: error.message });
+      return res.status(400).json({ error: error.message });
+    }
+  }
+
+  modificarCobertura = async (req, res, next) => {
+    try {
+      await this.planService.modificarCobertura(req.params.id, req.params.servicioId, req.body);
+      const plan = await this.planService.obtenerPorId(req.params.id);
+      return res.status(200).json(plan);
+    } catch (error) {
+      if (error.message.includes("no encontrado")) return res.status(404).json({ error: error.message });
+      return res.status(400).json({ error: error.message });
+    }
+  }
+
+  darDeBaja = async (req, res, next) => {
+    try {
+      await this.planService.darDeBaja(req.params.id);
+      return res.status(204).send();
+    } catch (error) {
+      if (error.message.includes("no encontrado")) return res.status(404).json({ error: error.message });
+      return res.status(400).json({ error: error.message });
     }
   }
 }

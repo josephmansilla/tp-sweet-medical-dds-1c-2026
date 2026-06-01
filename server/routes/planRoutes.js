@@ -1,15 +1,14 @@
-import express from "express";
+import { Router } from "express";
 import { PlanController } from "../controllers/controllerPlanes.js";
 
-const planController = new PlanController();
-const router = express.Router();
+const router = Router();
+const controller = new PlanController();
 
-router.route("/")
-    .get((req, res, next) => {
-      planController.obtenerPlanes(req, res, next);
-    })
-    .post((req, res, next) => {
-      planController.crearPlan(req, res, next);
-    });
+router.get("/", controller.obtenerPlanes);
+router.post("/", controller.crearPlan);
+router.get("/:id", controller.obtenerPorId);
+router.post("/:id/coberturas", controller.agregarCobertura);
+router.put("/:id/coberturas/:servicioId", controller.modificarCobertura);
+router.delete("/:id", controller.darDeBaja);
 
 export default router;

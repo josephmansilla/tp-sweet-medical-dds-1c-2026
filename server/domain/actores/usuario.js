@@ -4,9 +4,11 @@ import logger from "../../utils/logger.js";
 export class Usuario {
   id;
   notificaciones = [];
+  activo = true;
 
   constructor(props) {
     Object.assign(this, props);
+    if (!this.notificaciones) this.notificaciones = [];
   }
 
   static async from(data) {
@@ -20,27 +22,34 @@ export class Usuario {
     }
   }
 
+  desactivar() {
+    if (!this.activo) throw new Error("El usuario ya está inactivo.");
+    this.activo = false;
+  }
+
+  activar() {
+    if (this.activo) throw new Error("El usuario ya está activo.");
+    this.activo = true;
+  }
+
   async agregarNotificacion(notificacion) {
     logger.info('Agregando notificación al usuario %s', this.id);
-    if (!this.notificaciones) {
-      this.notificaciones = [];
-    }
     this.notificaciones.push(notificacion);
   }
 
   async obtenerNotificaciones() {
     logger.info('Obteniendo notificaciones del usuario %s', this.id);
-    return this.notificaciones || [];
+    return this.notificaciones;
   }
 
   async marcarNotificacionComoLeida(notificacionId) {
     logger.info('Marcando notificación %s como leída para usuario %s', notificacionId, this.id);
-    if (this.notificaciones) {
-      const notificacion = this.notificaciones.find(n => n.id === notificacionId);
-      if (notificacion) {
-        notificacion.leida = true;
-        notificacion.horaLeida = new Date();
-      }
+    const notificacion = this.notificaciones.find(n => n.id === notificacionId);
+    if (notificacion) {
+      notificacion.leida = true;
+      notificacion.horaLeida = new Date();
+    } else {
+      throw new Error("Notificación no encontrada.");
     }
   }
 }

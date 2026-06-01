@@ -6,7 +6,6 @@ import { pacienteSchema } from "./pacienteSchema.js";
 import { sedeSchema } from "./sedeSchema.js";
 import { z } from "zod";
 import mongoose from "mongoose";
-import { Turno } from "../domain/turno/turno.js";
 
 export const turnoSchema = z.object({
   id: z.number(),
@@ -90,7 +89,7 @@ const TurnoSchema = new mongoose.Schema({
   estado: {
     type: String,
     enum: EstadoTurnoEnumValores,
-    default: EstadoTurnoEnum.DISPONIBLE,
+    default: EstadoTurnoEnum.DISPONIBLE.nombre,
     required: true
   },
   historial: [{
@@ -145,7 +144,7 @@ TurnoSchema.statics.findByEstado = function(estado) {
 // Buscar turnos disponibles
 TurnoSchema.statics.findDisponibles = function() {
   return this.find({
-    estado: EstadoTurnoEnum.DISPONIBLE,
+    estado: EstadoTurnoEnum.DISPONIBLE.nombre,
     eliminado: false,
     paciente: null
   });
@@ -164,7 +163,7 @@ TurnoSchema.statics.findByDateRange = function(startDate, endDate) {
 
 // Verificar si el turno está disponible para reserva
 TurnoSchema.methods.estaDisponible = function() {
-  return this.estado === EstadoTurnoEnum.DISPONIBLE &&
+  return this.estado === EstadoTurnoEnum.DISPONIBLE.nombre &&
       !this.eliminado &&
       this.paciente === null;
 };
@@ -178,13 +177,13 @@ TurnoSchema.pre('save', function(next) {
   }
 
   // Validar que si hay paciente, el estado no sea DISPONIBLE
-  if (this.paciente && this.estado === EstadoTurnoEnum.DISPONIBLE) {
+  if (this.paciente && this.estado === EstadoTurnoEnum.DISPONIBLE.nombre) {
     next(new Error('Un turno con paciente asignado no puede estar disponible'));
     return;
   }
 
   // Validar que si no hay paciente, el estado sea DISPONIBLE
-  if (!this.paciente && this.estado !== EstadoTurnoEnum.DISPONIBLE) {
+  if (!this.paciente && this.estado !== EstadoTurnoEnum.DISPONIBLE.nombre) {
     next(new Error('Un turno sin paciente debe estar disponible'));
     return;
   }
@@ -197,6 +196,6 @@ TurnoSchema.index({ id_medico: 1, fechaHora: 1 });
 TurnoSchema.index({ paciente: 1, fechaHora: 1 });
 TurnoSchema.index({ estado: 1 });
 TurnoSchema.index({ sede: 1, fechaHora: 1 });
-TurnoSchema.loadClass(Turno);
+
 
 export const TurnoModel = mongoose.model('Turno', TurnoSchema);

@@ -1,6 +1,5 @@
 import mongoose from "mongoose";
 import { z } from "zod";
-import { Notificacion } from "../domain/notificaciones/notificacion.js";
 
 export const notificacionSchema = z.object({
   id: z.number(),
@@ -68,6 +67,6 @@ NotificacionSchema.set('toJSON', {
   versionKey: false
 });
 
-NotificacionSchema.loadClass(Notificacion);
+
 
 export const NotificacionModel = mongoose.model('Notificacion', NotificacionSchema);

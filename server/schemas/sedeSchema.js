@@ -1,7 +1,6 @@
 import mongoose from "mongoose";
 import { z } from "zod";
 import { direccionSchema } from "./direccionSchema.js";
-import { Sede } from "../domain/actores/sede/sede.js";
 
 export const sedeSchema = z.object({
   id: z.number(),
@@ -51,6 +50,6 @@ SedeSchema.set('toJSON', {
   versionKey: false
 });
 
-SedeSchema.loadClass(Sede);
+
 
 export const SedeModel = mongoose.model('Sede', SedeSchema);

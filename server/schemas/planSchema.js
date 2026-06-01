@@ -1,7 +1,6 @@
 import mongoose from "mongoose";
 import { z } from "zod";
 import { coberturaServicioSchema } from "./coberturaSchema.js";
-import { Plan } from "../domain/plan/plan.js";
 
 export const planSchema = z.object({
   id: z.number(),
@@ -38,6 +37,6 @@ PlanSchema.set('toJSON', {
   versionKey: false
 });
 
-PlanSchema.loadClass(Plan);
+
 
 export const PlanModel = mongoose.model('Plan', PlanSchema);

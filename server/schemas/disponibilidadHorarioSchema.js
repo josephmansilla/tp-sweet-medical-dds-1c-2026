@@ -2,7 +2,6 @@ import mongoose from "mongoose";
 import { z } from "zod";
 import { DiaSemanaEnumValores } from "../domain/enums/diaSemanaEnum.js";
 import { sedeSchema } from "./sedeSchema.js";
-import { DisponibilidadHoraria } from "../domain/actores/disponbilidad/disponibilidadHoraria.js";
 
 export const disponibilidadHorariaSchema = z.object({
   id: z.number(),
@@ -60,6 +59,6 @@ DisponibilidadHorariaSchema.set('toJSON', {
   versionKey: false
 });
 
-DisponibilidadHorariaSchema.loadClass(DisponibilidadHoraria);
+
 
 export const DisponibilidadHorariaModel = mongoose.model('DisponibilidadHoraria', DisponibilidadHorariaSchema);

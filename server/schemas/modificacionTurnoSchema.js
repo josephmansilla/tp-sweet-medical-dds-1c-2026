@@ -1,7 +1,6 @@
 import mongoose from "mongoose";
 import { z } from "zod";
 import { EstadoTurnoEnumValores } from "../domain/enums/estadoTurnoEnum.js";
-import { ModificacionTurno } from "../domain/turno/modificacionTurno.js";
 
 export const modificacionTurnoSchema = z.object({
   estadoAnterior: z.enum(EstadoTurnoEnumValores),
@@ -76,6 +75,6 @@ ModificacionTurnoSchema.set('toJSON', {
   versionKey: false
 });
 
-ModificacionTurnoSchema.loadClass(ModificacionTurno);
+
 
 export const ModificacionTurnoModel = mongoose.model('ModificacionTurno', ModificacionTurnoSchema);

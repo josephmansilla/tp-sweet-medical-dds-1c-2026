@@ -86,7 +86,7 @@ export class MedicoService {
   }
 
   crear(datosMedico) {
-    logger.info('Creando nuevo médico con matrícula: %s', datosMedico.matricula);
+    logger.info('Creando nuevo médico con matrícula: %s', datosMedico?.matricula);
     this.validarDatosMedico(datosMedico)
 
     const medico = new Medico(

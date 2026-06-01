@@ -6,7 +6,6 @@ import { turnoSchema } from "./turnoSchema.js";
 import { sedeSchema } from "./sedeSchema.js";
 import {espacioEnAgendaSchema} from "./espacioEnAgendaSchema.js";
 import {usuarioSchema} from "./usuarioSchema.js";
-import {Medico} from "../domain/actores/medico.js";
 
 export const medicoSchema = z.object({
   id: z.number(),
@@ -109,6 +108,6 @@ MedicoSchema.set('toJSON', {
 });
 // Ocultar la version key en las respuestas JSON
 
-MedicoSchema.loadClass(Medico);
+
 
 export const MedicoModel = mongoose.model('Medico', MedicoSchema);

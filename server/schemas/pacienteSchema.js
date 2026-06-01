@@ -3,7 +3,6 @@ import { z } from "zod";
 import { modificacionTurnoSchema } from "./modificacionTurnoSchema.js";
 import { planSchema } from "./planSchema.js";
 import { usuarioSchema } from "./usuarioSchema.js";
-import { Paciente } from "../domain/actores/paciente.js";
 
 export const pacienteSchema = z.object({
   id: z.number(),
@@ -86,6 +85,6 @@ PacienteSchema.set('toJSON', {
   versionKey: false
 });
 
-PacienteSchema.loadClass(Paciente);
+
 
 export const PacienteModel = mongoose.model('Paciente', PacienteSchema);

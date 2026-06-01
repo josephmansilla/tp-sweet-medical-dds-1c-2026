@@ -1,0 +1,7 @@
+22:12:36.737 [ . ] Esto es un TRACE message 	->logger.test.js:25
+22:12:36.764 [ - ] Esto es un DEBUG message 	->logger.test.js:26
+22:12:36.766 [ i ] Esto es un INFO message 	->logger.test.js:27
+22:12:36.768 [ ! ] Esto es un WARN message 	->logger.test.js:28
+22:12:36.770 [ E ] Esto es un ERROR message 	->logger.test.js:29
+22:12:36.773 [ i ] User John Doe created with ID: 42 	->logger.test.js:37
+22:12:36.774 [ - ] Processing %d items in batch 	->logger.test.js:38

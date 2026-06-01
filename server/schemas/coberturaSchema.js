@@ -2,7 +2,6 @@ import mongoose from "mongoose";
 import { z } from "zod";
 import { servicioSchema } from "./servicioSchema.js";
 import { NivelCoberturaEnumValores } from "../domain/enums/nivelCoberturaEnum.js";
-import { CoberturaEspecialidad } from "../domain/plan/cobertura.js";
 
 export const coberturaServicioSchema = z.object({
   id: z.number(),
@@ -54,6 +53,6 @@ CoberturaServicioSchema.set('toJSON', {
   versionKey: false
 });
 
-CoberturaServicioSchema.loadClass(CoberturaEspecialidad);
+
 
 export const CoberturaServicioModel = mongoose.model('CoberturaServicio', CoberturaServicioSchema);

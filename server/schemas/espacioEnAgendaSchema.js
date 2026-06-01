@@ -1,7 +1,6 @@
 import mongoose from "mongoose";
 import { z } from "zod";
 import { sedeSchema } from "./sedeSchema.js";
-import { EspacioEnAgenda } from "../domain/actores/disponbilidad/espacioEnAgenda.js";
 
 export const espacioEnAgendaSchema = z.object({
   fechaHora: z.iso.date(),
@@ -37,6 +36,6 @@ EspacioEnAgendaSchema.set('toJSON', {
   versionKey: false
 });
 
-EspacioEnAgendaSchema.loadClass(EspacioEnAgenda);
+
 
 export const EspacioEnAgendaModel = mongoose.model('EspacioEnAgenda', EspacioEnAgendaSchema);

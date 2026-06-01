@@ -4,7 +4,6 @@ import { medicoSchema } from "./medicoSchema.js";
 import { servicioSchema } from "./servicioSchema.js";
 import { sedeSchema } from "./sedeSchema.js";
 import { EstadoTurnoEnumValores } from "../domain/enums/estadoTurnoEnum.js";
-import { BusquedaTurno } from "../domain/turno/busquedaTurno.js";
 
 export const busquedaTurnoSchema = z.object({
   medico: medicoSchema,
@@ -81,6 +80,6 @@ BusquedaTurnoSchema.set('toJSON', {
   versionKey: false
 });
 
-BusquedaTurnoSchema.loadClass(BusquedaTurno);
+
 
 export const BusquedaTurnoModel = mongoose.model('BusquedaTurno', BusquedaTurnoSchema);

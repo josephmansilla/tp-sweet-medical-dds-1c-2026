@@ -1,7 +1,6 @@
 import {TipoServicioEnumValores} from "../domain/enums/tipoServicioEnum.js";
 import {z} from "zod";
 import mongoose from "mongoose";
-import {Servicio} from "../domain/plan/servicio.js";
 
 export const servicioSchema = z.object({
   id: z.number(),
@@ -68,6 +67,6 @@ ServicioSchema.set('toJSON', {
   versionKey: false
 });
 
-ServicioSchema.loadClass(Servicio);
+
 
 export const ServicioModel = mongoose.model('Servicio', ServicioSchema);

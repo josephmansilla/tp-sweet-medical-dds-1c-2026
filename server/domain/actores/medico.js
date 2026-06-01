@@ -28,7 +28,7 @@ export class Medico {
     return this.servicios.find(s => s.nombre === servicio)
   }
   verNotificaciones() {
-    return this.usuario.verNotificaciones;
+    return this.usuario?.notificaciones ?? [];
   }
   generarEspaciosEnAgenda() {
 

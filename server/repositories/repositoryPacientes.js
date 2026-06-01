@@ -1,80 +1,55 @@
-import {BadRequestError, NotFoundError, UnprocessableEntityError} from "../errors/appError.js";
-import {Paciente} from "../domain/actores/paciente.js";
+import { PacientePersistenceModel } from "../persistence/schemas/pacienteModel.js";
+import { PacienteMapper } from "../persistence/mappers/domainMappers.js";
+import { MongoRepository } from "./mongoRepository.js";
+import { BadRequestError } from "../errors/appError.js";
 import logger from "../utils/logger.js";
 
-export class PacienteRepository {
+export class PacienteRepository extends MongoRepository {
   constructor() {
-    this.pacientes = {}
-    this.nextId = 1
+    super({
+      model: PacientePersistenceModel,
+      mapper: PacienteMapper,
+    });
   }
 
-  obtenerTodos() {
-    logger.trace('PacienteRepository.obtenerTodos() llamado');
-    return Object.values(this.pacientes).filter((paciente) => paciente.activo)
+  async obtenerTodos() {
+    logger.trace("PacienteRepository.obtenerTodos() llamado");
+    return await this.findAll();
   }
 
-  guardar(paciente) {
-    logger.trace('PacienteRepository.guardar() llamado');
-    this.validarPaciente(paciente)
+  async obtenerPorId(id, { incluirDesactivados = false, incluirEliminados = false } = {}) {
+    logger.trace("PacienteRepository.obtenerPorId() llamado con ID: %s", id);
+    const paciente = await this.findById(id, { incluirEliminados });
 
-    const id = paciente.id ?? this.nextId++
-    paciente.id = id
-    this.pacientes[id] = paciente
+    if (!paciente || (!incluirDesactivados && paciente.activo === false)) {
+      return null;
+    }
 
-    logger.debug('Paciente guardado con ID: %s', id);
-    return paciente
+    return paciente;
   }
 
-  guardarTodos(pacientes) {
+  async guardar(paciente) {
+    logger.trace("PacienteRepository.guardar() llamado");
+    if (paciente?.id && this.isValidId(paciente.id)) {
+      return await this.update(paciente.id, paciente);
+    }
+
+    return await this.create(paciente);
+  }
+
+  async guardarTodos(pacientes) {
     if (!Array.isArray(pacientes)) {
-      throw new BadRequestError("Debe enviar una lista de pacientes")
+      throw new BadRequestError("Debe enviar una lista de pacientes");
     }
 
-    return pacientes.map((paciente) => this.guardar(paciente))
+    const guardados = [];
+    for (const paciente of pacientes) {
+      guardados.push(await this.guardar(paciente));
+    }
+    return guardados;
   }
 
-  obtenerPorId(id, {incluirDesactivados = false} = {}) {
-    logger.trace('PacienteRepository.obtenerPorId() llamado con ID: %s', id);
-    this.validarId(id)
-
-    const paciente = this.pacientes[id] ?? null
-
-    if (!paciente) {
-      logger.warn('Paciente no encontrado en el repositorio con ID: %s', id);
-      return null
-    }
-
-    if (!incluirDesactivados && paciente.activo === false) {
-      logger.debug('Paciente con ID: %s está inactivo, retornando null', id);
-      return null
-    }
-
-    logger.debug('Paciente encontrado y retornado con ID: %s', id);
-    return paciente
-  }
-
-  eliminar(id) {
-    this.validarId(id)
-
-    const pacienteAEliminar = this.pacientes[id]
-
-    if (!pacienteAEliminar) {
-      throw new NotFoundError("El id no pertenece a un producto")
-    }
-
-    delete this.pacientes[id]
-    return pacienteAEliminar
-  }
-
-  validarPaciente(paciente) {
-    if (!(paciente instanceof Paciente)) {
-      throw new UnprocessableEntityError("El actores es inválido")
-    }
-  }
-
-  validarId(id) {
-    if (!Number.isInteger(id) || id <= 0) {
-      throw new BadRequestError("El id no es válido")
-    }
+  async eliminar(id) {
+    return await this.delete(id);
   }
 }

@@ -1,60 +1,36 @@
-import {BadRequestError, UnprocessableEntityError} from "../errors/appError.js";
-import {Medico} from "../domain/actores/medico.js";
+import { MedicoPersistenceModel } from "../persistence/schemas/medicoModel.js";
+import { MedicoMapper } from "../persistence/mappers/domainMappers.js";
+import { MongoRepository } from "./mongoRepository.js";
 import logger from "../utils/logger.js";
 
-export class MedicoRepository {
+export class MedicoRepository extends MongoRepository {
   constructor() {
-    this.medicos = {}
-    this.nextId = 1
+    super({
+      model: MedicoPersistenceModel,
+      mapper: MedicoMapper,
+    });
   }
 
-  obtenerTodos() {
-    logger.trace('MedicoRepository.obtenerTodos() llamado');
-    const medicos = Object.values(this.medicos).filter((medico) => !medico.eliminado);
-    logger.debug('Retornando %d médicos', medicos.length);
-    return medicos;
+  async obtenerTodos() {
+    logger.trace("MedicoRepository.obtenerTodos() llamado");
+    return await this.findAll();
   }
 
-  obtenerPorId(id, {incluirEliminados = false} = {}) {
-    logger.trace('MedicoRepository.obtenerPorId() llamado con ID: %s', id);
-    this.validarId(id)
+  async obtenerPorId(id, options = {}) {
+    logger.trace("MedicoRepository.obtenerPorId() llamado con ID: %s", id);
+    return await this.findById(id, options);
+  }
 
-    const medico = this.medicos[id] ?? null
-
-    if (!medico) {
-      logger.warn('Médico no encontrado en el repositorio con ID: %s', id);
-      return null
+  async guardar(medico) {
+    logger.trace("MedicoRepository.guardar() llamado");
+    if (medico?.id && this.isValidId(medico.id)) {
+      return await this.update(medico.id, medico);
     }
 
-    if (!incluirEliminados && medico.eliminado) {
-      logger.debug('Médico con ID: %s está eliminado, retornando null', id);
-      return null
-    }
-    
-    logger.debug('Médico encontrado y retornado con ID: %s', id);
-    return medico
+    return await this.create(medico);
   }
 
-  guardar(medico) {
-    logger.trace('MedicoRepository.guardar() llamado');
-    this.validarMedico(medico)
-    const id = medico.id ?? this.nextId++
-    medico.id = id
-    this.medicos[id] = medico
-    logger.debug('Médico guardado en repositorio con ID: %s', id);
-    return medico
+  async eliminar(id) {
+    return await this.delete(id);
   }
-
-  validarMedico(medico) {
-    if (!(medico instanceof Medico)) {
-      throw new UnprocessableEntityError("El medico es inválido")
-    }
-  }
-
-  validarId(id) {
-    if (!Number.isInteger(id) || id <= 0) {
-      throw new BadRequestError("El id no es válido")
-    }
-  }
-
 }

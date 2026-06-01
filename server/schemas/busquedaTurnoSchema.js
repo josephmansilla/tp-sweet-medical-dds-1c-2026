@@ -15,7 +15,7 @@ export const busquedaTurnoSchema = z.object({
 });
 
 export const filtrosBusquedaTurnoSchema = z.object({
-  medico: z.number().positive().optional(),
+  medico: z.string().min(1).optional(),
   servicio: z.string().min(1).optional(),
   sede: z.string().min(1).optional(),
   estado: z.enum(EstadoTurnoEnumValores).optional(),

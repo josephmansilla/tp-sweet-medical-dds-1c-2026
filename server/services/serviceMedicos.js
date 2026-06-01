@@ -1,152 +1,127 @@
-import {MedicoRepository} from "../repositories/repositoryMedicos.js";
-import {BadRequestError, NotFoundError} from "../errors/appError.js";
-import {Medico} from "../domain/actores/medico.js";
+import { MedicoRepository } from "../repositories/repositoryMedicos.js";
+import { BadRequestError, NotFoundError } from "../errors/appError.js";
+import { Medico } from "../domain/actores/medico.js";
 import logger from "../utils/logger.js";
 
 export class MedicoService {
   constructor({
-                medicoRepository = new MedicoRepository()
-              } = {}) {
+    medicoRepository = new MedicoRepository(),
+  } = {}) {
     this.medicoRepository = medicoRepository;
   }
 
-  obtenerTodos() {
-    logger.trace('MedicoService.obtenerTodos() llamado');
-    return this.medicoRepository.obtenerTodos()
+  async obtenerTodos() {
+    logger.trace("MedicoService.obtenerTodos() llamado");
+    return await this.medicoRepository.obtenerTodos();
   }
 
-  obtenerDisponibilidad(id) {
-    logger.debug('Obteniendo disponibilidad para medicoId: %s', id);
-    const medico = this.obtenerPorId(id);
+  async obtenerDisponibilidad(id) {
+    const medico = await this.obtenerPorId(id);
     return medico.disponibilidades;
   }
 
-  agregarDisponibilidad(id, disponibilidad) {
-    logger.info('Agregando disponibilidad al medicoId: %s', id);
-    const medico = this.obtenerPorId(id);
+  async agregarDisponibilidad(id, disponibilidad) {
+    const medico = await this.obtenerPorId(id);
     medico.disponibilidades.push(disponibilidad);
-    logger.debug('Disponibilidad agregada');
-    return medico.disponibilidades;
+    const actualizado = await this.medicoRepository.guardar(medico);
+    return actualizado.disponibilidades;
   }
 
-  eliminarDisponibilidad(id, disponibilidad) {
-    logger.warn('Eliminando disponibilidad %s del medicoId: %s', disponibilidad.id, id);
-    const medico = this.obtenerPorId(id);
-    medico.disponibilidades = medico.disponibilidades.filter(d => d.id !== disponibilidad.id)
-    return medico.disponibilidades;
+  async eliminarDisponibilidad(id, disponibilidad) {
+    const medico = await this.obtenerPorId(id);
+    medico.disponibilidades = medico.disponibilidades.filter(
+      (d) => String(d.id) !== String(disponibilidad.id),
+    );
+    const actualizado = await this.medicoRepository.guardar(medico);
+    return actualizado.disponibilidades;
   }
 
-  modificarDisponibilidad(medicoId, disponibilidadId, disponibilidad) {
-    logger.info('Modificando disponibilidad %s del medicoId: %s', disponibilidadId, medicoId);
-    const medico = this.obtenerPorId(medicoId);
-    medico.disponibilidades = medico.disponibilidades.filter(d => d.id !== disponibilidadId)
+  async modificarDisponibilidad(medicoId, disponibilidadId, disponibilidad) {
+    const medico = await this.obtenerPorId(medicoId);
+    medico.disponibilidades = medico.disponibilidades.filter(
+      (d) => String(d.id) !== String(disponibilidadId),
+    );
     medico.disponibilidades.push(disponibilidad);
-    return medico.disponibilidades;
+    const actualizado = await this.medicoRepository.guardar(medico);
+    return actualizado.disponibilidades;
   }
 
-  agregarServicio(id, servicio) {
-    const medico = this.obtenerPorId(id);
+  async agregarServicio(id, servicio) {
+    const medico = await this.obtenerPorId(id);
     medico.servicios.push(servicio);
-    return medico.servicios;
+    const actualizado = await this.medicoRepository.guardar(medico);
+    return actualizado.servicios;
   }
 
-  eliminarServicio(id, servicio) {
-    const medico = this.obtenerPorId(id);
-    medico.servicios = medico.servicios.filter(s => s.id !== servicio.id)
-    return medico.servicios;
+  async eliminarServicio(id, servicio) {
+    const medico = await this.obtenerPorId(id);
+    medico.servicios = medico.servicios.filter(
+      (s) => String(s.id) !== String(servicio.id),
+    );
+    const actualizado = await this.medicoRepository.guardar(medico);
+    return actualizado.servicios;
   }
 
-  actualizarServicio(id, servicio) {
-    const medico = this.obtenerPorId(id);
-    medico.servicios = medico.servicios.filter(s => s.id !== servicio.id)
-    medico.servicios.push(servicio)
-    return medico.servicios;
+  async actualizarServicio(id, servicio) {
+    const medico = await this.obtenerPorId(id);
+    medico.servicios = medico.servicios.filter(
+      (s) => String(s.id) !== String(servicio.id),
+    );
+    medico.servicios.push(servicio);
+    const actualizado = await this.medicoRepository.guardar(medico);
+    return actualizado.servicios;
   }
 
-  buscarNotificaciones(id) {
-    const medico = this.obtenerPorId(id);
+  async buscarNotificaciones(id) {
+    const medico = await this.obtenerPorId(id);
     return medico.verNotificaciones();
   }
 
-  tieneServicio(id, servicio) {
-    const medico = this.obtenerPorId(id);
+  async tieneServicio(id, servicio) {
+    const medico = await this.obtenerPorId(id);
     return medico.poseeServicio(servicio);
   }
 
-  obtenerPorId(id) {
-    logger.trace('Buscando médico por ID: %s', id);
-    this.validarEnteroPositivo(id, "Id")
-    const medico = this.medicoRepository.obtenerPorId(id)
+  async obtenerPorId(id) {
+    this.validarMongoId(id, "Id");
+    const medico = await this.medicoRepository.obtenerPorId(id);
     if (!medico) {
-      logger.warn('Médico no encontrado con ID: %s', id);
-      throw new NotFoundError("medico no encontrado")
+      throw new NotFoundError("medico no encontrado");
     }
-    logger.debug('Médico encontrado: %s', id);
-    return medico
+    return medico;
   }
 
-  crear(datosMedico) {
-    logger.info('Creando nuevo médico con matrícula: %s', datosMedico.matricula);
-    this.validarDatosMedico(datosMedico)
-
-    const medico = new Medico(
-        datosMedico.usuario,
-        datosMedico.nombre,
-        datosMedico.apellido,
-        datosMedico.matricula,
-        datosMedico.servicios,
-        datosMedico.sedes,
-        datosMedico.disponibilidades,
-        datosMedico.activo
-    )
-
-    return this.medicoRepository.guardar(medico)
+  async crear(datosMedico) {
+    this.validarDatosMedico(datosMedico);
+    return await this.medicoRepository.guardar(new Medico(datosMedico));
   }
 
-  eliminar(id) {
-    logger.warn('Eliminando médico con ID: %s', id);
-    this.validarEnteroPositivo(id, "Id")
-    const medico = this.obtenerPorId(id)
-
-    medico.eliminado = true
-
-    return this.medicoRepository.guardar(medico)
+  async eliminar(id) {
+    this.validarMongoId(id, "Id");
+    const medico = await this.medicoRepository.eliminar(id);
+    if (!medico) {
+      throw new NotFoundError("medico no encontrado");
+    }
+    return medico;
   }
 
-  actualizar(id, datosMedico) {
-    logger.info('Actualizando médico con ID: %s', id);
-    this.validarEnteroPositivo(id, "Id")
-
-    this.validarDatosMedico(datosMedico)
-
-    const medicoExistente = this.obtenerPorId(id)
-
-    const medicoActualizado = new Medico(
-        datosMedico.usuario,
-        datosMedico.nombre,
-        datosMedico.apellido,
-        datosMedico.matricula,
-        datosMedico.servicios,
-        datosMedico.sedes,
-        datosMedico.disponibilidades,
-        datosMedico.activo
-    )
-
-    medicoActualizado.id = medicoExistente.id
-    return this.medicoRepository.guardar(medicoActualizado)
+  async actualizar(id, datosMedico) {
+    this.validarMongoId(id, "Id");
+    this.validarDatosMedico(datosMedico);
+    await this.obtenerPorId(id);
+    const medicoActualizado = new Medico({ ...datosMedico, id });
+    return await this.medicoRepository.guardar(medicoActualizado);
   }
-
 
   validarDatosMedico(datosMedico) {
     if (!datosMedico || typeof datosMedico !== "object" || Array.isArray(datosMedico)) {
-      throw new BadRequestError("Los datos del Medico son inválidos")
+      throw new BadRequestError("Los datos del Medico son invalidos");
     }
-
   }
 
-  validarEnteroPositivo(numero, parametro) {
-    if (!Number.isInteger(numero) || numero <= 0) {
-      throw new BadRequestError(`${parametro} debe ser un entero positivo`)
+  validarMongoId(id, parametro) {
+    if (!this.medicoRepository.isValidId(id)) {
+      throw new BadRequestError(`${parametro} debe ser un ObjectId valido`);
     }
   }
 }

@@ -16,7 +16,7 @@ export class MedicoController {
     try {
       logger.info('Buscando disponibilidades para el medicoId: %s', req.params.medicoId);
       const id = this.parsearId(req.params.medicoId)
-      const disponibilidad = this.medicoService.obtenerDisponibilidad(id)
+      const disponibilidad = await this.medicoService.obtenerDisponibilidad(id)
       logger.debug('Disponibilidades encontradas para medicoId: %s', id);
       return res.status(200).json({ status: "success", data: disponibilidad })
     } catch (error) {
@@ -37,7 +37,7 @@ export class MedicoController {
         return res.status(400).json(result.error)
       }
 
-      const disponibilidades = this.medicoService.modificarDisponibilidad(medicoId, disponibilidadId, result.data)
+      const disponibilidades = await this.medicoService.modificarDisponibilidad(medicoId, disponibilidadId, result.data)
       logger.debug('Disponibilidad modificada exitosamente');
       return res.status(200).json({ status: "success", data: disponibilidades })
     } catch (error) {
@@ -57,7 +57,7 @@ export class MedicoController {
         return res.status(400).json(result.error)
       }
 
-      const disponibilidades = this.medicoService.agregarDisponibilidad(id, result.data)
+      const disponibilidades = await this.medicoService.agregarDisponibilidad(id, result.data)
       logger.debug('Disponibilidad agregada exitosamente');
       return res.status(200).json({ status: "success", data: disponibilidades })
     } catch (error) {
@@ -77,7 +77,7 @@ export class MedicoController {
         return res.status(400).json(result.error)
       }
 
-      const restantes = this.medicoService.eliminarDisponibilidad(id, result.data)
+      const restantes = await this.medicoService.eliminarDisponibilidad(id, result.data)
       logger.debug('Disponibilidad eliminada exitosamente');
       return res.status(200).json({ status: "success", data: restantes })
     } catch (error) {
@@ -97,7 +97,7 @@ export class MedicoController {
         return res.status(400).json(result.error)
       }
 
-      const servicios = this.medicoService.agregarServicio(id, result.data)
+      const servicios = await this.medicoService.agregarServicio(id, result.data)
       logger.debug('Servicio agregado exitosamente');
       return res.status(200).json({ status: "success", data: servicios })
     } catch (error) {
@@ -118,7 +118,7 @@ export class MedicoController {
         return res.status(400).json(result.error)
       }
 
-      const servicios = this.medicoService.actualizarServicio(id, result.data)
+      const servicios = await this.medicoService.actualizarServicio(id, result.data)
       logger.debug('Servicio modificado exitosamente');
       return res.status(200).json({ status: "success", data: servicios })
     } catch (error) {
@@ -138,7 +138,7 @@ export class MedicoController {
         return res.status(400).json(result.error)
       }
 
-      const restantes = this.medicoService.eliminarServicio(id, result.data)
+      const restantes = await this.medicoService.eliminarServicio(id, result.data)
       logger.debug('Servicio eliminado exitosamente');
       return res.status(200).json({ status: "success", data: restantes })
     } catch (error) {
@@ -151,7 +151,7 @@ export class MedicoController {
     try {
       logger.info('Buscando notificaciones para el medicoId: %s', req.params.id);
       const id = this.parsearId(req.params.id)
-      const resultado = this.medicoService.buscarNotificaciones(id)
+      const resultado = await this.medicoService.buscarNotificaciones(id)
 
       logger.debug('Notificaciones encontradas exitosamente');
       return res.status(200).json({
@@ -167,7 +167,7 @@ export class MedicoController {
   tieneServicio = async (req, res, next) => {
     try {
       logger.info('Verificando si el medicoId %s tiene el servicio especificado', req.params.id_medico);
-      const resultado = this.medicoService.tieneServicio(req.params.id_medico, req.body.servicio)
+      const resultado = await this.medicoService.tieneServicio(req.params.medicoId, req.body.servicio)
 
       logger.debug('Verificación completada: %s', resultado);
       return res.status(200).json({
@@ -181,9 +181,10 @@ export class MedicoController {
   }
 
   parsearId(idParam) {
-    const id = Number(idParam)
-    this.validarEnteroPositivo(id, "id")
-    return id
+    if (!idParam || typeof idParam !== "string") {
+      throw new BadRequestError(`El parÃ¡metro id debe ser un ObjectId valido`)
+    }
+    return idParam
   }
 
   validarEnteroPositivo(numero, parametro) {

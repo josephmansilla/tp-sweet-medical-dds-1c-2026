@@ -27,6 +27,6 @@ export class Paciente {
   }
 
   verNotificaciones() {
-    return this.usuario.verNotificaciones;
+    return this.usuario?.notificaciones ?? [];
   }
 }

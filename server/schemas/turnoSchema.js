@@ -8,6 +8,8 @@ import { z } from "zod";
 import mongoose from "mongoose";
 import { Turno } from "../domain/turno/turno.js";
 
+const idReferenciaSchema = z.union([z.string().min(1), z.number().positive()]);
+
 export const turnoSchema = z.object({
   id: z.number(),
   id_medico: z.number(),
@@ -24,24 +26,24 @@ export const turnoSchema = z.object({
 });
 
 export const crearTurnoSchema = z.object({
-  id_medico: z.number().positive(),
-  paciente: z.number().positive(),
+  id_medico: idReferenciaSchema,
+  paciente: idReferenciaSchema.optional().nullable(),
   fechaHora: z.iso.datetime(),
   duracion: z.iso.datetime(),
-  sede: z.number().positive(),
-  servicios: z.array(z.number().positive()),
+  sede: z.union([idReferenciaSchema, sedeSchema]),
+  servicios: z.array(idReferenciaSchema),
   costo: z.number().nonnegative(),
 });
 
 export const modificarTurnoSchema = z.object({
   tipoModificacionEnum: z.enum(TipoModificacionEnumValores).optional(),
-  id_medico: z.number().positive().optional(),
-  id_turno: z.number().positive().optional(),
-  id_paciente: z.number().positive().optional(),
+  id_medico: idReferenciaSchema.optional(),
+  id_turno: idReferenciaSchema.optional(),
+  id_paciente: idReferenciaSchema.optional(),
   fechaHora: z.iso.datetime().optional(),
   duracion: z.iso.datetime().optional(),
-  sede: z.number().positive().optional(),
-  servicios: z.array(z.number().positive()).optional(),
+  sede: z.union([idReferenciaSchema, sedeSchema]).optional(),
+  servicios: z.array(idReferenciaSchema).optional(),
   estado: z.enum(EstadoTurnoEnumValores).optional(),
   costo: z.number().nonnegative().optional(),
 });

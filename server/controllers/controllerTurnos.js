@@ -21,7 +21,7 @@ export class TurnoController {
       }
 
       //validacion solapacion turnos
-      const turnoCreado = this.turnoService.crear(result.data)
+      const turnoCreado = await this.turnoService.crear(result.data)
       logger.debug('Turno creado exitosamente');
       return res.status(201).json({ status: "success", data: turnoCreado });
     } catch (error) {
@@ -38,7 +38,10 @@ export class TurnoController {
         logger.warn('Error de validación al modificar turno');
         return res.status(400).json(result.error);
       }
-      const turnoActualizado = this.turnoService.modificarTurno(result.data)
+      const turnoActualizado = await this.turnoService.modificarTurno({
+        ...result.data,
+        id_turno: result.data.id_turno ?? req.params.turnoId,
+      })
       logger.debug('Turno modificado exitosamente');
       return res.status(200).json({ status: "success", data: turnoActualizado });
     } catch (error) {
@@ -52,7 +55,7 @@ export class TurnoController {
       logger.info('Buscando todos los turnos');
       const paginacion = this.extraerPaginacion(req.query);
       const ordenamiento = this.extraerOrdenamiento(req.query);
-      const resultado = this.turnoService.obtenerTodos({ ...paginacion, ordenamiento });
+      const resultado = await this.turnoService.obtenerTodos({ ...paginacion, ordenamiento });
 
       logger.debug('Turnos obtenidos exitosamente');
       return res.status(200).json({
@@ -87,7 +90,7 @@ export class TurnoController {
 
       filtros.estado = "DISPONIBLE";
 
-      const resultado = this.turnoService.obtenerTodos({ ...paginacion, filtros, ordenamiento });
+      const resultado = await this.turnoService.obtenerTodos({ ...paginacion, filtros, ordenamiento });
 
       logger.debug('Turnos disponibles obtenidos exitosamente');
       return res.status(200).json({
@@ -117,7 +120,7 @@ export class TurnoController {
         throw new BadRequestError("La periocidad es obligatoria y debe ser un string no vacío");
       }
 
-      const resultado = this.turnoService.disparadorTurnos(periocidad.trim());
+      const resultado = await this.turnoService.disparadorTurnos(periocidad.trim());
 
       logger.debug('Disparador de turnos ejecutado exitosamente');
       return res.status(201).json({ status: "success", data: resultado });
@@ -132,12 +135,10 @@ export class TurnoController {
     const filtros = {}
 
     if (query.medico !== undefined) {
-      const medico = Number(query.medico);
-
-      if (!Number.isFinite(medico)) {
-        throw new BadRequestError("medico debe ser un número válido");
+      if (typeof query.medico !== "string") {
+        throw new BadRequestError("medico debe ser un ObjectId valido");
       }
-      filtros.medico = medico;
+      filtros.medico = query.medico;
     }
 
     if (query.especialidad !== undefined) {
@@ -197,9 +198,10 @@ export class TurnoController {
   }
 
   parsearId(idParam) {
-    const id = Number(idParam);
-    this.validarEnteroPositivo(id, "id");
-    return id;
+    if (!idParam || typeof idParam !== "string") {
+      throw new BadRequestError(`El parÃ¡metro id debe ser un ObjectId valido`);
+    }
+    return idParam;
   }
 
   validarEnteroPositivo(numero, parametro) {

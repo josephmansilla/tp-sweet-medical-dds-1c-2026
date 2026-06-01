@@ -21,7 +21,7 @@ export class NotificacionController {
         return res.status(400).json(result.error)
       }
 
-      const notificacionActualizada = this.notificacionService.actualizar(id, result.data)
+      const notificacionActualizada = await this.notificacionService.actualizar(id, result.data)
 
       logger.debug('Notificación modificada exitosamente');
       return res.status(200).json({ status: "success", data: notificacionActualizada })
@@ -35,7 +35,7 @@ export class NotificacionController {
     try {
       logger.info('Buscando notificaciones no leidas para el usuarioId: %s', req.params.usuarioId);
       const usuarioId = this.parsearId(req.params.usuarioId)
-      const notificaciones = this.notificacionService.obtenerNoLeidasDeUsuario(usuarioId)
+      const notificaciones = await this.notificacionService.obtenerNoLeidasDeUsuario(usuarioId)
 
       logger.debug('Notificaciones no leidas encontradas exitosamente');
       return res.status(200).json({status: "success", data: notificaciones})
@@ -49,7 +49,7 @@ export class NotificacionController {
     try {
       logger.info('Buscando notificaciones leidas para el usuarioId: %s', req.params.usuarioId);
       const usuarioId = this.parsearId(req.params.usuarioId)
-      const notificaciones = this.notificacionService.obtenerLeidasDeUsuario(usuarioId)
+      const notificaciones = await this.notificacionService.obtenerLeidasDeUsuario(usuarioId)
 
       logger.debug('Notificaciones leidas encontradas exitosamente');
       return res.status(200).json({status: "success", data: notificaciones})
@@ -64,7 +64,7 @@ export class NotificacionController {
       logger.info('Marcando notificación %s como leída para usuarioId: %s', req.params.notificacionId, req.params.usuarioId);
       const usuarioId = this.parsearId(req.params.usuarioId)
       const notificacionId = this.parsearId(req.params.notificacionId)
-      const notificacion = this.notificacionService.marcarComoLeida(usuarioId, notificacionId)
+      const notificacion = await this.notificacionService.marcarComoLeida(usuarioId, notificacionId)
 
       logger.debug('Notificación marcada como leída exitosamente');
       return res.status(200).json({status: "success", data: notificacion})
@@ -75,9 +75,10 @@ export class NotificacionController {
   }
 
   parsearId(idParam) {
-    const id = Number(idParam)
-    this.validarEnteroPositivo(id, "id")
-    return id
+    if (!idParam || typeof idParam !== "string") {
+      throw new BadRequestError(`El parÃ¡metro id debe ser un ObjectId valido`)
+    }
+    return idParam
   }
 
   validarEnteroPositivo(numero, parametro) {

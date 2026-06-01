@@ -13,7 +13,7 @@ export class PacienteController {
     try {
       logger.info('Buscando turnos para el pacienteId: %s', req.params.id);
       const id = this.parsearId(req.params.id);
-      const historial = this.pacienteService.obtenerHistorial(id);
+      const historial = await this.pacienteService.obtenerHistorial(id);
       logger.debug('Turnos del paciente obtenidos exitosamente');
       return res.status(200).json({status: "success", data: historial});
     } catch (error) {
@@ -26,7 +26,7 @@ export class PacienteController {
     try {
       logger.info('Buscando notificaciones para el pacienteId: %s', req.params.id);
       const id = this.parsearId(req.params.id);
-      const resultado = this.pacienteService.buscarNotificaciones(id);
+      const resultado = await this.pacienteService.buscarNotificaciones(id);
 
       logger.debug('Notificaciones del paciente obtenidas exitosamente');
       return res.status(200).json({
@@ -41,9 +41,10 @@ export class PacienteController {
 
 
   parsearId(idParam) {
-    const id = Number(idParam);
-    this.validarEnteroPositivo(id, "id");
-    return id;
+    if (!idParam || typeof idParam !== "string") {
+      throw new BadRequestError(`El parÃ¡metro id debe ser un ObjectId valido`);
+    }
+    return idParam;
   }
 
   validarEnteroPositivo(numero, parametro) {

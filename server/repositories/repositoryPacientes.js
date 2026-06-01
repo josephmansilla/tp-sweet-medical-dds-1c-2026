@@ -1,5 +1,4 @@
-import { PacientePersistenceModel } from "../persistence/schemas/pacienteModel.js";
-import { PacienteMapper } from "../persistence/mappers/domainMappers.js";
+import { PacienteModel } from "../schemas/pacienteSchema.js";
 import { MongoRepository } from "./mongoRepository.js";
 import { BadRequestError } from "../errors/appError.js";
 import logger from "../utils/logger.js";
@@ -7,8 +6,7 @@ import logger from "../utils/logger.js";
 export class PacienteRepository extends MongoRepository {
   constructor() {
     super({
-      model: PacientePersistenceModel,
-      mapper: PacienteMapper,
+      model: PacienteModel,
     });
   }
 

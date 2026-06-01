@@ -16,12 +16,17 @@ export class PacienteService {
 
   async obtenerHistorial(id) {
     const paciente = await this.obtenerPorId(id);
-    return paciente.verHistorialTurnos();
+    return await paciente.verHistorialTurnos();
+  }
+
+  async crear(datosPaciente) {
+    this.validarDatosPaciente(datosPaciente);
+    return await this.pacienteRepository.guardar(datosPaciente);
   }
 
   async buscarNotificaciones(id) {
     const paciente = await this.obtenerPorId(id);
-    return paciente.verNotificaciones();
+    return paciente?.usuario?.notificaciones ?? [];
   }
 
   async obtenerPorId(id) {
@@ -31,6 +36,12 @@ export class PacienteService {
       throw new NotFoundError("Paciente no encontrado");
     }
     return paciente;
+  }
+
+  validarDatosPaciente(datosPaciente) {
+    if (!datosPaciente || typeof datosPaciente !== "object" || Array.isArray(datosPaciente)) {
+      throw new BadRequestError("Los datos del paciente son invalidos");
+    }
   }
 
   validarMongoId(id, parametro) {

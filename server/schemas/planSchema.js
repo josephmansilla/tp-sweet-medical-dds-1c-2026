@@ -1,13 +1,33 @@
 import mongoose from "mongoose";
 import { z } from "zod";
 import { coberturaServicioSchema } from "./coberturaSchema.js";
-import { Plan } from "../domain/plan/plan.js";
 
 export const planSchema = z.object({
-  id: z.number(),
+  id: z.string().optional(),
   nombre: z.string().min(2).max(40),
-  coberturas: z.array(coberturaServicioSchema),
+  coberturas: z.array(coberturaServicioSchema).optional(),
 });
+
+const CoberturaEmbeddedSchema = new mongoose.Schema({
+  nivelCobertura: {
+    type: String,
+    enum: ["TOTAL", "PARCIAL", "NO_CUBIERTA"],
+    required: true,
+  },
+  servicio: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Servicio',
+    required: true,
+  },
+  porcentaje: {
+    type: Number,
+    min: 0,
+  },
+  tarifaFija: {
+    type: Number,
+    min: 0,
+  },
+}, { _id: false });
 
 const PlanSchema = new mongoose.Schema({
   nombre: {
@@ -21,23 +41,16 @@ const PlanSchema = new mongoose.Schema({
       message: 'El nombre debe tener entre 2 y 40 caracteres.'
     }
   },
-  coberturas: [{
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'CoberturaServicio'
-  }]
+  coberturas: {
+    type: [CoberturaEmbeddedSchema],
+    default: [],
+  }
 }, {
   timestamps: true,
-});
-
-PlanSchema.pre(/^find/, function(next) {
-  this.populate('coberturas');
-  next();
 });
 
 PlanSchema.set('toJSON', {
   versionKey: false
 });
-
-PlanSchema.loadClass(Plan);
 
 export const PlanModel = mongoose.model('Plan', PlanSchema);

@@ -115,7 +115,7 @@ export class TurnoService {
     }
 
     if (datosTurno.tipoModificacionEnum) {
-      turno.actualizarEstado(datosTurno, medico, paciente);
+      await turno.actualizarEstado(datosTurno, medico, paciente);
     } else {
       Object.assign(turno, datosTurno);
     }

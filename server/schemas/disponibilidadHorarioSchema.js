@@ -60,6 +60,4 @@ DisponibilidadHorariaSchema.set('toJSON', {
   versionKey: false
 });
 
-DisponibilidadHorariaSchema.loadClass(DisponibilidadHoraria);
-
 export const DisponibilidadHorariaModel = mongoose.model('DisponibilidadHoraria', DisponibilidadHorariaSchema);

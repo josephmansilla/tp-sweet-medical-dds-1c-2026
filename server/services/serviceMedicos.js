@@ -72,14 +72,29 @@ export class MedicoService {
     return actualizado.servicios;
   }
 
+  async agregarSede(id, sedeId) {
+    const medico = await this.obtenerPorId(id);
+    if (!sedeId || typeof sedeId !== "string") {
+      throw new BadRequestError("El id de sede es invalido");
+    }
+
+    medico.sedes = medico.sedes || [];
+    if (!medico.sedes.some((s) => String(s) === String(sedeId))) {
+      medico.sedes.push(sedeId);
+    }
+
+    const actualizado = await this.medicoRepository.guardar(medico);
+    return actualizado.sedes;
+  }
+
   async buscarNotificaciones(id) {
     const medico = await this.obtenerPorId(id);
-    return medico.verNotificaciones();
+    return medico?.usuario?.notificaciones ?? [];
   }
 
   async tieneServicio(id, servicio) {
     const medico = await this.obtenerPorId(id);
-    return medico.poseeServicio(servicio);
+    return medico?.servicios?.find((s) => s.nombre === servicio);
   }
 
   async obtenerPorId(id) {

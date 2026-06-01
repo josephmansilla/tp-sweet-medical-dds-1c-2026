@@ -1,10 +1,31 @@
 import mongoose from "mongoose";
 import { BadRequestError } from "../errors/appError.js";
 
+function normalizeEntityData(entity) {
+  if (!entity) {
+    return entity;
+  }
+
+  if (typeof entity.toObject === "function") {
+    const plain = entity.toObject({ depopulate: true, versionKey: false });
+    delete plain._id;
+    delete plain.id;
+    delete plain.createdAt;
+    delete plain.updatedAt;
+    return plain;
+  }
+
+  const clone = { ...entity };
+  delete clone._id;
+  delete clone.id;
+  delete clone.createdAt;
+  delete clone.updatedAt;
+  return clone;
+}
+
 export class MongoRepository {
-  constructor({ model, mapper }) {
+  constructor({ model }) {
     this.model = model;
-    this.mapper = mapper;
   }
 
   isValidId(id) {
@@ -18,13 +39,11 @@ export class MongoRepository {
   }
 
   async create(data) {
-    const document = await this.model.create(this.mapper.toPersistence(data));
-    return this.mapper.toDomain(document);
+    return await this.model.create(normalizeEntityData(data));
   }
 
   async findAll() {
-    const documents = await this.model.find({});
-    return this.mapper.toDomainList(documents);
+    return await this.model.find({});
   }
 
   async findById(id, { incluirEliminados = false } = {}) {
@@ -35,28 +54,25 @@ export class MongoRepository {
       query.setOptions({ withDeleted: true });
     }
 
-    const document = await query;
-    return this.mapper.toDomain(document);
+    return await query;
   }
 
   async update(id, data) {
     this.validarId(id);
-    const document = await this.model.findByIdAndUpdate(
+    return await this.model.findByIdAndUpdate(
       id,
-      this.mapper.toPersistence(data),
+      normalizeEntityData(data),
       { new: true, runValidators: true },
     );
-    return this.mapper.toDomain(document);
   }
 
   async delete(id) {
     this.validarId(id);
-    const document = await this.model.findByIdAndUpdate(
+    return await this.model.findByIdAndUpdate(
       id,
       { deleted: true },
       { new: true },
     );
-    return this.mapper.toDomain(document);
   }
 }
 

@@ -1,5 +1,5 @@
-const fs = require('fs');
-const path = require('path');
+import fs from 'fs';
+import path from 'path';
 
 // Log Levels (similar a Go)
 const LEVELS = {
@@ -220,4 +220,4 @@ class Logger {
 }
 
 // Exportar instancia singleton
-module.exports = new Logger();
+export default new Logger();

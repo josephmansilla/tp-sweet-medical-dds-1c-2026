@@ -1,13 +1,12 @@
 import mongoose from "mongoose";
 import { z } from "zod";
-import { servicioSchema } from "./servicioSchema.js";
 import { NivelCoberturaEnumValores } from "../domain/enums/nivelCoberturaEnum.js";
 import { CoberturaEspecialidad } from "../domain/plan/cobertura.js";
 
 export const coberturaServicioSchema = z.object({
   id: z.number(),
   nivelCobertura: z.enum(NivelCoberturaEnumValores),
-  servicio: servicioSchema,
+  servicio: z.string().regex(/^[0-9a-fA-F]{24}$/, "El servicio debe ser un ObjectId válido"),
   porcentaje: z.number().nonnegative(),
   tarifaFija: z.number().nonnegative(),
 });

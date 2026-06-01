@@ -2,6 +2,8 @@ import { MedicoService } from "../services/serviceMedicos.js";
 import { BadRequestError } from "../errors/appError.js";
 import { disponibilidadHorariaSchema } from "../schemas/disponibilidadHorarioSchema.js";
 import { servicioSchema } from "../schemas/servicioSchema.js";
+import { medicoSchema } from "../schemas/medicoSchema.js";
+import { z } from "zod";
 import logger from "../utils/logger.js";
 
 export class MedicoController {
@@ -147,10 +149,57 @@ export class MedicoController {
     }
   }
 
+  listarMedicos = async (req, res, next) => {
+    try {
+      const medicos = await this.medicoService.obtenerTodos();
+      return res.status(200).json({ status: "success", data: medicos });
+    } catch (error) {
+      logger.error('Error al listar médicos: %s', error.message);
+      return next(error);
+    }
+  }
+
+  crearMedico = async (req, res, next) => {
+    try {
+      const result = medicoSchema.safeParse(req.body);
+      if (!result.success) {
+        logger.warn('Error de validación al crear médico');
+        return res.status(400).json(result.error);
+      }
+
+      const medico = await this.medicoService.crear(result.data);
+      logger.debug('Médico creado exitosamente');
+      return res.status(201).json({ status: "success", data: medico });
+    } catch (error) {
+      logger.error('Error al crear médico: %s', error.message);
+      return next(error);
+    }
+  }
+
+  agregarSede = async (req, res, next) => {
+    try {
+      const id = this.parsearId(req.params.medicoId);
+      const schema = z.object({ sedeId: z.string().min(1) });
+      const result = schema.safeParse(req.body);
+
+      if (!result.success) {
+        logger.warn('Error de validación al agregar sede');
+        return res.status(400).json(result.error);
+      }
+
+      const sedes = await this.medicoService.agregarSede(id, result.data.sedeId);
+      logger.debug('Sede agregada exitosamente');
+      return res.status(200).json({ status: "success", data: sedes });
+    } catch (error) {
+      logger.error('Error al agregar sede: %s', error.message);
+      return next(error);
+    }
+  }
+
   buscarNotificaciones = async (req, res, next) => {
     try {
-      logger.info('Buscando notificaciones para el medicoId: %s', req.params.id);
-      const id = this.parsearId(req.params.id)
+      logger.info('Buscando notificaciones para el medicoId: %s', req.params.medicoId);
+      const id = this.parsearId(req.params.medicoId)
       const resultado = await this.medicoService.buscarNotificaciones(id)
 
       logger.debug('Notificaciones encontradas exitosamente');

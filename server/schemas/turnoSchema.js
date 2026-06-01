@@ -2,11 +2,10 @@ import { EstadoTurnoEnum, EstadoTurnoEnumValores } from "../domain/enums/estadoT
 import { servicioSchema } from "./servicioSchema.js";
 import { TipoModificacionEnumValores } from "../domain/enums/tipoModificacionEnum.js";
 import { modificacionTurnoSchema } from "./modificacionTurnoSchema.js";
-import { pacienteSchema } from "./pacienteSchema.js";
 import { sedeSchema } from "./sedeSchema.js";
+import { pacienteSchema } from "./pacienteSchema.js";
 import { z } from "zod";
 import mongoose from "mongoose";
-import { Turno } from "../domain/turno/turno.js";
 
 const idReferenciaSchema = z.union([z.string().min(1), z.number().positive()]);
 
@@ -29,8 +28,8 @@ export const crearTurnoSchema = z.object({
   id_medico: idReferenciaSchema,
   paciente: idReferenciaSchema.optional().nullable(),
   fechaHora: z.iso.datetime(),
-  duracion: z.iso.datetime(),
-  sede: z.union([idReferenciaSchema, sedeSchema]),
+  duracion: z.number().int().positive(),
+  sede: z.union([idReferenciaSchema, sedeSchema]).nullable(),
   servicios: z.array(idReferenciaSchema),
   costo: z.number().nonnegative(),
 });
@@ -199,6 +198,5 @@ TurnoSchema.index({ id_medico: 1, fechaHora: 1 });
 TurnoSchema.index({ paciente: 1, fechaHora: 1 });
 TurnoSchema.index({ estado: 1 });
 TurnoSchema.index({ sede: 1, fechaHora: 1 });
-TurnoSchema.loadClass(Turno);
 
 export const TurnoModel = mongoose.model('Turno', TurnoSchema);

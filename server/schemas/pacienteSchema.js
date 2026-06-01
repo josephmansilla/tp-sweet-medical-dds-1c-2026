@@ -6,14 +6,14 @@ import { usuarioSchema } from "./usuarioSchema.js";
 import { Paciente } from "../domain/actores/paciente.js";
 
 export const pacienteSchema = z.object({
-  id: z.number(),
-  usuario: usuarioSchema,
+  id: z.string().optional(),
+  usuario: z.string().optional(),
   nombre: z.string().min(2).max(40),
   apellido: z.string().min(2).max(40),
   dni: z.string().min(6).max(9),
   fechaNacimiento: z.iso.datetime(),
-  activo: z.stringbool(),
-  plan: planSchema,
+  activo: z.boolean(),
+  plan: z.string().optional(),
   historialTurnos: z.array(modificacionTurnoSchema),
 });
 
@@ -49,6 +49,7 @@ const PacienteSchema = new mongoose.Schema({
     type: String,
     required: true,
     trim: true,
+    index: true,
     validate: {
       validator: function (v) {
         return v && v.length >= 6 && v.length <= 9;
@@ -71,7 +72,8 @@ const PacienteSchema = new mongoose.Schema({
   },
   historialTurnos: [{
     type: mongoose.Schema.Types.ObjectId,
-    ref: 'ModificacionTurno'
+    ref: 'ModificacionTurno',
+    default: []
   }],
 }, {
   timestamps: true,
@@ -85,7 +87,5 @@ PacienteSchema.pre(/^find/, function (next) {
 PacienteSchema.set('toJSON', {
   versionKey: false
 });
-
-PacienteSchema.loadClass(Paciente);
 
 export const PacienteModel = mongoose.model('Paciente', PacienteSchema);

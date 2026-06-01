@@ -51,6 +51,4 @@ SedeSchema.set('toJSON', {
   versionKey: false
 });
 
-SedeSchema.loadClass(Sede);
-
 export const SedeModel = mongoose.model('Sede', SedeSchema);

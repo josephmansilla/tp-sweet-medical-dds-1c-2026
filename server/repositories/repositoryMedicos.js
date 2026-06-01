@@ -1,13 +1,11 @@
-import { MedicoPersistenceModel } from "../persistence/schemas/medicoModel.js";
-import { MedicoMapper } from "../persistence/mappers/domainMappers.js";
+import { MedicoModel } from "../schemas/medicoSchema.js";
 import { MongoRepository } from "./mongoRepository.js";
 import logger from "../utils/logger.js";
 
 export class MedicoRepository extends MongoRepository {
   constructor() {
     super({
-      model: MedicoPersistenceModel,
-      mapper: MedicoMapper,
+      model: MedicoModel,
     });
   }
 

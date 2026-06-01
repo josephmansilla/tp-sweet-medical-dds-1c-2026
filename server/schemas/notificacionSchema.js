@@ -3,11 +3,11 @@ import { z } from "zod";
 import { Notificacion } from "../domain/notificaciones/notificacion.js";
 
 export const notificacionSchema = z.object({
-  id: z.number(),
+  id: z.string().optional(),
   mensaje: z.string().min(4).max(1000),
-  leida: z.stringbool(),
-  horaEntrega: z.iso.datetime(),
-  horaLeida: z.iso.datetime().optional(),
+  leida: z.boolean().default(false),
+  horaEntrega: z.coerce.date().optional(),
+  horaLeida: z.coerce.date().optional().nullable(),
 });
 
 export const modificarNotificacionSchema = z.object({
@@ -38,7 +38,8 @@ const NotificacionSchema = new mongoose.Schema({
   },
   horaLeida: {
     type: Date,
-    required: false
+    required: false,
+    default: null
   }
 }, {
   timestamps: true,
@@ -67,7 +68,5 @@ NotificacionSchema.statics.findLeidas = function() {
 NotificacionSchema.set('toJSON', {
   versionKey: false
 });
-
-NotificacionSchema.loadClass(Notificacion);
 
 export const NotificacionModel = mongoose.model('Notificacion', NotificacionSchema);

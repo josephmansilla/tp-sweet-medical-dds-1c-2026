@@ -1,5 +1,4 @@
-import { NotificacionPersistenceModel } from "../persistence/schemas/notificacionModel.js";
-import { NotificacionMapper } from "../persistence/mappers/domainMappers.js";
+import { NotificacionModel } from "../schemas/notificacionSchema.js";
 import { MongoRepository } from "./mongoRepository.js";
 import { BadRequestError } from "../errors/appError.js";
 import logger from "../utils/logger.js";
@@ -7,8 +6,7 @@ import logger from "../utils/logger.js";
 export class NotificacionRepository extends MongoRepository {
   constructor() {
     super({
-      model: NotificacionPersistenceModel,
-      mapper: NotificacionMapper,
+      model: NotificacionModel,
     });
   }
 
@@ -31,7 +29,7 @@ export class NotificacionRepository extends MongoRepository {
     ]);
 
     return {
-      notificaciones: this.mapper.toDomainList(documents),
+      notificaciones: documents,
       totalNotificaciones,
     };
   }

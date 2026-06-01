@@ -1,14 +1,12 @@
 import mongoose from "mongoose";
-import { TurnoPersistenceModel } from "../persistence/schemas/turnoModel.js";
-import { TurnoMapper } from "../persistence/mappers/domainMappers.js";
+import { TurnoModel } from "../schemas/turnoSchema.js";
 import { MongoRepository } from "./mongoRepository.js";
 import logger from "../utils/logger.js";
 
 export class TurnoRepository extends MongoRepository {
   constructor() {
     super({
-      model: TurnoPersistenceModel,
-      mapper: TurnoMapper,
+      model: TurnoModel,
     });
   }
 
@@ -28,7 +26,7 @@ export class TurnoRepository extends MongoRepository {
     ]);
 
     return {
-      turnos: this.mapper.toDomainList(documents),
+      turnos: documents,
       totalTurnos,
     };
   }

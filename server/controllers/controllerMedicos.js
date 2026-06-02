@@ -67,6 +67,7 @@ export class MedicoController {
     }
   }
 
+  
   eliminarDisponibilidad = async (req, res, next) => {
     try {
       logger.info('Eliminando disponibilidad para el medicoId: %s', req.params.medicoId);

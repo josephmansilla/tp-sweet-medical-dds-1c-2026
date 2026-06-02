@@ -97,8 +97,7 @@ MedicoSchema.pre(/^find/, function(next) {
   this.populate('usuario')
       .populate('servicios')
       .populate('espacioEnAgenda')
-      .populate('sedes')
-      .populate('turnos');
+      .populate('sedes');
   next();
 });
 

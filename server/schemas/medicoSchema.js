@@ -1,8 +1,7 @@
 import mongoose from "mongoose";
 import { z } from "zod";
-import { servicioSchema } from "./servicioSchema.js";
 import { disponibilidadHorariaSchema } from "./disponibilidadHorarioSchema.js";
-import { sedeSchema } from "./sedeSchema.js";
+import { DisponibilidadHorariaModel } from "./disponibilidadHorarioSchema.js";
 import {espacioEnAgendaSchema} from "./espacioEnAgendaSchema.js";
 import {usuarioSchema} from "./usuarioSchema.js";
 
@@ -12,9 +11,9 @@ export const medicoSchema = z.object({
   nombre: z.string().min(3).max(50),
   apellido: z.string().min(3).max(50),
   matricula: z.string().min(5).max(20),
-  servicios: z.array(servicioSchema).default([]),
+  servicios: z.array(z.string()).default([]),
   espacioEnAgenda: z.array(espacioEnAgendaSchema).default([]),
-  sedes: z.array(sedeSchema).default([]),
+  sedes: z.array(z.string()).default([]),
   disponibilidades: z.array(disponibilidadHorariaSchema).default([]),
   activo: z.boolean().default(true),
   turnos: z.array(z.string()).default([]),
@@ -79,11 +78,7 @@ const MedicoSchema = new mongoose.Schema({
     ref: 'Sede',
     default: []
   }],
-  disponibilidades: [{
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'DisponibilidadHoraria',
-    default: []
-  }],
+  disponibilidades: [DisponibilidadHorariaModel.schema],
   activo: {
     type: Boolean,
     required: true,
@@ -103,7 +98,6 @@ MedicoSchema.pre(/^find/, function(next) {
       .populate('servicios')
       .populate('espacioEnAgenda')
       .populate('sedes')
-      .populate('disponibilidades')
       .populate('turnos');
   next();
 });

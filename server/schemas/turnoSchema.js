@@ -69,13 +69,13 @@ const TurnoSchema = new mongoose.Schema({
     default: Date.now,
     validate: {
       validator: function(v) {
-        return v < this.fechaDesde;
+        return v < this.fechaHora;
       },
       message: 'La fecha de creacion debe ser anterior a la fecha del turno.'
     }
   },
   duracion: {
-    type: Date,
+    type: Number,
     required: true
   },
   sede: {
@@ -179,13 +179,13 @@ TurnoSchema.pre('save', function(next) {
   }
 
   // Validar que si hay paciente, el estado no sea DISPONIBLE
-  if (this.paciente && this.estado === EstadoTurnoEnum.DISPONIBLE) {
+  if (this.paciente && this.estado === EstadoTurnoEnum.DISPONIBLE.nombre) {
     next(new Error('Un turno con paciente asignado no puede estar disponible'));
     return;
   }
 
   // Validar que si no hay paciente, el estado sea DISPONIBLE
-  if (!this.paciente && this.estado !== EstadoTurnoEnum.DISPONIBLE) {
+  if (!this.paciente && this.estado !== EstadoTurnoEnum.DISPONIBLE.nombre) {
     next(new Error('Un turno sin paciente debe estar disponible'));
     return;
   }

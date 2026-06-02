@@ -9,7 +9,7 @@ export const disponibilidadHorariaSchema = z.object({
   diaSemana: z.enum(DiaSemanaEnumValores),
   horaDesde: z.iso.time(),
   horaHasta: z.iso.time(),
-  sede: sedeSchema,
+  sede: z.string(),
 });
 
 const DisponibilidadHorariaSchema = new mongoose.Schema({

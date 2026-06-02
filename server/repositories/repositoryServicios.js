@@ -1,16 +1,32 @@
-export class ServicioRepository {
+import { ServicioModel } from "../schemas/servicioSchema.js";
+import { MongoRepository } from "./mongoRepository.js";
+import logger from "../utils/logger.js";
+
+export class ServicioRepository extends MongoRepository {
   constructor() {
-    this.servicios = new Map();
+    super({ model: ServicioModel });
   }
-  async obtenerPorId(id) {
-    return this.servicios.get(id) || null;
-  }
-  async guardar(servicio) {
-    if (!servicio.id) servicio.id = Date.now().toString();
-    this.servicios.set(servicio.id, servicio);
-    return servicio;
-  }
+
   async obtenerTodos() {
-    return Array.from(this.servicios.values());
+    logger.trace("ServicioRepository.obtenerTodos() llamado");
+    return await this.findAll();
+  }
+
+  async obtenerPorId(id, options = {}) {
+    logger.trace("ServicioRepository.obtenerPorId() llamado con ID: %s", id);
+    return await this.findById(id, options);
+  }
+
+  async guardar(servicio) {
+    logger.trace("ServicioRepository.guardar() llamado");
+    if (servicio?.id && this.isValidId(servicio.id)) {
+      return await this.update(servicio.id, servicio);
+    }
+
+    return await this.create(servicio);
+  }
+
+  async eliminar(id) {
+    return await this.delete(id);
   }
 }

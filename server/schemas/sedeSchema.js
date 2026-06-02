@@ -1,6 +1,8 @@
 import mongoose from "mongoose";
 import { z } from "zod";
 import { direccionSchema } from "./direccionSchema.js";
+import { DireccionModel } from "./direccionSchema.js";
+import { DireccionSchema } from "./direccionSchema.js";
 import { Sede } from "../domain/actores/sede/sede.js";
 
 export const sedeSchema = z.object({
@@ -34,8 +36,7 @@ const SedeSchema = new mongoose.Schema({
     }
   },
   direccion: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'Direccion',
+    type: DireccionSchema,
     required: true
   }
 }, {

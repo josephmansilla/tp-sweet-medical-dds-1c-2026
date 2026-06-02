@@ -23,4 +23,12 @@ router.route("/:pacienteId/notificaciones")
       pacienteController.buscarNotificaciones(req, res, next)
     })
 
+router.route("/:pacienteId/plan")
+    .post((req, res, next) => {
+      pacienteController.agregarPlan(req, res, next)
+    })
+    .delete((req, res, next) => {
+      pacienteController.eliminarPlan(req, res, next)
+    })
+
 export default router

@@ -1,16 +1,32 @@
-export class ObraSocialRepository {
+import { ObraSocialModel } from "../schemas/obraSocialSchema.js";
+import { MongoRepository } from "./mongoRepository.js";
+import logger from "../utils/logger.js";
+
+export class ObraSocialRepository extends MongoRepository {
   constructor() {
-    this.obrasSociales = new Map();
+    super({ model: ObraSocialModel });
   }
-  async obtenerPorId(id) {
-    return this.obrasSociales.get(id) || null;
-  }
-  async guardar(obraSocial) {
-    if (!obraSocial.id) obraSocial.id = Date.now().toString();
-    this.obrasSociales.set(obraSocial.id, obraSocial);
-    return obraSocial;
-  }
+
   async obtenerTodos() {
-    return Array.from(this.obrasSociales.values());
+    logger.trace("ObraSocialRepository.obtenerTodos() llamado");
+    return await this.findAll();
+  }
+
+  async obtenerPorId(id, options = {}) {
+    logger.trace("ObraSocialRepository.obtenerPorId() llamado con ID: %s", id);
+    return await this.findById(id, options);
+  }
+
+  async guardar(obraSocial) {
+    logger.trace("ObraSocialRepository.guardar() llamado");
+    if (obraSocial?.id && this.isValidId(obraSocial.id)) {
+      return await this.update(obraSocial.id, obraSocial);
+    }
+
+    return await this.create(obraSocial);
+  }
+
+  async eliminar(id) {
+    return await this.delete(id);
   }
 }

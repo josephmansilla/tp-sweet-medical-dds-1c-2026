@@ -1,7 +1,6 @@
 import { MedicoService } from "../services/serviceMedicos.js";
 import { BadRequestError } from "../errors/appError.js";
 import { disponibilidadHorariaSchema } from "../schemas/disponibilidadHorarioSchema.js";
-import { servicioSchema } from "../schemas/servicioSchema.js";
 import { medicoSchema } from "../schemas/medicoSchema.js";
 import { z } from "zod";
 import logger from "../utils/logger.js";
@@ -92,14 +91,15 @@ export class MedicoController {
     try {
       logger.info('Agregando servicio para el medicoId: %s', req.params.medicoId);
       const id = this.parsearId(req.params.medicoId)
-      const result = servicioSchema.safeParse(req.body)
+      const schema = z.object({ servicioId: z.string().min(1) })
+      const result = schema.safeParse(req.body)
 
       if (!result.success) {
         logger.warn('Error de validación al agregar servicio');
         return res.status(400).json(result.error)
       }
 
-      const servicios = await this.medicoService.agregarServicio(id, result.data)
+      const servicios = await this.medicoService.agregarServicio(id, result.data.servicioId)
       logger.debug('Servicio agregado exitosamente');
       return res.status(200).json({ status: "success", data: servicios })
     } catch (error) {
@@ -113,14 +113,16 @@ export class MedicoController {
     try {
       logger.info('Modificando servicio para el medicoId: %s', req.params.medicoId);
       const id = this.parsearId(req.params.medicoId)
-      const result = servicioSchema.safeParse(req.body)
+      const oldServicioId = req.params.servicioId
+      const schema = z.object({ servicioId: z.string().min(1) })
+      const result = schema.safeParse(req.body)
 
       if (!result.success) {
         logger.warn('Error de validación al modificar servicio');
         return res.status(400).json(result.error)
       }
 
-      const servicios = await this.medicoService.actualizarServicio(id, result.data)
+      const servicios = await this.medicoService.actualizarServicio(id, oldServicioId, result.data.servicioId)
       logger.debug('Servicio modificado exitosamente');
       return res.status(200).json({ status: "success", data: servicios })
     } catch (error) {
@@ -133,14 +135,8 @@ export class MedicoController {
     try {
       logger.info('Eliminando servicio para el medicoId: %s', req.params.medicoId);
       const id = this.parsearId(req.params.medicoId)
-      const result = servicioSchema.safeParse(req.body)
-
-      if (!result.success) {
-        logger.warn('Error de validación al eliminar servicio');
-        return res.status(400).json(result.error)
-      }
-
-      const restantes = await this.medicoService.eliminarServicio(id, result.data)
+      const servicioId = req.params.servicioId
+      const restantes = await this.medicoService.eliminarServicio(id, servicioId)
       logger.debug('Servicio eliminado exitosamente');
       return res.status(200).json({ status: "success", data: restantes })
     } catch (error) {
@@ -216,7 +212,8 @@ export class MedicoController {
   tieneServicio = async (req, res, next) => {
     try {
       logger.info('Verificando si el medicoId %s tiene el servicio especificado', req.params.id_medico);
-      const resultado = await this.medicoService.tieneServicio(req.params.medicoId, req.body.servicio)
+      const servicioId = req.params.servicioId || req.body.servicio
+      const resultado = await this.medicoService.tieneServicio(req.params.medicoId, servicioId)
 
       logger.debug('Verificación completada: %s', resultado);
       return res.status(200).json({

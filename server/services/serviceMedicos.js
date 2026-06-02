@@ -48,15 +48,29 @@ export class MedicoService {
 
   async agregarServicio(id, servicio) {
     const medico = await this.obtenerPorId(id);
-    medico.servicios.push(servicio);
+    const servicioId = servicio;
+    if (!servicioId || typeof servicioId !== "string") {
+      throw new BadRequestError("El id de servicio es invalido");
+    }
+
+    medico.servicios = medico.servicios || [];
+    if (!medico.servicios.some((s) => String(s) === String(servicioId))) {
+      medico.servicios.push(servicioId);
+    }
+
     const actualizado = await this.medicoRepository.guardar(medico);
     return actualizado.servicios;
   }
 
   async eliminarServicio(id, servicio) {
     const medico = await this.obtenerPorId(id);
-    medico.servicios = medico.servicios.filter(
-      (s) => String(s.id) !== String(servicio.id),
+    const servicioId = servicio;
+    if (!servicioId || typeof servicioId !== "string") {
+      throw new BadRequestError("El id de servicio es invalido");
+    }
+
+    medico.servicios = (medico.servicios || []).filter(
+      (s) => String(s) !== String(servicioId),
     );
     const actualizado = await this.medicoRepository.guardar(medico);
     return actualizado.servicios;
@@ -64,10 +78,27 @@ export class MedicoService {
 
   async actualizarServicio(id, servicio) {
     const medico = await this.obtenerPorId(id);
-    medico.servicios = medico.servicios.filter(
-      (s) => String(s.id) !== String(servicio.id),
+    const oldServicioId = servicio[0] || servicio.old || null;
+    const newServicioId = servicio[1] || servicio.new || servicio;
+
+    // Support being called as (id, oldId, newId) or (id, [oldId,newId]) handled by controller
+    let oldId = oldServicioId;
+    let newId = newServicioId;
+    if (arguments.length === 3) {
+      oldId = arguments[1];
+      newId = arguments[2];
+    }
+
+    if (!oldId || !newId) {
+      throw new BadRequestError('Faltan ids para actualizar el servicio');
+    }
+
+    medico.servicios = (medico.servicios || []).filter(
+      (s) => String(s) !== String(oldId),
     );
-    medico.servicios.push(servicio);
+    if (!medico.servicios.some((s) => String(s) === String(newId))) {
+      medico.servicios.push(newId);
+    }
     const actualizado = await this.medicoRepository.guardar(medico);
     return actualizado.servicios;
   }
@@ -94,12 +125,26 @@ export class MedicoService {
 
   async tieneServicio(id, servicio) {
     const medico = await this.obtenerPorId(id);
-    return medico?.servicios?.find((s) => s.nombre === servicio);
+    const servicioId = servicio;
+    if (!servicioId) return false;
+    // If servicios are populated objects, try matching by id or nombre; otherwise compare ids
+    const encontrado = (medico?.servicios || []).find((s) => {
+      if (!s) return false;
+      if (typeof s === 'string') return String(s) === String(servicioId);
+      if (s._id) return String(s._id) === String(servicioId) || String(s.id) === String(servicioId);
+      if (s.id) return String(s.id) === String(servicioId);
+      if (s.nombre) return s.nombre === servicioId;
+      return false;
+    });
+    return !!encontrado;
   }
 
   async obtenerPorId(id) {
     this.validarMongoId(id, "Id");
     const medico = await this.medicoRepository.obtenerPorId(id);
+
+    console.log("MEDICO DESDE DB:", medico);
+    
     if (!medico) {
       throw new NotFoundError("medico no encontrado");
     }

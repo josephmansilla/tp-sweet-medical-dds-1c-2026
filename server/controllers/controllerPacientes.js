@@ -2,6 +2,7 @@ import {PacienteService} from "../services/servicePacientes.js";
 import {BadRequestError} from "../errors/appError.js";
 import { pacienteSchema } from "../schemas/pacienteSchema.js";
 import logger from "../utils/logger.js";
+import { z } from "zod";
 
 export class PacienteController {
   constructor({
@@ -67,6 +68,38 @@ export class PacienteController {
       })
     } catch (error) {
       logger.error('Error al buscar notificaciones del paciente: %s', error.message);
+      return next(error);
+    }
+  }
+
+  agregarPlan = async (req, res, next) => {
+    try {
+      const id = this.parsearId(req.params.pacienteId);
+      const schema = z.object({ planId: z.string().min(1) });
+      const result = schema.safeParse(req.body);
+
+      if (!result.success) {
+        logger.warn('Error de validación al asignar plan');
+        return res.status(400).json(result.error);
+      }
+
+      const actualizado = await this.pacienteService.agregarPlan(id, result.data.planId);
+      logger.debug('Plan asignado exitosamente');
+      return res.status(200).json({ status: 'success', data: actualizado });
+    } catch (error) {
+      logger.error('Error al asignar plan: %s', error.message);
+      return next(error);
+    }
+  }
+
+  eliminarPlan = async (req, res, next) => {
+    try {
+      const id = this.parsearId(req.params.pacienteId);
+      const actualizado = await this.pacienteService.eliminarPlan(id);
+      logger.debug('Plan removido exitosamente');
+      return res.status(200).json({ status: 'success', data: actualizado });
+    } catch (error) {
+      logger.error('Error al remover plan: %s', error.message);
       return next(error);
     }
   }

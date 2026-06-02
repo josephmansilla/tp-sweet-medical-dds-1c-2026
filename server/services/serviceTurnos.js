@@ -90,6 +90,12 @@ export class TurnoService {
       eliminado: false,
     });
 
+    console.log({
+  paciente: turno.paciente,
+  estado: turno.estado,
+  DISPONIBLE: EstadoTurnoEnum.DISPONIBLE
+});
+
     return await this.turnoRepository.guardar(turno);
   }
 

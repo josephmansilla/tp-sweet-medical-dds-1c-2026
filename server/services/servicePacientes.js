@@ -24,6 +24,23 @@ export class PacienteService {
     return await this.pacienteRepository.guardar(datosPaciente);
   }
 
+  async agregarPlan(id, planId) {
+    const paciente = await this.obtenerPorId(id);
+    if (!planId || typeof planId !== 'string') {
+      throw new BadRequestError('El id de plan es invalido');
+    }
+    paciente.plan = planId;
+    const actualizado = await this.pacienteRepository.guardar(paciente);
+    return actualizado;
+  }
+
+  async eliminarPlan(id) {
+    const paciente = await this.obtenerPorId(id);
+    paciente.plan = null;
+    const actualizado = await this.pacienteRepository.guardar(paciente);
+    return actualizado;
+  }
+
   async buscarNotificaciones(id) {
     const paciente = await this.obtenerPorId(id);
     return paciente?.usuario?.notificaciones ?? [];

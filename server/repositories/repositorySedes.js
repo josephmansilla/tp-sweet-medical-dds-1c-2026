@@ -1,16 +1,32 @@
-export class SedeRepository {
+import { SedeModel } from "../schemas/sedeSchema.js";
+import { MongoRepository } from "./mongoRepository.js";
+import logger from "../utils/logger.js";
+
+export class SedeRepository extends MongoRepository {
   constructor() {
-    this.sedes = new Map();
+    super({ model: SedeModel });
   }
-  async obtenerPorId(id) {
-    return this.sedes.get(id) || null;
-  }
-  async guardar(sede) {
-    if (!sede.id) sede.id = Date.now().toString();
-    this.sedes.set(sede.id, sede);
-    return sede;
-  }
+
   async obtenerTodos() {
-    return Array.from(this.sedes.values());
+    logger.trace("SedeRepository.obtenerTodos() llamado");
+    return await this.findAll();
+  }
+
+  async obtenerPorId(id, options = {}) {
+    logger.trace("SedeRepository.obtenerPorId() llamado con ID: %s", id);
+    return await this.findById(id, options);
+  }
+
+  async guardar(sede) {
+    logger.trace("SedeRepository.guardar() llamado");
+    if (sede?.id && this.isValidId(sede.id)) {
+      return await this.update(sede.id, sede);
+    }
+
+    return await this.create(sede);
+  }
+
+  async eliminar(id) {
+    return await this.delete(id);
   }
 }

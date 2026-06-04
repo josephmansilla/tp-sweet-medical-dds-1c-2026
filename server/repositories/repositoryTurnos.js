@@ -1,150 +1,118 @@
-import {BadRequestError, UnprocessableEntityError} from "../errors/appError.js";
-import {Turno} from "../domain/turno/turno.js";
+import mongoose from "mongoose";
+import { TurnoModel } from "../schemas/turnoSchema.js";
+import { MongoRepository } from "./mongoRepository.js";
+import logger from "../utils/logger.js";
 
-export class TurnoRepository {
+export class TurnoRepository extends MongoRepository {
   constructor() {
-    this.turnos = {}
-    this.nextId = 1
-    this.disparadores = [] // temporal hasta tener una buena implementación de cronjobs
-    this.nextDisparadorId = 1
+    super({
+      model: TurnoModel,
+    });
   }
 
-  obtenerTodos() {
-    return Object.values(this.turnos).filter((turno) => !turno.eliminado)
+  async obtenerTodos() {
+    logger.trace("TurnoRepository.obtenerTodos() llamado");
+    return await this.findAll();
   }
 
-  obtenerPaginados(numeroPagina, limitePorPagina, filtros = {}, ordenamiento = {}) {
-    let turnos = this.obtenerTodos()
+  async obtenerPaginados(numeroPagina, limitePorPagina, filtros = {}, ordenamiento = {}) {
+    const query = this.construirQuery(filtros);
+    const skip = (numeroPagina - 1) * limitePorPagina;
+    const sort = this.construirOrdenamiento(ordenamiento);
 
-    if (filtros.medico !== undefined) {
-      turnos = turnos.filter((t) => t.id_medico === filtros.medico) // TODO: VERIFICAR TIPOS
-    }
-
-    if (filtros.especialidad !== undefined) {
-      const nombre = filtros.especialidad.trim().toLowerCase()
-      turnos = turnos.filter((t) =>
-          t.servicios.some(s => s.tipo === "ESPECIALIDAD" && s.nombre.trim().toLowerCase() === nombre)
-      )
-    }
-
-    if (filtros.practica !== undefined) {
-      const nombre = filtros.practica.trim().toLowerCase()
-      turnos = turnos.filter((t) =>
-          t.servicios.some(s => s.tipo === "PRACTICA" && s.nombre.trim().toLowerCase() === nombre)
-      )
-    } // TODO: VERIFICAR TIPOS
-
-    if (filtros.especialidad !== undefined) {
-      const especialidadNormalizada =
-          filtros.especialidad.trim().toLowerCase()
-
-      turnos = turnos.filter(
-          (t) =>
-              t.especialidad.trim().toLowerCase() ===
-              especialidadNormalizada
-      )
-    } // TODO: VERIFICAR TIPOS
-
-    if (filtros.practica !== undefined) {
-      const practicaNormalizada =
-          filtros.practica.trim().toLowerCase()
-
-      turnos = turnos.filter(
-          (t) =>
-              t.practica.trim().toLowerCase() ===
-              practicaNormalizada
-      )
-    } // TODO: VERIFICAR TIPOS
-
-    if (filtros.estado !== undefined) {
-      const estadoNormalizado = filtros.estado.trim().toUpperCase()
-
-      turnos = turnos.filter(
-          (t) => t.estado.toUpperCase() === estadoNormalizado
-      )
-    }
-
-    if (filtros.fecha_desde !== undefined) {
-      const fechaDesde = new Date(filtros.fecha_desde)
-      turnos = turnos.filter(
-          (t) => new Date(t.fechaHora) >= fechaDesde
-      )
-    }
-
-    if (filtros.fecha_hasta !== undefined) {
-      const fechaHasta = new Date(filtros.fecha_hasta)
-      turnos = turnos.filter(
-          (t) => new Date(t.fechaHora) <= fechaHasta
-      )
-    }
-
-    if (ordenamiento.sortBy) {
-      const isDesc = ordenamiento.sortOrder === 'desc'
-      turnos.sort((a, b) => {
-        let valorA = a[ordenamiento.sortBy]
-        let valorB = b[ordenamiento.sortBy]
-        if (ordenamiento.sortBy === 'fechaHora') {
-          valorA = new Date(valorA).getTime()
-          valorB = new Date(valorB).getTime()
-        }
-        if (valorA < valorB) return isDesc ? 1 : -1
-        if (valorA > valorB) return isDesc ? -1 : 1
-        return 0
-      })
-    }
-
-    const inicio = (numeroPagina - 1) * limitePorPagina
-    const fin = inicio + limitePorPagina
+    const [documents, totalTurnos] = await Promise.all([
+      this.model.find(query).sort(sort).skip(skip).limit(limitePorPagina),
+      this.model.countDocuments({ ...query, deleted: false }),
+    ]);
 
     return {
-      turnos: turnos.slice(inicio, fin),
-      totalTurnos: turnos.length
+      turnos: documents,
+      totalTurnos,
+    };
+  }
+
+  async obtenerPorId(id, options = {}) {
+    logger.trace("TurnoRepository.obtenerPorId() llamado con ID: %s", id);
+    return await this.findById(id, options);
+  }
+
+  async guardar(turno) {
+    logger.trace("TurnoRepository.guardar() llamado");
+    if (turno?.id && this.isValidId(turno.id)) {
+      return await this.update(turno.id, turno);
     }
+
+    return await this.create(turno);
   }
 
-  guardar(turno) {
-    this.validarTurno(turno)
-
-    const id = turno.id ?? this.nextId++
-    turno.id = id
-    this.turnos[id] = turno
-
-    return turno
+  async eliminar(id) {
+    return await this.delete(id);
   }
 
-  guardarPeriocidadDisparador(periocidad) {
-    const disparador = {
-      id: this.nextDisparadorId++,
+  async guardarPeriocidadDisparador(periocidad) {
+    return {
       periocidad: periocidad.trim(),
-      fechaRegistro: new Date().toISOString()
-    }
-
-    this.disparadores.push(disparador)
-    return disparador
+      fechaRegistro: new Date().toISOString(),
+    };
   }
 
-  obtenerPorId(id, {incluirEliminados = false} = {}) {
-    this.validarId(id)
-    const turno = this.turnos[id] ?? null
-    if (!turno) {
-      return null
-    }
-    if (!incluirEliminados) {
-      return turno
+  construirQuery(filtros = {}) {
+    const query = {};
+
+    if (filtros.medico !== undefined) {
+      query.id_medico = filtros.medico;
     }
 
-    return turno
+    if (filtros.estado !== undefined) {
+      query.estado = filtros.estado.trim().toUpperCase();
+    }
+
+    if (filtros.fecha_desde !== undefined || filtros.fecha_hasta !== undefined) {
+      query.fechaHora = {};
+      if (filtros.fecha_desde !== undefined) query.fechaHora.$gte = new Date(filtros.fecha_desde);
+      if (filtros.fecha_hasta !== undefined) query.fechaHora.$lte = new Date(filtros.fecha_hasta);
+    }
+
+    if (filtros.sede !== undefined) {
+      if (mongoose.Types.ObjectId.isValid(String(filtros.sede))) {
+        query["sede.id"] = String(filtros.sede);
+      } else {
+        query["sede.nombre"] = new RegExp(`^${this.escapeRegex(filtros.sede)}$`, "i");
+      }
+    }
+
+    if (filtros.especialidad !== undefined) {
+      query.servicios = {
+        $elemMatch: {
+          nombre: new RegExp(`^${this.escapeRegex(filtros.especialidad)}$`, "i"),
+          tipoServicio: "ESPECIALIDAD",
+        },
+      };
+    }
+
+    if (filtros.practica !== undefined) {
+      query.servicios = {
+        $elemMatch: {
+          nombre: new RegExp(`^${this.escapeRegex(filtros.practica)}$`, "i"),
+          tipoServicio: "PRACTICA",
+        },
+      };
+    }
+
+    return query;
   }
 
-  validarTurno(turno) {
-    if (!(turno instanceof Turno)) {
-      throw new UnprocessableEntityError("El turno es inválido")
+  construirOrdenamiento({ sortBy, sortOrder } = {}) {
+    if (!sortBy) {
+      return { fechaHora: 1 };
     }
+
+    return {
+      [sortBy]: sortOrder === "desc" ? -1 : 1,
+    };
   }
 
-  validarId(id) {
-    if (!Number.isInteger(id) || id <= 0) {
-      throw new BadRequestError("El id no es válido")
-    }
+  escapeRegex(value) {
+    return String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   }
 }

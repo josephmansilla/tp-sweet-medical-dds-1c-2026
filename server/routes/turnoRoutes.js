@@ -1,7 +1,9 @@
 import express from "express"
 import {TurnoController} from "../controllers/controllerTurnos.js"
+import {GeneradorTurno} from "../cronjobs/generadorTurno.js"
 
 const turnoController = new TurnoController()
+const generadorTurnos = new GeneradorTurno()
 
 const router = express.Router()
 
@@ -24,11 +26,28 @@ router.route("/disparador")
       turnoController.disparadorTurnos(req, res, next)
     })
 
+router.route("/generador")
+    .post(async (req, res, next) => {
+      try {
+    const generados = await generadorTurnos.generarTurnosDisponibles();
+
+    return res.json({
+      ok: true,
+      cantidad: generados.length
+    });
+
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ ok: false });
+  }
+    })
+
 // Crear un nuevo turno
 router.route("/")
     .post((req, res, next) => {
       turnoController.crearTurno(req, res, next)
     })
+
 
 // Modificar un turno existente
 router.route("/:turnoId")

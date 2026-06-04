@@ -1,7 +1,9 @@
 import { MedicoService } from "../services/serviceMedicos.js";
 import { BadRequestError } from "../errors/appError.js";
-import { disponibilidadHorariaSchema } from "../schemas/zod/disponibilidadHorarioSchema.js";
-import { servicioSchema } from "../schemas/zod/servicioSchema.js";
+import { disponibilidadHorariaSchema } from "../schemas/disponibilidadHorarioSchema.js";
+import { medicoSchema } from "../schemas/medicoSchema.js";
+import { z } from "zod";
+import logger from "../utils/logger.js";
 
 export class MedicoController {
   constructor({
@@ -13,75 +15,96 @@ export class MedicoController {
   // TODO: TODO UN SISTEMA QUE DEPENDE DE COMO VAMOS A MANEJAR LOS DATOS DE FORMA NO RELACIONAL
   buscarDisponibilidades = async (req, res, next) => {
     try {
+      logger.info('Buscando disponibilidades para el medicoId: %s', req.params.medicoId);
       const id = this.parsearId(req.params.medicoId)
-      const disponibilidad = this.medicoService.obtenerDisponibilidad(id)
+      const disponibilidad = await this.medicoService.obtenerDisponibilidad(id)
+      logger.debug('Disponibilidades encontradas para medicoId: %s', id);
       return res.status(200).json({ status: "success", data: disponibilidad })
     } catch (error) {
+      logger.error('Error al buscar disponibilidades: %s', error.message);
       return next(error)
     }
   }
 
   modificarDisponibilidad = async (req, res, next) => {
     try {
+      logger.info('Modificando disponibilidad %s para el medicoId: %s', req.params.disponibilidadId, req.params.medicoId);
       const medicoId = this.parsearId(req.params.medicoId)
       const disponibilidadId = this.parsearId(req.params.disponibilidadId)
       const result = disponibilidadHorariaSchema.safeParse(req.body)
 
       if (!result.success) {
+        logger.warn('Error de validación al modificar disponibilidad');
         return res.status(400).json(result.error)
       }
 
-      const disponibilidades = this.medicoService.modificarDisponibilidad(medicoId, disponibilidadId, result.data)
+      const disponibilidades = await this.medicoService.modificarDisponibilidad(medicoId, disponibilidadId, result.data)
+      logger.debug('Disponibilidad modificada exitosamente');
       return res.status(200).json({ status: "success", data: disponibilidades })
     } catch (error) {
+      logger.error('Error al modificar disponibilidad: %s', error.message);
       return next(error)
     }
   }
 
   agregarDisponibilidad = async (req, res, next) => {
     try {
+      logger.info('Agregando disponibilidad para el medicoId: %s', req.params.medicoId);
       const id = this.parsearId(req.params.medicoId)
       const result = disponibilidadHorariaSchema.safeParse(req.body)
 
       if (!result.success) {
+        logger.warn('Error de validación al agregar disponibilidad');
         return res.status(400).json(result.error)
       }
 
-      const disponibilidades = this.medicoService.agregarDisponibilidad(id, result.data)
+      const disponibilidades = await this.medicoService.agregarDisponibilidad(id, result.data)
+      logger.debug('Disponibilidad agregada exitosamente');
       return res.status(200).json({ status: "success", data: disponibilidades })
     } catch (error) {
+      logger.error('Error al agregar disponibilidad: %s', error.message);
       return next(error)
     }
   }
 
+  
   eliminarDisponibilidad = async (req, res, next) => {
     try {
+      logger.info('Eliminando disponibilidad para el medicoId: %s', req.params.medicoId);
       const id = this.parsearId(req.params.medicoId)
       const result = disponibilidadHorariaSchema.safeParse(req.body)
 
       if (!result.success) {
+        logger.warn('Error de validación al eliminar disponibilidad');
         return res.status(400).json(result.error)
       }
 
-      const restantes = this.medicoService.eliminarDisponibilidad(id, result.data)
+      const restantes = await this.medicoService.eliminarDisponibilidad(id, result.data)
+      logger.debug('Disponibilidad eliminada exitosamente');
       return res.status(200).json({ status: "success", data: restantes })
     } catch (error) {
+      logger.error('Error al eliminar disponibilidad: %s', error.message);
       return next(error)
     }
   }
 
   agregarServicio = async (req, res, next) => {
     try {
+      logger.info('Agregando servicio para el medicoId: %s', req.params.medicoId);
       const id = this.parsearId(req.params.medicoId)
-      const result = servicioSchema.safeParse(req.body)
+      const schema = z.object({ servicioId: z.string().min(1) })
+      const result = schema.safeParse(req.body)
 
       if (!result.success) {
+        logger.warn('Error de validación al agregar servicio');
         return res.status(400).json(result.error)
       }
 
-      const servicios = this.medicoService.agregarServicio(id, result.data)
+      const servicios = await this.medicoService.agregarServicio(id, result.data.servicioId)
+      logger.debug('Servicio agregado exitosamente');
       return res.status(200).json({ status: "success", data: servicios })
     } catch (error) {
+      logger.error('Error al agregar servicio: %s', error.message);
       return next(error)
     }
   }
@@ -89,67 +112,126 @@ export class MedicoController {
 
   modificarServicio = async (req, res, next) => {
     try {
+      logger.info('Modificando servicio para el medicoId: %s', req.params.medicoId);
       const id = this.parsearId(req.params.medicoId)
-      const result = servicioSchema.safeParse(req.body)
+      const oldServicioId = req.params.servicioId
+      const schema = z.object({ servicioId: z.string().min(1) })
+      const result = schema.safeParse(req.body)
 
       if (!result.success) {
+        logger.warn('Error de validación al modificar servicio');
         return res.status(400).json(result.error)
       }
 
-      const servicios = this.medicoService.actualizarServicio(id, result.data)
+      const servicios = await this.medicoService.actualizarServicio(id, oldServicioId, result.data.servicioId)
+      logger.debug('Servicio modificado exitosamente');
       return res.status(200).json({ status: "success", data: servicios })
     } catch (error) {
+      logger.error('Error al modificar servicio: %s', error.message);
       return next(error)
     }
   }
 
   eliminarServicio = async (req, res, next) => {
     try {
+      logger.info('Eliminando servicio para el medicoId: %s', req.params.medicoId);
       const id = this.parsearId(req.params.medicoId)
-      const result = servicioSchema.safeParse(req.body)
-
-      if (!result.success) {
-        return res.status(400).json(result.error)
-      }
-
-      const restantes = this.medicoService.eliminarServicio(id, result.data)
+      const servicioId = req.params.servicioId
+      const restantes = await this.medicoService.eliminarServicio(id, servicioId)
+      logger.debug('Servicio eliminado exitosamente');
       return res.status(200).json({ status: "success", data: restantes })
     } catch (error) {
+      logger.error('Error al eliminar servicio: %s', error.message);
       return next(error)
+    }
+  }
+
+  listarMedicos = async (req, res, next) => {
+    try {
+      const medicos = await this.medicoService.obtenerTodos();
+      return res.status(200).json({ status: "success", data: medicos });
+    } catch (error) {
+      logger.error('Error al listar médicos: %s', error.message);
+      return next(error);
+    }
+  }
+
+  crearMedico = async (req, res, next) => {
+    try {
+      const result = medicoSchema.safeParse(req.body);
+      if (!result.success) {
+        logger.warn('Error de validación al crear médico');
+        return res.status(400).json(result.error);
+      }
+
+      const medico = await this.medicoService.crear(result.data);
+      logger.debug('Médico creado exitosamente');
+      return res.status(201).json({ status: "success", data: medico });
+    } catch (error) {
+      logger.error('Error al crear médico: %s', error.message);
+      return next(error);
+    }
+  }
+
+  agregarSede = async (req, res, next) => {
+    try {
+      const id = this.parsearId(req.params.medicoId);
+      const schema = z.object({ sedeId: z.string().min(1) });
+      const result = schema.safeParse(req.body);
+
+      if (!result.success) {
+        logger.warn('Error de validación al agregar sede');
+        return res.status(400).json(result.error);
+      }
+
+      const sedes = await this.medicoService.agregarSede(id, result.data.sedeId);
+      logger.debug('Sede agregada exitosamente');
+      return res.status(200).json({ status: "success", data: sedes });
+    } catch (error) {
+      logger.error('Error al agregar sede: %s', error.message);
+      return next(error);
     }
   }
 
   buscarNotificaciones = async (req, res, next) => {
     try {
-      const id = this.parsearId(req.params.id)
-      const resultado = this.medicoService.buscarNotificaciones(id)
+      logger.info('Buscando notificaciones para el medicoId: %s', req.params.medicoId);
+      const id = this.parsearId(req.params.medicoId)
+      const resultado = await this.medicoService.buscarNotificaciones(id)
 
+      logger.debug('Notificaciones encontradas exitosamente');
       return res.status(200).json({
         status: "success",
         data: resultado
       })
     } catch (error) {
+      logger.error('Error al buscar notificaciones: %s', error.message);
       return next(error)
     }
   }
 
   tieneServicio = async (req, res, next) => {
     try {
-      const resultado = this.medicoService.tieneServicio(req.params.id_medico, req.body.servicio)
+      logger.info('Verificando si el medicoId %s tiene el servicio especificado', req.params.id_medico);
+      const servicioId = req.params.servicioId || req.body.servicio
+      const resultado = await this.medicoService.tieneServicio(req.params.medicoId, servicioId)
 
+      logger.debug('Verificación completada: %s', resultado);
       return res.status(200).json({
         status: "success",
         data: resultado
       })
     } catch (error) {
+      logger.error('Error al verificar servicio de médico: %s', error.message);
       return next(error)
     }
   }
 
   parsearId(idParam) {
-    const id = Number(idParam)
-    this.validarEnteroPositivo(id, "id")
-    return id
+    if (!idParam || typeof idParam !== "string") {
+      throw new BadRequestError(`El parÃ¡metro id debe ser un ObjectId valido`)
+    }
+    return idParam
   }
 
   validarEnteroPositivo(numero, parametro) {

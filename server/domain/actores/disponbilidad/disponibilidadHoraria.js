@@ -1,4 +1,4 @@
-import {disponibilidadHorariaSchema} from "../../../schemas/zod/disponibilidadHorarioSchema.js";
+import {disponibilidadHorariaSchema} from "../../../schemas/disponibilidadHorarioSchema.js";
 
 export class DisponibilidadHoraria {
   id;

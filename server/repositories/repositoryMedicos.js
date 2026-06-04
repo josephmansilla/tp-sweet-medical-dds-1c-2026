@@ -1,49 +1,34 @@
-import {BadRequestError, UnprocessableEntityError} from "../errors/appError.js";
-import {Medico} from "../domain/actores/medico.js";
+import { MedicoModel } from "../schemas/medicoSchema.js";
+import { MongoRepository } from "./mongoRepository.js";
+import logger from "../utils/logger.js";
 
-export class MedicoRepository {
+export class MedicoRepository extends MongoRepository {
   constructor() {
-    this.medicos = {}
-    this.nextId = 1
+    super({
+      model: MedicoModel,
+    });
   }
 
-  obtenerTodos() {
-    return Object.values(this.medicos).filter((medico) => !medico.eliminado)
+  async obtenerTodos() {
+    logger.trace("MedicoRepository.obtenerTodos() llamado");
+    return await this.findAll();
   }
 
-  obtenerPorId(id, {incluirEliminados = false} = {}) {
-    this.validarId(id)
+  async obtenerPorId(id, options = {}) {
+    logger.trace("MedicoRepository.obtenerPorId() llamado con ID: %s", id);
+    return await this.findById(id, options);
+  }
 
-    const medico = this.medicos[id] ?? null
-
-    if (!medico) {
-      return null
+  async guardar(medico) {
+    logger.trace("MedicoRepository.guardar() llamado");
+    if (medico?.id && this.isValidId(medico.id)) {
+      return await this.update(medico.id, medico);
     }
 
-    if (!incluirEliminados && medico.eliminado) {
-      return null
-    }
-    return medico
+    return await this.create(medico);
   }
 
-  guardar(medico) {
-    this.validarMedico(medico)
-    const id = medico.id ?? this.nextId++
-    medico.id = id
-    this.medicos[id] = medico
-    return medico
+  async eliminar(id) {
+    return await this.delete(id);
   }
-
-  validarMedico(medico) {
-    if (!(medico instanceof Medico)) {
-      throw new UnprocessableEntityError("El medico es inválido")
-    }
-  }
-
-  validarId(id) {
-    if (!Number.isInteger(id) || id <= 0) {
-      throw new BadRequestError("El id no es válido")
-    }
-  }
-
 }

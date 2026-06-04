@@ -1,90 +1,66 @@
-import {BadRequestError, NotFoundError, UnprocessableEntityError} from "../errors/appError.js";
-import {Notificacion} from "../domain/notificaciones/notificacion.js";
+import { NotificacionModel } from "../schemas/notificacionSchema.js";
+import { MongoRepository } from "./mongoRepository.js";
+import { BadRequestError } from "../errors/appError.js";
+import logger from "../utils/logger.js";
 
-export class NotificacionRepository {
+export class NotificacionRepository extends MongoRepository {
   constructor() {
-    this.notificaciones = {}
-    this.nextId = 1
+    super({
+      model: NotificacionModel,
+    });
   }
 
-  obtenerTodos() {
-    return Object.values(this.notificaciones)
+  async obtenerTodos() {
+    logger.trace("NotificacionRepository.obtenerTodos() llamado");
+    return await this.findAll();
   }
 
-  obtenerPaginados(numeroPagina, limitePorPagina, filtros = {}) {
-    let notificaciones = this.obtenerTodos()
+  async obtenerPaginados(numeroPagina, limitePorPagina, filtros = {}) {
+    const query = {};
 
-    if (filtros.receptor !== undefined /*&& typeof filtros.receptor === "object"*/) {
-      notificaciones = notificaciones.filter((n) => n.receptor === filtros.receptor)
-    }
-    if (filtros.leida !== undefined && filtros.leida === true) {
-      notificaciones = notificaciones.filter((n) => n.leida === true)
-    } else {
-      notificaciones = notificaciones.filter((n) => n.leida === false)
+    if (filtros.leida !== undefined) {
+      query.leida = filtros.leida;
     }
 
-    const inicio = (numeroPagina - 1) * limitePorPagina
-    const fin = inicio + limitePorPagina
+    const skip = (numeroPagina - 1) * limitePorPagina;
+    const [documents, totalNotificaciones] = await Promise.all([
+      this.model.find(query).sort({ createdAt: -1 }).skip(skip).limit(limitePorPagina),
+      this.model.countDocuments({ ...query, deleted: false }),
+    ]);
 
     return {
-      notificaciones: notificaciones.slice(inicio, fin),
-      totalNotificaciones: notificaciones.length
+      notificaciones: documents,
+      totalNotificaciones,
+    };
+  }
+
+  async obtenerPorId(id, options = {}) {
+    logger.trace("NotificacionRepository.obtenerPorId() llamado con ID: %s", id);
+    return await this.findById(id, options);
+  }
+
+  async guardar(notificacion) {
+    logger.trace("NotificacionRepository.guardar() llamado");
+    if (notificacion?.id && this.isValidId(notificacion.id)) {
+      return await this.update(notificacion.id, notificacion);
     }
+
+    return await this.create(notificacion);
   }
 
-  guardar(notificacion) {
-    this.validarNotificacion(notificacion)
-
-    const id = notificacion.id ?? this.nextId++
-    notificacion.id = id
-    this.notificaciones[id] = notificacion
-
-    return notificacion
-  }
-
-  guardarTodos(notificaciones) {
+  async guardarTodos(notificaciones) {
     if (!Array.isArray(notificaciones)) {
-      throw new BadRequestError("Debe enviar una lista de notificaciones")
+      throw new BadRequestError("Debe enviar una lista de notificaciones");
     }
 
-    return notificaciones.map((notificacion) => this.guardar(notificacion))
+    const guardadas = [];
+    for (const notificacion of notificaciones) {
+      guardadas.push(await this.guardar(notificacion));
+    }
+    return guardadas;
   }
 
-  obtenerPorId(id, {incluirEliminados = false} = {}) {
-    this.validarId(id)
-    const notificacion = this.notificaciones[id] ?? null
-    if (!notificacion) {
-      return null
-    }
-    if (!incluirEliminados && notificacion.eliminada) {
-      return null
-    }
-
-    return notificacion
-  }
-
-  eliminar(id) {
-    this.validarId(id)
-
-    const notificacionAEliminar = this.notificaciones[id]
-
-    if (!notificacionAEliminar) {
-      throw new NotFoundError("El id no pertenece a un notificacion")
-    }
-
-    delete this.notificaciones[id]
-    return notificacionAEliminar
-  }
-
-  validarNotificacion(notificacion) {
-    if (!(notificacion instanceof Notificacion)) {
-      throw new UnprocessableEntityError("El notificacion es inválido")
-    }
-  }
-
-  validarId(id) {
-    if (!Number.isInteger(id) || id <= 0) {
-      throw new BadRequestError("El id no es válido")
-    }
+  async eliminar(id) {
+    return await this.delete(id);
   }
 }

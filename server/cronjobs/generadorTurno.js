@@ -1,189 +1,246 @@
-import {EstadoTurnoEnum} from "../domain/enums/estadoTurnoEnum.js";
-import {Turno} from "../domain/turno/turno.js";
-import {BadRequestError} from "../errors/appError.js";
-import {MedicoService} from "../services/serviceMedicos.js";
-import {TurnoService} from "../services/serviceTurnos.js";
+import cron from "node-cron";
+
+import { EstadoTurnoEnum } from "../domain/enums/estadoTurnoEnum.js";
+import { TurnoModel } from "../schemas/turnoSchema.js";
+import { MedicoModel } from "../schemas/medicoSchema.js";
 
 export class GeneradorTurno {
+
   constructor({
-                medicoService = new MedicoService(),
-                turnoService = new TurnoService({medicoService}),
-                horizonteDias = 30,
-                duracionMinutosDefault = 30
-              } = {}) {
-    this.medicoService = medicoService;
-    this.turnoService = turnoService;
+    horizonteDias = 30,
+    duracionMinutosDefault = 30
+  } = {}) {
+
     this.horizonteDias = horizonteDias;
     this.duracionMinutosDefault = duracionMinutosDefault;
   }
 
-  //se dispara segun la periocidad y cuando un medico cambia la dispo
-  // medico.cambiarDispo(){... generarTurnos()}
-  generarTurnos = async (req, res, next) => {
-    try {
-      const opciones = this.extraerOpciones(req);
-      const turnosGenerados = this.generarTurnosDisponibles(opciones);
+  iniciarCron() {
 
-      if (res) {
-        return res.status(201).json({
-          status: "success",
-          data: turnosGenerados,
-          meta: {
-            totalGenerados: turnosGenerados.length,
-            fechaDesde: opciones.fechaDesde.toISOString(),
-            horizonteDias: opciones.horizonteDias
-          }
-        });
-      }
+    cron.schedule(
+      "0 0 * * *",
+      async () => {
 
-      return turnosGenerados;
-    } catch (error) {
-      if (next) {
-        return next(error);
+        console.log("[CRON] Generando turnos...");
+
+        try {
+          const generados = await this.generarTurnosDisponibles();
+
+          console.log(
+            `[CRON] Finalizado. ${generados.length} turnos creados`
+          );
+
+        } catch (error) {
+          console.error(error);
+        }
+
+      },
+      {
+        timezone: "America/Argentina/Buenos_Aires"
       }
-      throw error;
-    }
+    );
+
+    console.log(
+      "[CRON] Programado todos los días a las 00:00"
+    );
   }
 
-  generarTurnosDisponibles({
-                             fechaDesde = new Date(),
-                             horizonteDias = this.horizonteDias,
-                             duracionMinutos = this.duracionMinutosDefault
-                           } = {}) {
-    this.validarOpciones({fechaDesde, horizonteDias, duracionMinutos});
+  async generarTurnosDisponibles({
+  fechaDesde = new Date(),
+  horizonteDias = this.horizonteDias,
+  duracionMinutos = this.duracionMinutosDefault
+} = {}) {
 
-    const medicos = this.medicoService.obtenerTodos();
-    const turnosExistentes = this.turnoService.turnoRepository.obtenerTodos();
-    const clavesExistentes = new Set(turnosExistentes.map((turno) => this.claveTurno(turno.id_medico, turno.fechaHora)));
-    const turnosGenerados = [];
+  const medicos = await MedicoModel
+    .find({ activo: true })
+    .lean();
 
-    for (const medico of medicos) {
-      if (medico.activo === false) {
-        continue;
-      }
+  const fechaHasta = this.sumarDias(fechaDesde, horizonteDias);
 
-      for (const disponibilidad of medico.disponibilidades ?? []) {
-        const fechas = this.fechasParaDisponibilidad(fechaDesde, horizonteDias, disponibilidad.diaSemana);
+  console.log("1 - Médicos cargados");
 
-        for (const fecha of fechas) {
-          const turnosDelBloque = this.turnosParaBloque(medico, disponibilidad, fecha, duracionMinutos);
+  // 🔥 TRAER TODOS LOS TURNOS EXISTENTES EN UNA SOLA QUERY
+  const turnosExistentes = await TurnoModel.find({
+    eliminado: false,
+    fechaHora: {
+      $gte: this.inicioDelDia(fechaDesde),
+      $lte: fechaHasta
+    }
+  }).lean();
 
-          for (const turno of turnosDelBloque) {
-            const clave = this.claveTurno(turno.id_medico, turno.fechaHora);
-            if (clavesExistentes.has(clave)) {
-              continue;
-            }
+  // 🔥 SET para lookup O(1)
+  const existentesSet = new Set(
+    turnosExistentes.map(t =>
+      `${t.id_medico.toString()}-${new Date(t.fechaHora).toISOString()}`
+    )
+  );
 
-            const turnoGuardado = this.turnoService.turnoRepository.guardar(turno);
-            medico.turnos = medico.turnos ?? [];
-            medico.turnos.push(turnoGuardado);
-            clavesExistentes.add(clave);
-            turnosGenerados.push(turnoGuardado);
-          }
+  const nuevosTurnos = [];
+
+  for (const medico of medicos) {
+
+    console.log("2 - Médico", medico._id);
+
+    for (const disponibilidad of medico.disponibilidades ?? []) {
+
+      console.log("3 - Disponibilidad", disponibilidad.diaSemana);
+
+      const fechas = this.fechasParaDisponibilidad(
+        fechaDesde,
+        horizonteDias,
+        disponibilidad.diaSemana
+      );
+
+      console.log("4 - Fechas", fechas.length);
+
+      for (const fecha of fechas) {
+
+        console.log("5 - Fecha", fecha);
+
+        const inicio = this.aplicarHora(fecha, disponibilidad.horaDesde);
+        const fin = this.aplicarHora(fecha, disponibilidad.horaHasta);
+
+        for (
+          let cursor = new Date(inicio);
+          cursor < fin;
+          cursor = this.sumarMinutos(cursor, duracionMinutos)
+        ) {
+
+          const finTurno = this.sumarMinutos(cursor, duracionMinutos);
+
+          if (finTurno > fin) break;
+
+          // 🔥 NORMALIZACIÓN (evita bugs de match)
+          cursor.setSeconds(0, 0);
+
+          const key = `${medico._id.toString()}-${cursor.toISOString()}`;
+
+          // 🔥 CHECK EN MEMORIA (NO DB)
+          if (existentesSet.has(key)) continue;
+
+          nuevosTurnos.push({
+            id_medico: medico._id,
+            paciente: null,
+            fechaHora: new Date(cursor),
+            duracion: duracionMinutos,
+            sede: disponibilidad.sede,
+            servicios: medico.servicios,
+            estado: EstadoTurnoEnum.DISPONIBLE.nombre,
+            historial: [],
+            costo: 0,
+            eliminado: false
+          });
         }
       }
     }
-
-    return turnosGenerados;
   }
 
-  turnosParaBloque(medico, disponibilidad, fecha, duracionMinutos) {
-    const inicio = this.aplicarHora(fecha, disponibilidad.horaDesde);
-    const fin = this.aplicarHora(fecha, disponibilidad.horaHasta);
-    const turnos = [];
+  
+  let creados = [];
 
-    for (let cursor = new Date(inicio); cursor < fin; cursor = this.sumarMinutos(cursor, duracionMinutos)) {
-      const finTurno = this.sumarMinutos(cursor, duracionMinutos);
-      if (finTurno > fin) {
-        break;
-      }
-
-      turnos.push(new Turno({
-        id_medico: medico.id,
-        paciente: null,
-        fechaHora: cursor.toISOString(),
-        fechaCreacion: new Date().toISOString(),
-        duracion: duracionMinutos,
-        sede: disponibilidad.sede,
-        servicios: medico.servicios ?? [],
-        estado: EstadoTurnoEnum.DISPONIBLE.nombre,
-        historial: [],
-        costo: 0,
-        eliminado: false
-      }));
-    }
-
-    return turnos;
+  if (nuevosTurnos.length > 0) {
+    creados = await TurnoModel.insertMany(nuevosTurnos);
   }
 
-  fechasParaDisponibilidad(fechaDesde, horizonteDias, diaSemana) {
+  console.log(`[OK] Turnos creados: ${creados.length}`);
+
+  return creados;
+}
+
+  fechasParaDisponibilidad(
+    fechaDesde,
+    horizonteDias,
+    diaSemana
+  ) {
+
     const fechas = [];
-    const desde = this.inicioDelDia(fechaDesde);
-    const hasta = this.sumarDias(desde, horizonteDias);
 
-    for (let fecha = new Date(desde); fecha < hasta; fecha = this.sumarDias(fecha, 1)) {
-      if (this.nombreDiaSemana(fecha) === diaSemana) {
+    const desde = this.inicioDelDia(fechaDesde);
+
+    const hasta = this.sumarDias(
+      desde,
+      horizonteDias
+    );
+
+    for (
+      let fecha = new Date(desde);
+      fecha < hasta;
+      fecha = this.sumarDias(fecha, 1)
+    ) {
+
+      if (
+        this.nombreDiaSemana(fecha) === diaSemana
+      ) {
         fechas.push(new Date(fecha));
       }
+
     }
 
     return fechas;
   }
 
-  extraerOpciones(req) {
-    const origen = {...(req?.query ?? {}), ...(req?.body ?? {})};
-    return {
-      fechaDesde: origen.fechaDesde ? new Date(origen.fechaDesde) : new Date(),
-      horizonteDias: origen.horizonteDias === undefined ? this.horizonteDias : Number(origen.horizonteDias),
-      duracionMinutos: origen.duracionMinutos === undefined
-          ? this.duracionMinutosDefault
-          : Number(origen.duracionMinutos)
-    };
-  }
-
-  validarOpciones({fechaDesde, horizonteDias, duracionMinutos}) {
-    if (!(fechaDesde instanceof Date) || Number.isNaN(fechaDesde.getTime())) {
-      throw new BadRequestError("fechaDesde debe ser una fecha valida");
-    }
-
-    if (!Number.isInteger(horizonteDias) || horizonteDias <= 0) {
-      throw new BadRequestError("horizonteDias debe ser un entero positivo");
-    }
-
-    if (!Number.isInteger(duracionMinutos) || duracionMinutos <= 0) {
-      throw new BadRequestError("duracionMinutos debe ser un entero positivo");
-    }
-  }
-
   aplicarHora(fecha, hora) {
-    const [horas, minutos, segundos = "0"] = hora.split(":");
+
+    const [h, m, s = "0"] = hora.split(":");
+
     const resultado = new Date(fecha);
-    resultado.setHours(Number(horas), Number(minutos), Number(segundos), 0);
+
+    resultado.setHours(
+      Number(h),
+      Number(m),
+      Number(s),
+      0
+    );
+
     return resultado;
   }
 
   sumarMinutos(fecha, minutos) {
-    return new Date(fecha.getTime() + minutos * 60 * 1000);
+
+    return new Date(
+      fecha.getTime() +
+      minutos * 60 * 1000
+    );
   }
 
   sumarDias(fecha, dias) {
+
     const resultado = new Date(fecha);
-    resultado.setDate(resultado.getDate() + dias);
+
+    resultado.setDate(
+      resultado.getDate() + dias
+    );
+
     return resultado;
   }
 
   inicioDelDia(fecha) {
+
     const resultado = new Date(fecha);
-    resultado.setHours(0, 0, 0, 0);
+
+    resultado.setHours(
+      0,
+      0,
+      0,
+      0
+    );
+
     return resultado;
   }
 
   nombreDiaSemana(fecha) {
-    const dias = ["DOMINGO", "LUNES", "MARTES", "MIERCOLES", "JUEVES", "VIERNES", "SABADO"];
+
+    const dias = [
+      "DOMINGO",
+      "LUNES",
+      "MARTES",
+      "MIERCOLES",
+      "JUEVES",
+      "VIERNES",
+      "SABADO"
+    ];
+
     return dias[fecha.getDay()];
   }
 
-  claveTurno(idMedico, fechaHora) {
-    return `${idMedico}-${new Date(fechaHora).toISOString()}`;
-  }
 }

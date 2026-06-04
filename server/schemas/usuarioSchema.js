@@ -4,16 +4,19 @@ import mongoose from "mongoose";
 import {Usuario} from "../domain/actores/usuario.js";
 
 export const usuarioSchema = z.object({
-  id: z.number().positive(),
-  notificacion: z.array(notificacionSchema),
-})
+  id: z.string().optional(),
+  notificaciones: z.array(notificacionSchema).default([]),
+});
+
 const UsuarioSchema = new mongoose.Schema({
   notificaciones: [{
     type: mongoose.Schema.Types.ObjectId,
-    ref: 'Notificacion'
+    ref: 'Notificacion',
+    default: []
   }],
+}, {
+  timestamps: true,
 });
-
 
 UsuarioSchema.pre(/^find/, function(next) {
   this.populate('notificaciones');
@@ -23,8 +26,5 @@ UsuarioSchema.pre(/^find/, function(next) {
 UsuarioSchema.set('toJSON', {
   versionKey: false
 });
-// Ocultar la version key en las respuestas JSON
-
-UsuarioSchema.loadClass(Usuario);
 
 export const UsuarioModel = mongoose.model('Usuario', UsuarioSchema);

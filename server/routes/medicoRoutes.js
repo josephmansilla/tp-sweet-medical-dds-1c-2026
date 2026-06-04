@@ -5,6 +5,19 @@ const medicoController = new MedicoController()
 
 const router = express.Router()
 
+router.route("/")
+    .get((req, res, next) => {
+      medicoController.listarMedicos(req, res, next)
+    })
+    .post((req, res, next) => {
+      medicoController.crearMedico(req, res, next)
+    })
+
+router.route("/:medicoId/sedes")
+    .post((req, res, next) => {
+      medicoController.agregarSede(req, res, next)
+    })
+
 /* ==== DISPONIBILIDADES ==== */
 router.route("/:medicoId/disponibilidades")
     .get((req, res, next) => {
@@ -41,7 +54,7 @@ router.route("/:medicoId/servicios/:servicioId")
     })
 
 /* ==== NOTIFICACIONES ==== */
-router.route("/:pacienteId/notificaciones")
+router.route("/:medicoId/notificaciones")
     .get((req, res, next) => {
       medicoController.buscarNotificaciones(req, res, next)
     })

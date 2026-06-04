@@ -10,7 +10,7 @@ export const direccionSchema = z.object({
   codigoPostal: z.string().min(3).max(50),
 });
 
-const DireccionSchema = new mongoose.Schema({
+export const DireccionSchema = new mongoose.Schema({
   provincia: {
     type: String,
     required: true,

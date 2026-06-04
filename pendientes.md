@@ -11,3 +11,5 @@
 ###### FIJARSE QUE ESTEN BIEN LOS CODIGOS DE ESTADO
 ###### revisar formato de fechas con controllers, services y endpoints (isodate)
 
+
+endpoint y controller... para crear entidades basicas

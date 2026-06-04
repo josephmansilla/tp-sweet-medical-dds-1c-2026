@@ -6,20 +6,46 @@ export class Plan {
   id;
   nombre;
   coberturas = [];
+  activo = true;
 
   constructor(props) {
     Object.assign(this, props);
+    if (!this.coberturas) this.coberturas = [];
+    this.validar();
   }
 
   static from(data) {
     return new Plan(planSchema.parse(data));
   }
 
+  validar() {
+    if (!this.nombre) throw new Error("El plan debe tener un nombre.");
+  }
+
   obtenerCobertura(servicio) {
     return this.coberturas.find(c => c.cubreA() === servicio);
   }
 
+  agregarCobertura(cobertura) {
+    if (!cobertura) throw new Error("Cobertura inválida.");
+    const existe = this.coberturas.some(c => c.cubreA() === cobertura.cubreA());
+    if (existe) throw new Error("El plan ya tiene cobertura para este servicio.");
+    this.coberturas.push(cobertura);
+  }
+
+  modificarCobertura(servicio, nuevaCobertura) {
+    const index = this.coberturas.findIndex(c => c.cubreA() === servicio);
+    if (index === -1) throw new Error("Cobertura no encontrada para este servicio.");
+    this.coberturas[index] = nuevaCobertura;
+  }
+
+  darDeBaja() {
+    this.activo = false;
+  }
+
   calcularCopago(servicio) {
+    if (!this.activo) return servicio.costo();
+
     const cobertura = this.obtenerCobertura(servicio);
     const nivelCobertura = cobertura?.coberturaDada();
 
@@ -37,5 +63,7 @@ export class Plan {
     else if (!isNil(cobertura.tarifaCubierto())) {
       return Math.max(servicio.costo() - cobertura.tarifaCubierto(), 0);
     }
+    
+    return servicio.costo();
   }
 }

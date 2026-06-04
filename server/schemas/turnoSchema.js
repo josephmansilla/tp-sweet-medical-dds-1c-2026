@@ -2,11 +2,12 @@ import { EstadoTurnoEnum, EstadoTurnoEnumValores } from "../domain/enums/estadoT
 import { servicioSchema } from "./servicioSchema.js";
 import { TipoModificacionEnumValores } from "../domain/enums/tipoModificacionEnum.js";
 import { modificacionTurnoSchema } from "./modificacionTurnoSchema.js";
-import { pacienteSchema } from "./pacienteSchema.js";
 import { sedeSchema } from "./sedeSchema.js";
+import { pacienteSchema } from "./pacienteSchema.js";
 import { z } from "zod";
 import mongoose from "mongoose";
-import { Turno } from "../domain/turno/turno.js";
+
+const idReferenciaSchema = z.union([z.string().min(1), z.number().positive()]);
 
 export const turnoSchema = z.object({
   id: z.number(),
@@ -24,24 +25,24 @@ export const turnoSchema = z.object({
 });
 
 export const crearTurnoSchema = z.object({
-  id_medico: z.number().positive(),
-  paciente: z.number().positive(),
+  id_medico: idReferenciaSchema,
+  paciente: idReferenciaSchema.optional().nullable(),
   fechaHora: z.iso.datetime(),
-  duracion: z.iso.datetime(),
-  sede: z.number().positive(),
-  servicios: z.array(z.number().positive()),
+  duracion: z.number().int().positive(),
+  sede: z.union([idReferenciaSchema, sedeSchema]).nullable(),
+  servicios: z.array(idReferenciaSchema),
   costo: z.number().nonnegative(),
 });
 
 export const modificarTurnoSchema = z.object({
   tipoModificacionEnum: z.enum(TipoModificacionEnumValores).optional(),
-  id_medico: z.number().positive().optional(),
-  id_turno: z.number().positive().optional(),
-  id_paciente: z.number().positive().optional(),
+  id_medico: idReferenciaSchema.optional(),
+  id_turno: idReferenciaSchema.optional(),
+  id_paciente: idReferenciaSchema.optional(),
   fechaHora: z.iso.datetime().optional(),
   duracion: z.iso.datetime().optional(),
-  sede: z.number().positive().optional(),
-  servicios: z.array(z.number().positive()).optional(),
+  sede: z.union([idReferenciaSchema, sedeSchema]).optional(),
+  servicios: z.array(idReferenciaSchema).optional(),
   estado: z.enum(EstadoTurnoEnumValores).optional(),
   costo: z.number().nonnegative().optional(),
 });
@@ -68,13 +69,13 @@ const TurnoSchema = new mongoose.Schema({
     default: Date.now,
     validate: {
       validator: function(v) {
-        return v < this.fechaDesde;
+        return v < this.fechaHora;
       },
       message: 'La fecha de creacion debe ser anterior a la fecha del turno.'
     }
   },
   duracion: {
-    type: Date,
+    type: Number,
     required: true
   },
   sede: {
@@ -178,13 +179,13 @@ TurnoSchema.pre('save', function(next) {
   }
 
   // Validar que si hay paciente, el estado no sea DISPONIBLE
-  if (this.paciente && this.estado === EstadoTurnoEnum.DISPONIBLE) {
+  if (this.paciente && this.estado === EstadoTurnoEnum.DISPONIBLE.nombre) {
     next(new Error('Un turno con paciente asignado no puede estar disponible'));
     return;
   }
 
   // Validar que si no hay paciente, el estado sea DISPONIBLE
-  if (!this.paciente && this.estado !== EstadoTurnoEnum.DISPONIBLE) {
+  if (!this.paciente && this.estado !== EstadoTurnoEnum.DISPONIBLE.nombre) {
     next(new Error('Un turno sin paciente debe estar disponible'));
     return;
   }
@@ -197,6 +198,5 @@ TurnoSchema.index({ id_medico: 1, fechaHora: 1 });
 TurnoSchema.index({ paciente: 1, fechaHora: 1 });
 TurnoSchema.index({ estado: 1 });
 TurnoSchema.index({ sede: 1, fechaHora: 1 });
-TurnoSchema.loadClass(Turno);
 
 export const TurnoModel = mongoose.model('Turno', TurnoSchema);

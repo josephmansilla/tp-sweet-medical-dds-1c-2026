@@ -1,25 +1,22 @@
 import mongoose from "mongoose";
 import { z } from "zod";
-import { servicioSchema } from "./servicioSchema.js";
 import { disponibilidadHorariaSchema } from "./disponibilidadHorarioSchema.js";
-import { turnoSchema } from "./turnoSchema.js";
-import { sedeSchema } from "./sedeSchema.js";
+import { DisponibilidadHorariaModel } from "./disponibilidadHorarioSchema.js";
 import {espacioEnAgendaSchema} from "./espacioEnAgendaSchema.js";
 import {usuarioSchema} from "./usuarioSchema.js";
-import {Medico} from "../domain/actores/medico.js";
 
 export const medicoSchema = z.object({
-  id: z.number(),
-  usuario: usuarioSchema,
+  id: z.string().optional(),
+  usuario: z.string().optional(),
   nombre: z.string().min(3).max(50),
   apellido: z.string().min(3).max(50),
   matricula: z.string().min(5).max(20),
-  servicios: z.array(servicioSchema),
-  espacioEnAgenda: z.array(espacioEnAgendaSchema),
-  sedes: z.array(sedeSchema),
-  disponibilidades: z.array(disponibilidadHorariaSchema),
-  activo: z.stringbool(),
-  turnos: z.array(turnoSchema),
+  servicios: z.array(z.string()).default([]),
+  espacioEnAgenda: z.array(espacioEnAgendaSchema).default([]),
+  sedes: z.array(z.string()).default([]),
+  disponibilidades: z.array(disponibilidadHorariaSchema).default([]),
+  activo: z.boolean().default(true),
+  turnos: z.array(z.string()).default([]),
 });
 
 export const tieneServicioSchema = z.object({
@@ -58,6 +55,7 @@ const MedicoSchema = new mongoose.Schema({
     type: String,
     required: true,
     trim: true,
+    index: true,
     validate: {
       validator: function(v) {
         return v && v.length >= 5 && v.length <= 20;
@@ -67,20 +65,20 @@ const MedicoSchema = new mongoose.Schema({
   },
   servicios: [{
     type: mongoose.Schema.Types.ObjectId,
-    ref: 'Servicio'
+    ref: 'Servicio',
+    default: []
   }],
   espacioEnAgenda: [{
     type: mongoose.Schema.Types.ObjectId,
-    ref: 'EspacioEnAgenda'
+    ref: 'EspacioEnAgenda',
+    default: []
   }],
   sedes: [{
     type: mongoose.Schema.Types.ObjectId,
-    ref: 'Sede'
+    ref: 'Sede',
+    default: []
   }],
-  disponibilidades: [{
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'DisponibilidadHoraria'
-  }],
+  disponibilidades: [DisponibilidadHorariaModel.schema],
   activo: {
     type: Boolean,
     required: true,
@@ -88,7 +86,8 @@ const MedicoSchema = new mongoose.Schema({
   },
   turnos: [{
     type: mongoose.Schema.Types.ObjectId,
-    ref: 'Turno'
+    ref: 'Turno',
+    default: []
   }]
 }, {
   timestamps: true,
@@ -98,17 +97,12 @@ MedicoSchema.pre(/^find/, function(next) {
   this.populate('usuario')
       .populate('servicios')
       .populate('espacioEnAgenda')
-      .populate('sedes')
-      .populate('disponibilidades')
-      .populate('turnos');
+      .populate('sedes');
   next();
 });
 
 MedicoSchema.set('toJSON', {
   versionKey: false
 });
-// Ocultar la version key en las respuestas JSON
-
-MedicoSchema.loadClass(Medico);
 
 export const MedicoModel = mongoose.model('Medico', MedicoSchema);

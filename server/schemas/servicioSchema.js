@@ -4,12 +4,12 @@ import mongoose from "mongoose";
 import {Servicio} from "../domain/plan/servicio.js";
 
 export const servicioSchema = z.object({
-  id: z.number(),
+  id: z.string().optional(),
   nombre: z.string().min(3).max(40),
   descripcion: z.string().min(1).max(250),
   tipoServicio: z.enum(TipoServicioEnumValores),
-  duracionEnMinutos: z.number().positive(),
-  costoConsulta: z.number().nonnegative(),
+  duracionEnMinutos: z.number().int().positive(),
+  costoConsulta: z.number().min(0),
 });
 
 const ServicioSchema = new mongoose.Schema({
@@ -67,7 +67,5 @@ const ServicioSchema = new mongoose.Schema({
 ServicioSchema.set('toJSON', {
   versionKey: false
 });
-
-ServicioSchema.loadClass(Servicio);
 
 export const ServicioModel = mongoose.model('Servicio', ServicioSchema);

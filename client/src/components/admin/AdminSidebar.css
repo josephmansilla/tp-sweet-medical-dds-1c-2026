@@ -1,0 +1,112 @@
+.admin-sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid #e6eaf0;
+    background: #ffffff;
+}
+
+.admin-sidebar__brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 34px;
+}
+
+.admin-sidebar__logo {
+    width: 46px;
+    height: 46px;
+    display: grid;
+    place-items: center;
+    border-radius: 15px;
+    background: linear-gradient(135deg, var(--primary-green), var(--secondary-green));
+    color: white;
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.admin-sidebar__brand div:last-child,
+.admin-sidebar__user div:last-child {
+    display: flex;
+    flex-direction: column;
+}
+
+.admin-sidebar__brand span,
+.admin-sidebar__user span {
+    color: #6b7280;
+    font-size: 12px;
+}
+
+.admin-sidebar__nav {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.admin-sidebar__item {
+    height: 46px;
+    padding: 0 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-radius: 14px;
+    color: #6b7280;
+    font-weight: 700;
+    text-align: left;
+}
+
+.admin-sidebar__item:hover,
+.admin-sidebar__item--active {
+    color: var(--primary-green);
+    background: #e8f6ec;
+}
+
+.admin-sidebar__item span {
+    width: 22px;
+    text-align: center;
+}
+
+.admin-sidebar__user {
+    margin-top: auto;
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-radius: 18px;
+    background: #f8fafc;
+}
+
+.admin-sidebar__avatar {
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #e8f6ec;
+    color: var(--primary-green);
+    font-weight: 800;
+}
+
+.admin-sidebar__logout {
+    height: 44px;
+    margin-top: 12px;
+    border-radius: 14px;
+    background: #fef2f2;
+    color: #dc2626;
+    font-weight: 700;
+}
+
+@media (max-width: 980px) {
+    .admin-sidebar {
+        position: static;
+        height: auto;
+    }
+
+    .admin-sidebar__nav {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+    }
+}

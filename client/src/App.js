@@ -1,24 +1,39 @@
-import logo from './logo.svg';
-import './App.css';
+import { useState } from "react";
+import Login from "./features/auth/Login";
+import { getStoredUser, removeUser, saveUser } from "./features/auth/authStorage";
+import AdminLayout from "./features/layout/AdminLayout";
+import "./App.css";
 
 function App() {
+  const [user, setUser] = useState(getStoredUser);
+  const [currentPage, setCurrentPage] = useState("servicios");
+
+  const handleLogin = (loggedUser) => {
+    saveUser(loggedUser);
+    setUser(loggedUser);
+    setCurrentPage("servicios");
+  };
+
+  const handleLogout = () => {
+    removeUser();
+    setUser(null);
+  };
+
+  const handleNavigate = (page) => {
+    setCurrentPage(page);
+  };
+
+  if (!user) {
+    return <Login onLogin={handleLogin} />;
+  }
+
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
-    </div>
+      <AdminLayout
+          user={user}
+          currentPage={currentPage}
+          onNavigate={handleNavigate}
+          onLogout={handleLogout}
+      />
   );
 }
 

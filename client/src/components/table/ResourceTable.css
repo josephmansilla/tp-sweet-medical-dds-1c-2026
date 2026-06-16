@@ -1,0 +1,51 @@
+.resource-table__wrapper {
+    overflow-x: auto;
+}
+
+.resource-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.resource-table th {
+    padding: 14px 16px;
+    color: #6b7280;
+    background: #f8fafc;
+    font-size: 13px;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.resource-table th:first-child {
+    border-radius: 14px 0 0 14px;
+}
+
+.resource-table th:last-child {
+    border-radius: 0 14px 14px 0;
+}
+
+.resource-table td {
+    padding: 16px;
+    border-bottom: 1px solid #e6eaf0;
+    color: #4b5563;
+    vertical-align: top;
+}
+
+.resource-table tr:hover td {
+    background: #fbfdff;
+}
+
+.resource-table__empty {
+    min-height: 220px;
+    display: grid;
+    place-items: center;
+    align-content: center;
+    gap: 10px;
+    color: #6b7280;
+    text-align: center;
+}
+
+.resource-table__empty strong {
+    color: #1f2937;
+    font-size: 18px;
+}

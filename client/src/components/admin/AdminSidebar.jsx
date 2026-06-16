@@ -2,12 +2,14 @@ import "./AdminSidebar.css";
 
 const navigationItems = [
     { id: "dashboard", label: "Dashboard", icon: "⌂" },
-    { id: "doctors", label: "Médicos", icon: "👨‍⚕️" },
-    { id: "patients", label: "Pacientes", icon: "◉" },
-    { id: "appointments", label: "Turnos", icon: "▦" },
     { id: "servicios", label: "Servicios", icon: "✚" },
-    { id: "locations", label: "Sedes", icon: "⌖" },
-    { id: "users", label: "Usuarios", icon: "◐" },
+    { id: "medicos", label: "Médicos", icon: "👨‍⚕️" },
+    { id: "pacientes", label: "Pacientes", icon: "◉" },
+    { id: "turnos", label: "Turnos", icon: "▦" },
+    { id: "sedes", label: "Sedes", icon: "⌖" },
+    { id: "usuarios", label: "Usuarios", icon: "◐" },
+    { id: "obrasSociales", label: "Obras sociales", icon: "▣" },
+    { id: "planes", label: "Planes", icon: "◎" },
 ];
 
 const roleLabels = {

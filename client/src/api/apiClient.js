@@ -1,21 +1,47 @@
+import axios from "axios";
+
 const API_BASE_URL = process.env.REACT_APP_API_URL || "http://localhost:3000/sweetmedical/v1";
 
-export const apiClient = async (path, options = {}) => {
-    const response = await fetch(`${API_BASE_URL}${path}`, {
-        headers: {
-            "Content-Type": "application/json",
-            ...(options.headers || {}),
-        },
-        ...options,
-    });
+const axiosClient = axios.create({
+    baseURL: API_BASE_URL,
+    headers: {
+        "Content-Type": "application/json",
+    },
+});
 
-    const contentType = response.headers.get("content-type");
-    const hasJsonResponse = contentType && contentType.includes("application/json");
-    const data = hasJsonResponse ? await response.json() : null;
+const handleRequest = async (request) => {
+    try {
+        const response = await request();
+        return response.data;
+    } catch (error) {
+        const message =
+            error.response?.data?.error ||
+            error.response?.data?.message ||
+            error.message ||
+            "No se pudo conectar con el servidor";
 
-    if (!response.ok) {
-        throw new Error(data?.error || data?.message || "No se pudo conectar con el servidor");
+        throw new Error(message);
     }
+};
 
-    return data;
+export const apiClient = {
+    get: (path, config = {}) => {
+        return handleRequest(() => axiosClient.get(path, config));
+    },
+
+    post: (path, data, config = {}) => {
+        return handleRequest(() => axiosClient.post(path, data, config));
+    },
+
+    patch: (path, data, config = {}) => {
+        return handleRequest(() => axiosClient.patch(path, data, config));
+    },
+
+    put: (path, data, config = {}) => {
+        return handleRequest(() => axiosClient.put(path, data, config));
+    },
+
+    delete: (path, config = {}) => {
+        return handleRequest(() => axiosClient.delete(path, config));
+    },
 };

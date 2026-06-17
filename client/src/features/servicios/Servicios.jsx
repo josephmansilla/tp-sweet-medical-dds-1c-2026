@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import AdminTopbar from "../../components/admin/AdminTopbar";
-import { createServicio, getServicios, updateServicio } from "../../api/apiServicios";
+import { createServicio, getServicios, updateServicio } from "../../api/apiResources";
 import ServiciosForm from "./ServiciosForm";
 import "./Servicios.css";
 

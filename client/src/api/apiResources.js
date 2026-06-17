@@ -21,41 +21,49 @@ const unwrapResponse = (data) => {
 };
 
 export const getMedicos = async () => {
-    const data = await apiClient("/medicos");
+    const data = await apiClient.get("/medicos");
     return unwrapResponse(data);
 };
 
 export const getPacientes = async () => {
-    const data = await apiClient("/pacientes");
+    const data = await apiClient.get("/pacientes");
     return unwrapResponse(data);
 };
 
 export const getTurnos = async () => {
-    const data = await apiClient("/turnos/buscar");
+    const data = await apiClient.get("/turnos/buscar");
     return unwrapResponse(data);
 };
 
 export const getSedes = async () => {
-    const data = await apiClient("/sedes");
+    const data = await apiClient.get("/sedes");
     return unwrapResponse(data);
 };
 
 export const getUsuarios = async () => {
-    const data = await apiClient("/usuarios");
+    const data = await apiClient.get("/usuarios");
     return unwrapResponse(data);
 };
 
 export const getObrasSociales = async () => {
-    const data = await apiClient("/obras-sociales");
+    const data = await apiClient.get("/obras-sociales");
     return unwrapResponse(data);
 };
 
 export const getPlanes = async () => {
-    const data = await apiClient("/planes");
+    const data = await apiClient.get("/planes");
     return unwrapResponse(data);
 };
 
 export const getServicios = async () => {
-    const data = await apiClient("/servicios");
+    const data = await apiClient.get("/servicios");
     return unwrapResponse(data);
+};
+
+export const createServicio = async (servicio) => {
+    return apiClient.post("/servicios", servicio);
+};
+
+export const updateServicio = async (servicioId, servicio) => {
+    return apiClient.patch(`/servicios/${servicioId}`, servicio);
 };

@@ -35,6 +35,11 @@ export const getTurnos = async () => {
     return unwrapResponse(data);
 };
 
+export const getTurnosDisponibles = async () => {
+    const data = await apiClient.get("/turnos/disponibles");
+    return unwrapResponse(data);
+};
+
 export const getSedes = async () => {
     const data = await apiClient.get("/sedes");
     return unwrapResponse(data);
@@ -66,4 +71,11 @@ export const createServicio = async (servicio) => {
 
 export const updateServicio = async (servicioId, servicio) => {
     return apiClient.patch(`/servicios/${servicioId}`, servicio);
+};
+
+export const reservarTurno = async (turnoId, pacienteId) => {
+    return apiClient.patch(`/turnos/${turnoId}`, {
+        id_paciente: pacienteId,
+        estado: "RESERVADO",
+    });
 };

@@ -1,4 +1,4 @@
-import AdminTopbar from "../../components/admin/AdminTopbar";
+import AdminTopbar from "../../components/topbars/AdminTopbar";
 import "./Dashboard.css";
 
 const Dashboard = () => {

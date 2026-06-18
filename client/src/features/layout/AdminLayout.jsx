@@ -1,4 +1,4 @@
-import AdminSidebar from "../../components/admin/AdminSidebar";
+import AdminSidebar from "../../components/sidebars/AdminSidebar";
 import Dashboard from "../admin/Dashboard";
 import Medicos from "../medicos/Medicos";
 import ObrasSociales from "../obrasSociales/ObrasSociales";

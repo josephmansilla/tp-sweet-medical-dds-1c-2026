@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import AdminTopbar from "../../components/admin/AdminTopbar";
+import AdminTopbar from "../../components/topbars/AdminTopbar";
 import ResourceTable from "../../components/table/ResourceTable";
 import "./ResourceList.css";
 

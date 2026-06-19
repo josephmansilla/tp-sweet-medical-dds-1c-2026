@@ -3,9 +3,16 @@ import Login from "./features/auth/Login";
 import { getStoredUser, removeUser, saveUser } from "./features/auth/authStorage";
 import AdminLayout from "./features/layout/AdminLayout";
 import PatientLayout from "./features/layout/PatientLayout";
+import MedicoLayout from "./features/layout/MedicoLayout";
 import "./App.css";
 
 function App() {
+  const layouts = {
+    admin: AdminLayout,
+    paciente: PatientLayout,
+    medico: MedicoLayout,
+  };
+
   const [user, setUser] = useState(getStoredUser);
   const [currentPage, setCurrentPage] = useState(() => (getStoredUser()?.role === "paciente" ? "turnos" : "servicios"));
 
@@ -28,7 +35,7 @@ function App() {
     return <Login onLogin={handleLogin} />;
   }
 
-  const Layout = user.role === "paciente" ? PatientLayout : AdminLayout;
+  const Layout = layouts[user.role];
 
   return (
       <Layout

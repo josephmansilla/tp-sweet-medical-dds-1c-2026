@@ -7,7 +7,7 @@ import {
     getTurnos,
     getTurnosDisponibles,
     reservarTurno,
-} from "../../api/apiResources";
+} from "../../../api/apiResources";
 import {
     IconActivity,
     IconBuilding,
@@ -15,10 +15,10 @@ import {
     IconSearch,
     IconStethoscope,
     IconUser,
-} from "../../components/icons/IconsPaciente";
-import PacienteSidebar from "../../components/sidebars/PacienteSidebar";
-import BuscarTurno from "../turnos/BuscarTurno";
-import MisTurnos from "../turnos/MisTurnos";
+} from "../../../components/icons/IconsPaciente";
+import PacienteSidebar from "../../../components/sidebars/paciente/PacienteSidebar";
+import BuscarTurno from "../../turnos/BuscarTurno";
+import MisTurnos from "../../turnos/MisTurnos";
 import "./PatientLayout.css";
 
 const DIR_TABS = [

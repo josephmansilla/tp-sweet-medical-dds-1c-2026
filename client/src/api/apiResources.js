@@ -79,3 +79,29 @@ export const reservarTurno = async (turnoId, pacienteId) => {
         estado: "RESERVADO",
     });
 };
+
+export const actualizarTurno = async (turnoId, cambios) => {
+    return apiClient.patch(`/turnos/${turnoId}`, cambios);
+};
+
+export const getDisponibilidades = async (medicoId) => {
+    const data = await apiClient.get(`/medicos/${medicoId}/disponibilidades`);
+    return unwrapResponse(data);
+};
+
+export const crearDisponibilidad = async (medicoId, disponibilidad) => {
+    const data = await apiClient.post(`/medicos/${medicoId}/disponibilidades`, disponibilidad);
+    return unwrapResponse(data);
+};
+
+export const actualizarDisponibilidad = async (medicoId, disponibilidadId, disponibilidad) => {
+    const data = await apiClient.patch(`/medicos/${medicoId}/disponibilidades/${disponibilidadId}`, disponibilidad);
+    return unwrapResponse(data);
+};
+
+export const eliminarDisponibilidad = async (medicoId, disponibilidadId, disponibilidad) => {
+    const data = await apiClient.delete(`/medicos/${medicoId}/disponibilidades/${disponibilidadId}`, {
+        data: disponibilidad,
+    });
+    return unwrapResponse(data);
+};

@@ -1,9 +1,9 @@
 import { useState } from "react";
 import Login from "./features/auth/Login";
 import { getStoredUser, removeUser, saveUser } from "./features/auth/authStorage";
-import AdminLayout from "./features/layout/AdminLayout";
-import PatientLayout from "./features/layout/PatientLayout";
-import MedicoLayout from "./features/layout/MedicoLayout";
+import AdminLayout from "./features/layout/admin/AdminLayout";
+import PatientLayout from "./features/layout/paciente/PatientLayout";
+import MedicoLayout from "./features/layout/medico/MedicoLayout";
 import "./App.css";
 
 function App() {

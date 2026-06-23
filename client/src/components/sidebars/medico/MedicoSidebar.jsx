@@ -1,0 +1,46 @@
+import {IconCalendar, IconClock, IconLogout, IconSede} from "../../icons/IconsMedico";
+
+const NAV_ITEMS = [
+    { key: "turnos",         label: "Mis turnos",       icon: <IconCalendar /> },
+    { key: "disponibilidad", label: "Disponibilidad",   icon: <IconClock /> },
+    { key: "sedes",          label: "Sedes",          icon: <IconSede />     },
+];
+
+const MedicoSidebar = ({ currentPage, onNavigate, user, onLogout }) => (
+    <aside className="medico-sidebar">
+        <div className="medico-sidebar__brand">
+            <div className="medico-sidebar__logo">SM</div>
+            <span>Sweet Medical</span>
+        </div>
+
+        <div className="medico-sidebar__user">
+            <div className="medico-sidebar__avatar">
+                {user.displayName.charAt(0).toUpperCase()}
+            </div>
+            <div>
+                <p className="medico-sidebar__user-name">{user.displayName}</p>
+                <p className="medico-sidebar__user-role">Médico</p>
+            </div>
+        </div>
+
+        <nav className="medico-sidebar__nav">
+            {NAV_ITEMS.map((item) => (
+                <button
+                    key={item.key}
+                    className={`medico-sidebar__nav-item${currentPage === item.key ? " medico-sidebar__nav-item--active" : ""}`}
+                    onClick={() => onNavigate(item.key)}
+                >
+                    {item.icon}
+                    <span>{item.label}</span>
+                </button>
+            ))}
+        </nav>
+
+        <button className="medico-sidebar__logout" onClick={onLogout}>
+            <IconLogout />
+            <span>Cerrar sesión</span>
+        </button>
+    </aside>
+);
+
+export default MedicoSidebar;

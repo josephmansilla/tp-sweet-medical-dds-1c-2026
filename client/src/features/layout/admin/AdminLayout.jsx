@@ -1,13 +1,13 @@
-import AdminSidebar from "../../components/sidebars/AdminSidebar";
-import Dashboard from "../admin/Dashboard";
-import Medicos from "../medicos/Medicos";
-import ObrasSociales from "../obrasSociales/ObrasSociales";
-import Pacientes from "../pacientes/Pacientes";
-import Planes from "../planes/Planes";
-import Sedes from "../sedes/Sedes";
-import Servicios from "../servicios/Servicios";
-import Turnos from "../turnos/Turnos";
-import Usuarios from "../usuarios/Usuarios";
+import AdminSidebar from "../../../components/sidebars/admin/AdminSidebar";
+import Dashboard from "../../admin/Dashboard";
+import Medicos from "../../medicos/Medicos";
+import ObrasSociales from "../../obrasSociales/ObrasSociales";
+import Pacientes from "../../pacientes/Pacientes";
+import Planes from "../../planes/Planes";
+import Sedes from "../../sedes/Sedes";
+import Servicios from "../../servicios/Servicios";
+import Turnos from "../../turnos/Turnos";
+import Usuarios from "../../usuarios/Usuarios";
 import "./AdminLayout.css";
 
 const AdminLayout = ({ user, onLogout, currentPage, onNavigate }) => {

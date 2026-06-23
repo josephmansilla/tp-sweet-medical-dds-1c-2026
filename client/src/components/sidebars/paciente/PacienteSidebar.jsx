@@ -1,4 +1,4 @@
-import { IconCalendar, IconHistorial, IconLogout, IconSearch } from "../icons/IconsPaciente";
+import { IconCalendar, IconHistorial, IconLogout, IconSearch } from "../../icons/IconsPaciente";
 
 const NAV_ITEMS = [
     { key: "turnos", label: "Mis turnos", icon: <IconCalendar /> },

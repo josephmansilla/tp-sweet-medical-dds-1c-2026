@@ -1,6 +1,6 @@
 import { useState } from "react";
 import Login from "./features/auth/Login";
-import { getStoredUser, removeUser, saveUser } from "./features/auth/authStorage";
+import { getStoredUser, removeAuth, saveAuth } from "./features/auth/authStorage";
 import AdminLayout from "./features/layout/admin/AdminLayout";
 import PatientLayout from "./features/layout/paciente/PatientLayout";
 import MedicoLayout from "./features/layout/medico/MedicoLayout";
@@ -14,16 +14,17 @@ function App() {
   };
 
   const [user, setUser] = useState(getStoredUser);
-  const [currentPage, setCurrentPage] = useState(() => (getStoredUser()?.role === "paciente" ? "turnos" : "servicios"));
+  const [currentPage, setCurrentPage] = useState(() => (getStoredUser()?.rol === "paciente" ? "turnos" : "servicios"));
 
-  const handleLogin = (loggedUser) => {
-    saveUser(loggedUser);
+  const handleLogin = (data) => {
+    const { user: loggedUser, token } = data;
+    saveAuth(loggedUser, token);
     setUser(loggedUser);
-    setCurrentPage(loggedUser.role === "paciente" ? "turnos" : "servicios");
+    setCurrentPage(loggedUser.rol === "paciente" ? "turnos" : "servicios");
   };
 
   const handleLogout = () => {
-    removeUser();
+    removeAuth();
     setUser(null);
   };
 
@@ -35,7 +36,7 @@ function App() {
     return <Login onLogin={handleLogin} />;
   }
 
-  const Layout = layouts[user.role];
+  const Layout = layouts[user.rol];
 
   return (
       <Layout

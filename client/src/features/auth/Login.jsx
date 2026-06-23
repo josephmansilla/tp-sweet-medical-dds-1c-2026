@@ -1,36 +1,24 @@
 import { useState } from "react";
+import { login } from "../../api/apiAuth";
 import "./Login.css";
-
-const roles = [
-    { value: "admin", label: "Administrador" },
-    { value: "recepcionista", label: "Recepcionista" },
-    { value: "medico", label: "Médico" },
-    { value: "paciente", label: "Paciente" },
-];
 
 const Login = ({ onLogin }) => {
     const [form, setForm] = useState({
         username: "",
         password: "",
-        role: "admin",
     });
 
     const [error, setError] = useState("");
+    const [loading, setLoading] = useState(false);
 
     const handleChange = (event) => {
         const { name, value } = event.target;
-
-        setForm((currentForm) => ({
-            ...currentForm,
-            [name]: value,
-        }));
-
+        setForm((currentForm) => ({ ...currentForm, [name]: value }));
         setError("");
     };
 
-    const handleSubmit = (event) => {
+    const handleSubmit = async (event) => {
         event.preventDefault();
-
         const username = form.username.trim();
         const password = form.password.trim();
 
@@ -39,34 +27,32 @@ const Login = ({ onLogin }) => {
             return;
         }
 
-        if (username !== password) {
-            setError("El usuario y la contraseña deben ser iguales.");
-            return;
-        }
+        setLoading(true);
+        setError("");
 
-        onLogin({
-            username,
-            role: form.role,
-            displayName: username.charAt(0).toUpperCase() + username.slice(1),
-        });
+        try {
+            const data = await login(username, password);
+            // data debe tener { token, user }
+            onLogin(data);
+        } catch (err) {
+            setError(err.message || "Usuario o contraseña incorrectos.");
+        } finally {
+            setLoading(false);
+        }
     };
 
     return (
         <main className="login-page">
             <section className="login-page__hero">
                 <div className="login-page__logo">SM</div>
-
                 <p className="login-page__eyebrow">Sweet Medical</p>
-
                 <h1>Gestioná tu centro médico de forma simple.</h1>
-
                 <p className="login-page__description">
                     Administrá servicios, médicos, pacientes y turnos desde un único panel.
                 </p>
-
                 <div className="login-page__hint">
-                    <strong>Acceso simple</strong>
-                    <span>Usá el mismo valor para usuario y contraseña. Ejemplo: admin / admin.</span>
+                    <strong>Acceso administrador</strong>
+                    <span>Credenciales: admin / admin</span>
                 </div>
             </section>
 
@@ -75,7 +61,7 @@ const Login = ({ onLogin }) => {
                     <div>
                         <p className="login-page__eyebrow">Bienvenido</p>
                         <h2>Iniciar sesión</h2>
-                        <span>Seleccioná un rol para continuar.</span>
+                        <span>Ingresá tus credenciales para continuar.</span>
                     </div>
 
                     <label className="form-field">
@@ -83,9 +69,10 @@ const Login = ({ onLogin }) => {
                         <input
                             type="text"
                             name="username"
-                            placeholder="admin"
+                            placeholder="Usuario"
                             value={form.username}
                             onChange={handleChange}
+                            required
                         />
                     </label>
 
@@ -94,27 +81,17 @@ const Login = ({ onLogin }) => {
                         <input
                             type="password"
                             name="password"
-                            placeholder="admin"
+                            placeholder="Contraseña"
                             value={form.password}
                             onChange={handleChange}
+                            required
                         />
-                    </label>
-
-                    <label className="form-field">
-                        <span>Rol</span>
-                        <select name="role" value={form.role} onChange={handleChange}>
-                            {roles.map((role) => (
-                                <option key={role.value} value={role.value}>
-                                    {role.label}
-                                </option>
-                            ))}
-                        </select>
                     </label>
 
                     {error && <div className="form-error">{error}</div>}
 
-                    <button className="primary-button" type="submit">
-                        Entrar
+                    <button className="primary-button" type="submit" disabled={loading}>
+                        {loading ? "Entrando..." : "Entrar"}
                     </button>
                 </form>
             </section>

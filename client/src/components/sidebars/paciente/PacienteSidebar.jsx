@@ -15,10 +15,10 @@ const PacienteSidebar = ({ currentPage, onNavigate, user, onLogout }) => (
 
         <div className="patient-sidebar__user">
             <div className="patient-sidebar__avatar">
-                {user.displayName.charAt(0).toUpperCase()}
+                {(user?.displayName || user?.username || "U").charAt(0).toUpperCase()}
             </div>
             <div>
-                <p className="patient-sidebar__user-name">{user.displayName}</p>
+                <p className="patient-sidebar__user-name">{user?.displayName || user?.username}</p>
                 <p className="patient-sidebar__user-role">Paciente</p>
             </div>
         </div>

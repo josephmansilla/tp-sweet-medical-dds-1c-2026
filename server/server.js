@@ -1,19 +1,22 @@
 import app from "./app.js";
 import { MongoDBClient } from "./config/database.js";
 import {GeneradorTurno} from "./cronjobs/generadorTurno.js"
-
+import { seedAdminUser } from "./utils/seeder.js";
 const port = process.env.PORT || 3000;
 const host = "localhost";
 
 const start = async () => {
-  try {
-    await MongoDBClient.connect();
+    try {
+        await MongoDBClient.connect();
 
-    const generadorTurnos = new GeneradorTurno();
-    //await generadorTurnos.generarTurnosDisponibles();
-    generadorTurnos.iniciarCron();
+        // Inicializar usuario admin
+        await seedAdminUser();
 
-    app.listen(port, host, () => {
+        const generadorTurnos = new GeneradorTurno();
+        //await generadorTurnos.generarTurnosDisponibles();
+        generadorTurnos.iniciarCron();
+
+        app.listen(port, host, () => {
       console.log(`Servidor corriendo en http://${host}:${port}`);
     });
 

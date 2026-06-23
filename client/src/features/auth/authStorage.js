@@ -1,19 +1,22 @@
-const STORAGE_KEY = "sweetMedicalUser";
+const STORAGE_KEY = "sweetMedicalAuth";
 
-export const getStoredUser = () => {
-    const storedUser = localStorage.getItem(STORAGE_KEY);
-
-    if (!storedUser) {
+export const getStoredAuth = () => {
+    const storedAuth = localStorage.getItem(STORAGE_KEY);
+    if (!storedAuth) {
         return null;
     }
-
-    return JSON.parse(storedUser);
+    return JSON.parse(storedAuth);
 };
 
-export const saveUser = (user) => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(user));
+export const getStoredUser = () => {
+    const auth = getStoredAuth();
+    return auth ? auth.user : null;
 };
 
-export const removeUser = () => {
+export const saveAuth = (user, token) => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ user, token }));
+};
+
+export const removeAuth = () => {
     localStorage.removeItem(STORAGE_KEY);
 };

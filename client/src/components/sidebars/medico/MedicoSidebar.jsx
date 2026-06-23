@@ -1,9 +1,9 @@
-import {IconCalendar, IconClock, IconLogout, IconSede} from "../../icons/IconsMedico";
+import { IconCalendar, IconClock, IconLogout, IconSede } from "../../icons/IconsMedico";
 
 const NAV_ITEMS = [
-    { key: "turnos",         label: "Mis turnos",       icon: <IconCalendar /> },
-    { key: "disponibilidad", label: "Disponibilidad",   icon: <IconClock /> },
-    { key: "sedes",          label: "Sedes",          icon: <IconSede />     },
+    { key: "turnos", label: "Mis turnos", icon: <IconCalendar /> },
+    { key: "disponibilidad", label: "Disponibilidad", icon: <IconClock /> },
+    { key: "sedes", label: "Sedes", icon: <IconSede /> },
 ];
 
 const MedicoSidebar = ({ currentPage, onNavigate, user, onLogout }) => (
@@ -15,10 +15,10 @@ const MedicoSidebar = ({ currentPage, onNavigate, user, onLogout }) => (
 
         <div className="medico-sidebar__user">
             <div className="medico-sidebar__avatar">
-                {user.displayName.charAt(0).toUpperCase()}
+                {(user?.displayName || user?.username || "U").charAt(0).toUpperCase()}
             </div>
             <div>
-                <p className="medico-sidebar__user-name">{user.displayName}</p>
+                <p className="medico-sidebar__user-name">{user?.displayName || user?.username}</p>
                 <p className="medico-sidebar__user-role">Médico</p>
             </div>
         </div>

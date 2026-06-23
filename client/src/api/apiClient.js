@@ -9,6 +9,17 @@ const axiosClient = axios.create({
     },
 });
 
+axiosClient.interceptors.request.use((config) => {
+    const storedAuth = localStorage.getItem("sweetMedicalAuth");
+    if (storedAuth) {
+        const { token } = JSON.parse(storedAuth);
+        if (token) {
+            config.headers.Authorization = `Bearer ${token}`;
+        }
+    }
+    return config;
+});
+
 const handleRequest = async (request) => {
     try {
         const response = await request();

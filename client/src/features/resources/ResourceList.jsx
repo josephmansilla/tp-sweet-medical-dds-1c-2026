@@ -3,7 +3,7 @@ import AdminTopbar from "../../components/topbars/AdminTopbar";
 import ResourceTable from "../../components/table/ResourceTable";
 import "./ResourceList.css";
 
-const ResourceList = ({ title, subtitle, fetchData, columns, searchKeys = [] }) => {
+const ResourceList = ({ title, subtitle, fetchData, columns, searchKeys = [], secondaryActionLabel, onSecondaryAction }) => {
     const [rows, setRows] = useState([]);
     const [query, setQuery] = useState("");
     const [loading, setLoading] = useState(true);
@@ -54,6 +54,8 @@ const ResourceList = ({ title, subtitle, fetchData, columns, searchKeys = [] }) 
                 subtitle={subtitle}
                 actionLabel="Actualizar"
                 onAction={loadData}
+                secondaryActionLabel={secondaryActionLabel}
+                onSecondaryAction={onSecondaryAction}
             />
 
             <section className="resource-list">

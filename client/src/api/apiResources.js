@@ -105,3 +105,11 @@ export const eliminarDisponibilidad = async (medicoId, disponibilidadId, disponi
     });
     return unwrapResponse(data);
 };
+
+export const crearUsuario = async (usuario) => {
+    return apiClient.post("/usuarios", usuario);
+};
+
+export const asignarUsuarioAMedico = async (medicoId, usuarioId) => {
+    return apiClient.patch(`/medicos/${medicoId}/usuario`, { usuarioId });
+};

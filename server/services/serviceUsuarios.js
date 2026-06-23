@@ -1,5 +1,6 @@
 import { UsuarioRepository } from "../repositories/repositoryUsuarios.js";
 import { Usuario } from "../domain/actores/usuario.js";
+import bcrypt from "bcrypt";
 
 export class UsuarioService {
   constructor({ usuarioRepository = new UsuarioRepository() } = {}) {
@@ -17,6 +18,10 @@ export class UsuarioService {
   }
 
   async crearUsuario(datos) {
+    if (datos.password) {
+      const salt = await bcrypt.genSalt(10);
+      datos.password = await bcrypt.hash(datos.password, salt);
+    }
     const usuario = await Usuario.from(datos);
     return await this.usuarioRepository.guardar(usuario);
   }

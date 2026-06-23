@@ -1,6 +1,6 @@
 import "./AdminTopbar.css";
 
-const AdminTopbar = ({ title, subtitle, actionLabel, onAction }) => {
+const AdminTopbar = ({ title, subtitle, actionLabel, onAction, secondaryActionLabel, onSecondaryAction }) => {
     return (
         <header className="admin-topbar">
             <div>
@@ -9,11 +9,18 @@ const AdminTopbar = ({ title, subtitle, actionLabel, onAction }) => {
                 <span>{subtitle}</span>
             </div>
 
-            {actionLabel && (
-                <button className="admin-topbar__action" type="button" onClick={onAction}>
-                    {actionLabel}
-                </button>
-            )}
+            <div style={{ display: "flex", gap: "1rem" }}>
+                {secondaryActionLabel && (
+                    <button className="admin-topbar__action" style={{ background: "#3b82f6" }} type="button" onClick={onSecondaryAction}>
+                        {secondaryActionLabel}
+                    </button>
+                )}
+                {actionLabel && (
+                    <button className="admin-topbar__action" type="button" onClick={onAction}>
+                        {actionLabel}
+                    </button>
+                )}
+            </div>
         </header>
     );
 };

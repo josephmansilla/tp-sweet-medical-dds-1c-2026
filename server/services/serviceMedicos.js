@@ -184,4 +184,11 @@ export class MedicoService {
       throw new BadRequestError(`${parametro} debe ser un ObjectId valido`);
     }
   }
+
+  async asignarUsuario(id, usuarioId) {
+    const medico = await this.obtenerPorId(id);
+    this.validarMongoId(usuarioId, "UsuarioId");
+    medico.usuario = usuarioId;
+    return await this.medicoRepository.guardar(medico);
+  }
 }

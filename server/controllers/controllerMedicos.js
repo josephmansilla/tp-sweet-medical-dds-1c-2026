@@ -227,9 +227,24 @@ export class MedicoController {
     }
   }
 
+  asignarUsuario = async (req, res, next) => {
+    try {
+      logger.info('Asignando usuario %s al medicoId: %s', req.body.usuarioId, req.params.medicoId);
+      const id = this.parsearId(req.params.medicoId);
+      const usuarioId = this.parsearId(req.body.usuarioId);
+
+      const medico = await this.medicoService.asignarUsuario(id, usuarioId);
+      logger.debug('Usuario asignado exitosamente');
+      return res.status(200).json({ status: "success", data: medico });
+    } catch (error) {
+      logger.error('Error al asignar usuario: %s', error.message);
+      return next(error);
+    }
+  }
+
   parsearId(idParam) {
     if (!idParam || typeof idParam !== "string") {
-      throw new BadRequestError(`El parÃ¡metro id debe ser un ObjectId valido`)
+      throw new BadRequestError(`El parametro id debe ser un ObjectId valido`)
     }
     return idParam
   }

@@ -25,6 +25,10 @@ export const getMedicos = async () => {
     return unwrapResponse(data);
 };
 
+export const crearMedico = async (medico) => {
+    return apiClient.post("/medicos", medico);
+};
+
 export const getPacientes = async () => {
     const data = await apiClient.get("/pacientes");
     return unwrapResponse(data);
@@ -43,6 +47,14 @@ export const getTurnosDisponibles = async () => {
 export const getSedes = async () => {
     const data = await apiClient.get("/sedes");
     return unwrapResponse(data);
+};
+
+export const crearSede = async (sede) => {
+    return apiClient.post("/sedes", sede);
+};
+
+export const agregarSedeAMedico = async (medicoId, sedeId) => {
+    return apiClient.post(`/medicos/${medicoId}/sedes`, { sedeId });
 };
 
 export const getUsuarios = async () => {

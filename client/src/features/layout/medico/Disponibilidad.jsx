@@ -29,7 +29,12 @@ const Disponibilidad = ({ disponibilidades = [], sedes = [], loading, error, onC
 
     const abrirEditar = (item) => {
         setAccionError("");
-        setForm({ diaSemana: item.diaSemana, horaDesde: item.horaDesde, horaHasta: item.horaHasta, sede: item.sedeId });
+        setForm({
+            diaSemana: item.diaSemana,
+            horaDesde: (item.horaDesde || "").slice(0, 5),
+            horaHasta: (item.horaHasta || "").slice(0, 5),
+            sede: item.sedeId,
+        });
         setModal(item);
     };
 
@@ -109,7 +114,7 @@ const Disponibilidad = ({ disponibilidades = [], sedes = [], loading, error, onC
                                     <div key={item.id} className="franja-card">
                                         <div className="franja-card__horario">
                                             <IconClock />
-                                            <span>{item.horaDesde} – {item.horaHasta}</span>
+                                            <span>{item.horaDesde.slice(0, 5)} – {item.horaHasta.slice(0, 5)}</span>
                                         </div>
                                         <div className="franja-card__sede">
                                             <IconMapPin />
@@ -182,7 +187,7 @@ const Disponibilidad = ({ disponibilidades = [], sedes = [], loading, error, onC
                     <div className="modal-form">
                         <p className="modal-confirm__text">
                             ¿Eliminás la franja del <strong>{confirmDelete.diaSemana}</strong> de{" "}
-                            <strong>{confirmDelete.horaDesde} a {confirmDelete.horaHasta}</strong> en{" "}
+                            <strong>{confirmDelete.horaDesde.slice(0, 5)} a {confirmDelete.horaHasta.slice(0, 5)}</strong> en{" "}
                             <strong>{sedeNombre(confirmDelete.sedeId, sedes)}</strong>?
                         </p>
                         <div className="modal-form__actions">

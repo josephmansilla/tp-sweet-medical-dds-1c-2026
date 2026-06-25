@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import {
     actualizarDisponibilidad,
     actualizarTurno,
+    agregarSedeAMedico,
     crearDisponibilidad,
     eliminarDisponibilidad,
     getDisponibilidades,
@@ -14,6 +15,25 @@ import Disponibilidad from "./Disponibilidad";
 import MisTurnos from "./MisTurnos";
 import Sedes from "./Sedes";
 import "./MedicoLayout.css";
+
+const DIA_SEMANA_UI_A_BACKEND = {
+    Lunes: "LUNES",
+    Martes: "MARTES",
+    Miércoles: "MIERCOLES",
+    Jueves: "JUEVES",
+    Viernes: "VIERNES",
+    Sábado: "SABADO",
+    Domingo: "DOMINGO",
+};
+
+const DIA_SEMANA_BACKEND_A_UI = Object.fromEntries(
+    Object.entries(DIA_SEMANA_UI_A_BACKEND).map(([ui, backend]) => [backend, ui])
+);
+
+const toBackendTime = (value) => {
+    if (!value) return value;
+    return /^\d{2}:\d{2}$/.test(value) ? `${value}:00` : value;
+};
 
 const getEntityId = (entity) => entity?._id || entity?.id || entity;
 
@@ -51,7 +71,7 @@ const normalizeSede = (sede) => ({
 
 const normalizeDisponibilidad = (disponibilidad) => ({
     id: getEntityId(disponibilidad),
-    diaSemana: disponibilidad.diaSemana,
+    diaSemana: DIA_SEMANA_BACKEND_A_UI[disponibilidad.diaSemana] || disponibilidad.diaSemana,
     horaDesde: disponibilidad.horaDesde,
     horaHasta: disponibilidad.horaHasta,
     sedeId: getEntityId(disponibilidad.sede),
@@ -124,9 +144,14 @@ const MedicoLayout = ({ user, onLogout, currentPage, onNavigate }) => {
     }, [data.turnos, medicoId]);
 
     const sedesMedico = useMemo(() => {
-        const sedeIdsEnDisponibilidades = new Set(data.disponibilidades.map((d) => d.sedeId));
-        return data.sedes.filter((sede) => sedeIdsEnDisponibilidades.has(sede.id));
-    }, [data.sedes, data.disponibilidades]);
+        const sedesAsignadas = Array.isArray(data.medico?.sedes) ? data.medico.sedes : [];
+        return sedesAsignadas.map(normalizeSede);
+    }, [data.medico]);
+
+    const sedesDisponibles = useMemo(() => {
+        const idsAsignados = new Set(sedesMedico.map((sede) => sede.id));
+        return data.sedes.filter((sede) => !idsAsignados.has(sede.id));
+    }, [data.sedes, sedesMedico]);
 
     const handleActualizarTurno = async (turnoId, cambios) => {
         await actualizarTurno(turnoId, cambios);
@@ -138,9 +163,9 @@ const MedicoLayout = ({ user, onLogout, currentPage, onNavigate }) => {
             throw new Error("No se encontró un médico asociado al usuario logueado.");
         }
         await crearDisponibilidad(medicoId, {
-            diaSemana: form.diaSemana,
-            horaDesde: form.horaDesde,
-            horaHasta: form.horaHasta,
+            diaSemana: DIA_SEMANA_UI_A_BACKEND[form.diaSemana] || form.diaSemana,
+            horaDesde: toBackendTime(form.horaDesde),
+            horaHasta: toBackendTime(form.horaHasta),
             sede: form.sede,
         });
         await loadData();
@@ -151,9 +176,9 @@ const MedicoLayout = ({ user, onLogout, currentPage, onNavigate }) => {
             throw new Error("No se encontró un médico asociado al usuario logueado.");
         }
         await actualizarDisponibilidad(medicoId, disponibilidadId, {
-            diaSemana: form.diaSemana,
-            horaDesde: form.horaDesde,
-            horaHasta: form.horaHasta,
+            diaSemana: DIA_SEMANA_UI_A_BACKEND[form.diaSemana] || form.diaSemana,
+            horaDesde: toBackendTime(form.horaDesde),
+            horaHasta: toBackendTime(form.horaHasta),
             sede: form.sede,
         });
         await loadData();
@@ -165,11 +190,19 @@ const MedicoLayout = ({ user, onLogout, currentPage, onNavigate }) => {
         }
         await eliminarDisponibilidad(medicoId, item.id, {
             id: item.id,
-            diaSemana: item.diaSemana,
-            horaDesde: item.horaDesde,
-            horaHasta: item.horaHasta,
+            diaSemana: DIA_SEMANA_UI_A_BACKEND[item.diaSemana] || item.diaSemana,
+            horaDesde: toBackendTime(item.horaDesde),
+            horaHasta: toBackendTime(item.horaHasta),
             sede: item.sedeId,
         });
+        await loadData();
+    };
+
+    const handleAgregarSede = async (sedeId) => {
+        if (!medicoId) {
+            throw new Error("No se encontró un médico asociado al usuario logueado.");
+        }
+        await agregarSedeAMedico(medicoId, sedeId);
         await loadData();
     };
 
@@ -192,8 +225,10 @@ const MedicoLayout = ({ user, onLogout, currentPage, onNavigate }) => {
             return (
                 <Sedes
                     sedes={sedesMedico}
+                    sedesDisponibles={sedesDisponibles}
                     loading={loading}
                     error={error}
+                    onAgregarSede={handleAgregarSede}
                 />
             );
         }

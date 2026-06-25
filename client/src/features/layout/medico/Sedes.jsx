@@ -1,7 +1,39 @@
-import { IconSede } from "../../../components/icons/IconsMedico";
+import { useState } from "react";
+import Modal from "../../../components/modals/Modal";
+import { IconPlus, IconSede } from "../../../components/icons/IconsMedico";
 import { EmptyState } from "../../../components/utils/Utils";
 
-const Sedes = ({ sedes = [], loading, error }) => {
+const Sedes = ({ sedes = [], sedesDisponibles = [], loading, error, onAgregarSede }) => {
+    const [modalAbierto, setModalAbierto] = useState(false);
+    const [sedeSeleccionada, setSedeSeleccionada] = useState("");
+    const [guardando, setGuardando] = useState(false);
+    const [accionError, setAccionError] = useState("");
+
+    const abrirModal = () => {
+        setAccionError("");
+        setSedeSeleccionada(sedesDisponibles[0]?.id || "");
+        setModalAbierto(true);
+    };
+
+    const agregar = async () => {
+        if (!sedeSeleccionada) {
+            setAccionError("Seleccioná una sede para agregar.");
+            return;
+        }
+
+        setGuardando(true);
+        setAccionError("");
+
+        try {
+            await onAgregarSede(sedeSeleccionada);
+            setModalAbierto(false);
+        } catch (requestError) {
+            setAccionError(requestError.message);
+        } finally {
+            setGuardando(false);
+        }
+    };
+
     return (
         <div className="medico-section">
             <div className="medico-section__header">
@@ -9,6 +41,14 @@ const Sedes = ({ sedes = [], loading, error }) => {
                     <p className="eyebrow">Ubicaciones</p>
                     <h2>Mis sedes</h2>
                 </div>
+                <button
+                    className="primary-button"
+                    onClick={abrirModal}
+                    disabled={sedesDisponibles.length === 0}
+                    title={sedesDisponibles.length === 0 ? "No hay sedes disponibles para agregar" : undefined}
+                >
+                    <IconPlus /> Agregar sede
+                </button>
             </div>
 
             {error && (
@@ -26,7 +66,7 @@ const Sedes = ({ sedes = [], loading, error }) => {
                 <EmptyState
                     icon={<IconSede />}
                     title="No tenés sedes asignadas."
-                    subtitle="Las sedes asociadas a tus disponibilidades aparecerán aquí."
+                    subtitle="Agregá una sede para empezar a trabajar en ella."
                 />
             ) : (
                 <div className="sedes-grid">
@@ -39,6 +79,31 @@ const Sedes = ({ sedes = [], loading, error }) => {
                         </div>
                     ))}
                 </div>
+            )}
+
+            {modalAbierto && (
+                <Modal title="Agregar sede" onClose={() => setModalAbierto(false)}>
+                    <div className="modal-form">
+                        {accionError && <div className="patient-state patient-state--error">{accionError}</div>}
+                        <label className="form-field">
+                            <span>Sede</span>
+                            <select
+                                value={sedeSeleccionada}
+                                onChange={(e) => setSedeSeleccionada(e.target.value)}
+                            >
+                                {sedesDisponibles.map((s) => (
+                                    <option key={s.id} value={s.id}>{s.nombre}</option>
+                                ))}
+                            </select>
+                        </label>
+                        <div className="modal-form__actions">
+                            <button className="btn-ghost" onClick={() => setModalAbierto(false)}>Cancelar</button>
+                            <button className="primary-button" onClick={agregar} disabled={guardando}>
+                                {guardando ? "Guardando..." : "Agregar"}
+                            </button>
+                        </div>
+                    </div>
+                </Modal>
             )}
         </div>
     );

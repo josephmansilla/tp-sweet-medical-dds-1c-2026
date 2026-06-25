@@ -167,3 +167,34 @@
         padding: 24px;
     }
 }
+
+.form-success {
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: #f0fdf4;
+    color: #16a34a;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.login-toggle-text {
+    text-align: center;
+    font-size: 14px;
+    color: #6b7280;
+    margin: 0;
+}
+
+.link-button {
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--primary-green);
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    text-decoration: underline;
+}
+
+.link-button:hover {
+    color: #166229;
+}

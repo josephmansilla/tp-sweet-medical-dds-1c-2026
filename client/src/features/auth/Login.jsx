@@ -1,44 +1,82 @@
 import { useState } from "react";
-import { login } from "../../api/apiAuth";
+import { login, register } from "../../api/apiAuth";
 import "./Login.css";
 
 const Login = ({ onLogin }) => {
-    const [form, setForm] = useState({
+    const [modo, setModo] = useState("login"); // "login" | "registro"
+
+    const [formLogin, setFormLogin] = useState({ username: "", password: "" });
+    const [formRegistro, setFormRegistro] = useState({
         username: "",
         password: "",
+        nombre: "",
+        apellido: "",
+        dni: "",
+        fechaNacimiento: "",
     });
 
     const [error, setError] = useState("");
+    const [exito, setExito] = useState("");
     const [loading, setLoading] = useState(false);
 
-    const handleChange = (event) => {
-        const { name, value } = event.target;
-        setForm((currentForm) => ({ ...currentForm, [name]: value }));
+    const handleChangeLogin = (e) => {
+        const { name, value } = e.target;
+        setFormLogin((f) => ({ ...f, [name]: value }));
         setError("");
     };
 
-    const handleSubmit = async (event) => {
-        event.preventDefault();
-        const username = form.username.trim();
-        const password = form.password.trim();
+    const handleChangeRegistro = (e) => {
+        const { name, value } = e.target;
+        setFormRegistro((f) => ({ ...f, [name]: value }));
+        setError("");
+    };
 
+    const handleSubmitLogin = async (e) => {
+        e.preventDefault();
+        const username = formLogin.username.trim();
+        const password = formLogin.password.trim();
         if (!username || !password) {
             setError("Ingresá usuario y contraseña.");
             return;
         }
-
         setLoading(true);
         setError("");
-
         try {
             const data = await login(username, password);
-            // data debe tener { token, user }
             onLogin(data);
         } catch (err) {
             setError(err.message || "Usuario o contraseña incorrectos.");
         } finally {
             setLoading(false);
         }
+    };
+
+    const handleSubmitRegistro = async (e) => {
+        e.preventDefault();
+        const { username, password, nombre, apellido, dni, fechaNacimiento } = formRegistro;
+        if (!username || !password || !nombre || !apellido || !dni || !fechaNacimiento) {
+            setError("Completá todos los campos.");
+            return;
+        }
+        setLoading(true);
+        setError("");
+        setExito("");
+        try {
+            await register({ username, password, nombre, apellido, dni, fechaNacimiento });
+            setExito("¡Cuenta creada! Ya podés iniciar sesión.");
+            setFormRegistro({ username: "", password: "", nombre: "", apellido: "", dni: "", fechaNacimiento: "" });
+            setModo("login");
+        } catch (err) {
+            setError(err.message || "No se pudo crear la cuenta.");
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const cambiarModo = (nuevoModo) => {
+        setModo(nuevoModo);
+        setError("");
+        setExito("");
     };
 
     return (
@@ -57,43 +95,146 @@ const Login = ({ onLogin }) => {
             </section>
 
             <section className="login-page__panel">
-                <form className="login-card" onSubmit={handleSubmit}>
-                    <div>
-                        <p className="login-page__eyebrow">Bienvenido</p>
-                        <h2>Iniciar sesión</h2>
-                        <span>Ingresá tus credenciales para continuar.</span>
-                    </div>
+                {modo === "login" ? (
+                    <form className="login-card" onSubmit={handleSubmitLogin}>
+                        <div>
+                            <p className="login-page__eyebrow">Bienvenido</p>
+                            <h2>Iniciar sesión</h2>
+                            <span>Ingresá tus credenciales para continuar.</span>
+                        </div>
 
-                    <label className="form-field">
-                        <span>Usuario</span>
-                        <input
-                            type="text"
-                            name="username"
-                            placeholder="Usuario"
-                            value={form.username}
-                            onChange={handleChange}
-                            required
-                        />
-                    </label>
+                        {exito && <div className="form-success">{exito}</div>}
 
-                    <label className="form-field">
-                        <span>Contraseña</span>
-                        <input
-                            type="password"
-                            name="password"
-                            placeholder="Contraseña"
-                            value={form.password}
-                            onChange={handleChange}
-                            required
-                        />
-                    </label>
+                        <label className="form-field">
+                            <span>Usuario</span>
+                            <input
+                                type="text"
+                                name="username"
+                                placeholder="Usuario"
+                                value={formLogin.username}
+                                onChange={handleChangeLogin}
+                                required
+                            />
+                        </label>
 
-                    {error && <div className="form-error">{error}</div>}
+                        <label className="form-field">
+                            <span>Contraseña</span>
+                            <input
+                                type="password"
+                                name="password"
+                                placeholder="Contraseña"
+                                value={formLogin.password}
+                                onChange={handleChangeLogin}
+                                required
+                            />
+                        </label>
 
-                    <button className="primary-button" type="submit" disabled={loading}>
-                        {loading ? "Entrando..." : "Entrar"}
-                    </button>
-                </form>
+                        {error && <div className="form-error">{error}</div>}
+
+                        <button className="primary-button" type="submit" disabled={loading}>
+                            {loading ? "Entrando..." : "Entrar"}
+                        </button>
+
+                        <p className="login-toggle-text">
+                            ¿No tenés cuenta?{" "}
+                            <button type="button" className="link-button" onClick={() => cambiarModo("registro")}>
+                                Creá una acá
+                            </button>
+                        </p>
+                    </form>
+                ) : (
+                    <form className="login-card" onSubmit={handleSubmitRegistro}>
+                        <div>
+                            <p className="login-page__eyebrow">Nuevo paciente</p>
+                            <h2>Crear cuenta</h2>
+                            <span>Completá tus datos para registrarte.</span>
+                        </div>
+
+                        <label className="form-field">
+                            <span>Nombre</span>
+                            <input
+                                type="text"
+                                name="nombre"
+                                placeholder="Nombre"
+                                value={formRegistro.nombre}
+                                onChange={handleChangeRegistro}
+                                required
+                            />
+                        </label>
+
+                        <label className="form-field">
+                            <span>Apellido</span>
+                            <input
+                                type="text"
+                                name="apellido"
+                                placeholder="Apellido"
+                                value={formRegistro.apellido}
+                                onChange={handleChangeRegistro}
+                                required
+                            />
+                        </label>
+
+                        <label className="form-field">
+                            <span>DNI</span>
+                            <input
+                                type="text"
+                                name="dni"
+                                placeholder="DNI"
+                                value={formRegistro.dni}
+                                onChange={handleChangeRegistro}
+                                required
+                            />
+                        </label>
+
+                        <label className="form-field">
+                            <span>Fecha de nacimiento</span>
+                            <input
+                                type="date"
+                                name="fechaNacimiento"
+                                value={formRegistro.fechaNacimiento}
+                                onChange={handleChangeRegistro}
+                                required
+                            />
+                        </label>
+
+                        <label className="form-field">
+                            <span>Usuario</span>
+                            <input
+                                type="text"
+                                name="username"
+                                placeholder="Nombre de usuario"
+                                value={formRegistro.username}
+                                onChange={handleChangeRegistro}
+                                required
+                            />
+                        </label>
+
+                        <label className="form-field">
+                            <span>Contraseña</span>
+                            <input
+                                type="password"
+                                name="password"
+                                placeholder="Contraseña (mín. 6 caracteres)"
+                                value={formRegistro.password}
+                                onChange={handleChangeRegistro}
+                                required
+                            />
+                        </label>
+
+                        {error && <div className="form-error">{error}</div>}
+
+                        <button className="primary-button" type="submit" disabled={loading}>
+                            {loading ? "Creando cuenta..." : "Crear cuenta"}
+                        </button>
+
+                        <p className="login-toggle-text">
+                            ¿Ya tenés cuenta?{" "}
+                            <button type="button" className="link-button" onClick={() => cambiarModo("login")}>
+                                Iniciá sesión
+                            </button>
+                        </p>
+                    </form>
+                )}
             </section>
         </main>
     );

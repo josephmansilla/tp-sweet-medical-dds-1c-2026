@@ -1,10 +1,18 @@
 import { useState } from "react";
 import "./ServiciosForm.css";
 
+const TIPO_SERVICIO_OPTIONS = [
+    { value: "ESPECIALIDAD", label: "Especialidad" },
+    { value: "PRACTICA", label: "Práctica" },
+];
+
 const ServiciosForm = ({ initialValue, onCancel, onSubmit, saving }) => {
     const [form, setForm] = useState({
         nombre: initialValue?.nombre || "",
         descripcion: initialValue?.descripcion || "",
+        tipoServicio: initialValue?.tipoServicio || "ESPECIALIDAD",
+        duracionEnMinutos: initialValue?.duracionEnMinutos ?? "",
+        costoConsulta: initialValue?.costoConsulta ?? "",
         activo: initialValue?.activo ?? true,
     });
 
@@ -19,7 +27,14 @@ const ServiciosForm = ({ initialValue, onCancel, onSubmit, saving }) => {
 
     const handleSubmit = (event) => {
         event.preventDefault();
-        onSubmit(form);
+        onSubmit({
+            nombre: form.nombre.trim(),
+            descripcion: form.descripcion.trim(),
+            tipoServicio: form.tipoServicio,
+            duracionEnMinutos: Number(form.duracionEnMinutos),
+            costoConsulta: Number(form.costoConsulta),
+            activo: form.activo,
+        });
     };
 
     return (
@@ -42,6 +57,8 @@ const ServiciosForm = ({ initialValue, onCancel, onSubmit, saving }) => {
                     value={form.nombre}
                     onChange={handleChange}
                     placeholder="Cardiología"
+                    minLength={3}
+                    maxLength={40}
                     required
                 />
             </label>
@@ -53,9 +70,56 @@ const ServiciosForm = ({ initialValue, onCancel, onSubmit, saving }) => {
                     value={form.descripcion}
                     onChange={handleChange}
                     placeholder="Descripción breve del servicio"
-                    rows="5"
+                    rows="4"
+                    maxLength={250}
+                    required
                 />
             </label>
+
+            <label className="servicios-form__field">
+                <span>Tipo de servicio</span>
+                <select
+                    name="tipoServicio"
+                    value={form.tipoServicio}
+                    onChange={handleChange}
+                    required
+                >
+                    {TIPO_SERVICIO_OPTIONS.map((opt) => (
+                        <option key={opt.value} value={opt.value}>
+                            {opt.label}
+                        </option>
+                    ))}
+                </select>
+            </label>
+
+            <div className="servicios-form__row">
+                <label className="servicios-form__field">
+                    <span>Duración (minutos)</span>
+                    <input
+                        type="number"
+                        name="duracionEnMinutos"
+                        value={form.duracionEnMinutos}
+                        onChange={handleChange}
+                        placeholder="30"
+                        min={1}
+                        required
+                    />
+                </label>
+
+                <label className="servicios-form__field">
+                    <span>Costo de consulta ($)</span>
+                    <input
+                        type="number"
+                        name="costoConsulta"
+                        value={form.costoConsulta}
+                        onChange={handleChange}
+                        placeholder="0"
+                        min={0}
+                        step="0.01"
+                        required
+                    />
+                </label>
+            </div>
 
             <label className="servicios-form__checkbox">
                 <input

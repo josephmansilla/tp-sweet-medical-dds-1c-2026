@@ -1,14 +1,26 @@
 import { useEffect, useMemo, useState } from "react";
 import AdminTopbar from "../../components/topbars/AdminTopbar";
+import { IconSearch } from "../../components/icons/IconsAdmin";
 import { createServicio, getServicios, updateServicio } from "../../api/apiResources";
 import ServiciosForm from "./ServiciosForm";
 import "./Servicios.css";
+
+const TIPO_SERVICIO_LABELS = {
+    ESPECIALIDAD: "Especialidad",
+    PRACTICA: "Práctica",
+};
+
+const formatCosto = (costo) =>
+    new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS", maximumFractionDigits: 0 }).format(costo || 0);
 
 const normalizeServicio = (servicio) => {
     return {
         id: servicio.id || servicio._id,
         nombre: servicio.nombre || servicio.name || servicio.descripcion || "Sin nombre",
         descripcion: servicio.descripcion || servicio.description || "",
+        tipoServicio: servicio.tipoServicio || "",
+        duracionEnMinutos: servicio.duracionEnMinutos ?? null,
+        costoConsulta: servicio.costoConsulta ?? null,
         activo: servicio.activo ?? servicio.active ?? true,
         raw: servicio,
     };
@@ -109,7 +121,7 @@ const Servicios = () => {
 
                 <div className="servicios-toolbar">
                     <label className="servicios-search">
-                        <span>⌕</span>
+                        <span><IconSearch /></span>
                         <input
                             value={query}
                             onChange={(event) => setQuery(event.target.value)}
@@ -140,40 +152,49 @@ const Servicios = () => {
                     <div className="servicios-table-wrapper">
                         <table className="servicios-table">
                             <thead>
-                                <tr>
-                                    <th>Nombre</th>
-                                    <th>Descripción</th>
-                                    <th>Estado</th>
-                                    <th className="align-right">Acciones</th>
-                                </tr>
+                            <tr>
+                                <th>Nombre</th>
+                                <th>Descripción</th>
+                                <th>Tipo</th>
+                                <th>Duración</th>
+                                <th>Costo</th>
+                                <th>Estado</th>
+                                <th className="align-right">Acciones</th>
+                            </tr>
                             </thead>
 
                             <tbody>
-                                {filteredServicios.map((servicio) => (
-                                    <tr key={servicio.id}>
-                                        <td>
-                                            <strong>{servicio.nombre}</strong>
-                                        </td>
+                            {filteredServicios.map((servicio) => (
+                                <tr key={servicio.id}>
+                                    <td>
+                                        <strong>{servicio.nombre}</strong>
+                                    </td>
 
-                                        <td>{servicio.descripcion || "Sin descripción"}</td>
+                                    <td>{servicio.descripcion || "Sin descripción"}</td>
 
-                                        <td>
+                                    <td>{TIPO_SERVICIO_LABELS[servicio.tipoServicio] || "—"}</td>
+
+                                    <td>{servicio.duracionEnMinutos ? `${servicio.duracionEnMinutos} min` : "—"}</td>
+
+                                    <td>{servicio.costoConsulta != null ? formatCosto(servicio.costoConsulta) : "—"}</td>
+
+                                    <td>
                                             <span className={`servicios-badge ${servicio.activo ? "active" : "inactive"}`}>
                                                 {servicio.activo ? "Activo" : "Inactivo"}
                                             </span>
-                                        </td>
+                                    </td>
 
-                                        <td className="align-right">
-                                            <button
-                                                className="servicios-action"
-                                                type="button"
-                                                onClick={() => openEditDrawer(servicio)}
-                                            >
-                                                Editar
-                                            </button>
-                                        </td>
-                                    </tr>
-                                ))}
+                                    <td className="align-right">
+                                        <button
+                                            className="servicios-action"
+                                            type="button"
+                                            onClick={() => openEditDrawer(servicio)}
+                                        >
+                                            Editar
+                                        </button>
+                                    </td>
+                                </tr>
+                            ))}
                             </tbody>
                         </table>
                     </div>

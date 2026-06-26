@@ -1,19 +1,21 @@
 import { useEffect, useMemo, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 import {
     actualizarDisponibilidad,
     actualizarTurno,
-    agregarSedeAMedico,
+    agregarServicioAMedico,
     crearDisponibilidad,
     eliminarDisponibilidad,
     getDisponibilidades,
     getMedicos,
     getSedes,
+    getServicios,
     getTurnos,
 } from "../../../api/apiResources";
 import MedicoSidebar from "../../../components/sidebars/medico/MedicoSidebar";
 import Disponibilidad from "./Disponibilidad";
 import MisTurnos from "./MisTurnos";
-import Sedes from "./Sedes";
+import Servicios from "./Servicios";
 import "./MedicoLayout.css";
 
 const DIA_SEMANA_UI_A_BACKEND = {
@@ -69,6 +71,14 @@ const normalizeSede = (sede) => ({
     nombre: sede.nombre || "Sede sin nombre",
 });
 
+const normalizeServicio = (servicio) => ({
+    id: getEntityId(servicio),
+    nombre: servicio.nombre || "Servicio sin nombre",
+    tipoServicio: servicio.tipoServicio || "",
+    duracionEnMinutos: servicio.duracionEnMinutos ?? null,
+    costoConsulta: servicio.costoConsulta ?? null,
+});
+
 const normalizeDisponibilidad = (disponibilidad) => ({
     id: getEntityId(disponibilidad),
     diaSemana: DIA_SEMANA_BACKEND_A_UI[disponibilidad.diaSemana] || disponibilidad.diaSemana,
@@ -99,10 +109,15 @@ const resolveMedico = (medicos, user) => {
     );
 };
 
-const MedicoLayout = ({ user, onLogout, currentPage, onNavigate }) => {
+const MedicoLayout = ({ user, onLogout }) => {
+    const { page: currentPage } = useParams();
+    const navigate = useNavigate();
+    const onNavigate = (page) => navigate(`/medico/${page}`);
+
     const [data, setData] = useState({
         medico: null,
         sedes: [],
+        servicios: [],
         turnos: [],
         disponibilidades: [],
     });
@@ -114,7 +129,12 @@ const MedicoLayout = ({ user, onLogout, currentPage, onNavigate }) => {
         setError("");
 
         try {
-            const [medicos, sedes, turnos] = await Promise.all([getMedicos(), getSedes(), getTurnos()]);
+            const [medicos, sedes, servicios, turnos] = await Promise.all([
+                getMedicos(),
+                getSedes(),
+                getServicios(),
+                getTurnos(),
+            ]);
             const medico = resolveMedico(medicos, user);
             const medicoId = getEntityId(medico);
             const disponibilidades = medicoId ? await getDisponibilidades(medicoId) : [];
@@ -122,6 +142,7 @@ const MedicoLayout = ({ user, onLogout, currentPage, onNavigate }) => {
             setData({
                 medico,
                 sedes: sedes.map(normalizeSede),
+                servicios: servicios.map(normalizeServicio),
                 turnos: turnos.map(normalizeTurno),
                 disponibilidades: disponibilidades.map(normalizeDisponibilidad),
             });
@@ -143,15 +164,15 @@ const MedicoLayout = ({ user, onLogout, currentPage, onNavigate }) => {
         return data.turnos.filter((turno) => turno.medicoId === medicoId);
     }, [data.turnos, medicoId]);
 
-    const sedesMedico = useMemo(() => {
-        const sedesAsignadas = Array.isArray(data.medico?.sedes) ? data.medico.sedes : [];
-        return sedesAsignadas.map(normalizeSede);
+    const serviciosMedico = useMemo(() => {
+        const serviciosAsignados = Array.isArray(data.medico?.servicios) ? data.medico.servicios : [];
+        return serviciosAsignados.map(normalizeServicio);
     }, [data.medico]);
 
-    const sedesDisponibles = useMemo(() => {
-        const idsAsignados = new Set(sedesMedico.map((sede) => sede.id));
-        return data.sedes.filter((sede) => !idsAsignados.has(sede.id));
-    }, [data.sedes, sedesMedico]);
+    const serviciosDisponibles = useMemo(() => {
+        const idsAsignados = new Set(serviciosMedico.map((servicio) => servicio.id));
+        return data.servicios.filter((servicio) => !idsAsignados.has(servicio.id));
+    }, [data.servicios, serviciosMedico]);
 
     const handleActualizarTurno = async (turnoId, cambios) => {
         await actualizarTurno(turnoId, cambios);
@@ -198,11 +219,11 @@ const MedicoLayout = ({ user, onLogout, currentPage, onNavigate }) => {
         await loadData();
     };
 
-    const handleAgregarSede = async (sedeId) => {
+    const handleAgregarServicio = async (servicioId) => {
         if (!medicoId) {
             throw new Error("No se encontró un médico asociado al usuario logueado.");
         }
-        await agregarSedeAMedico(medicoId, sedeId);
+        await agregarServicioAMedico(medicoId, servicioId);
         await loadData();
     };
 
@@ -221,14 +242,14 @@ const MedicoLayout = ({ user, onLogout, currentPage, onNavigate }) => {
             );
         }
 
-        if (currentPage === "sedes") {
+        if (currentPage === "servicios") {
             return (
-                <Sedes
-                    sedes={sedesMedico}
-                    sedesDisponibles={sedesDisponibles}
+                <Servicios
+                    servicios={serviciosMedico}
+                    serviciosDisponibles={serviciosDisponibles}
                     loading={loading}
                     error={error}
-                    onAgregarSede={handleAgregarSede}
+                    onAgregarServicio={handleAgregarServicio}
                 />
             );
         }

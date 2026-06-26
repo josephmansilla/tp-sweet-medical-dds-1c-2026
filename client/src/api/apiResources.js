@@ -57,6 +57,10 @@ export const agregarSedeAMedico = async (medicoId, sedeId) => {
     return apiClient.post(`/medicos/${medicoId}/sedes`, { sedeId });
 };
 
+export const agregarServicioAMedico = async (medicoId, servicioId) => {
+    return apiClient.post(`/medicos/${medicoId}/servicios`, { servicioId });
+};
+
 export const getUsuarios = async () => {
     const data = await apiClient.get("/usuarios");
     return unwrapResponse(data);

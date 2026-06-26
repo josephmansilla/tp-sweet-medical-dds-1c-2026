@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import Login from "./features/auth/Login";
 import { getStoredUser, removeAuth, saveAuth } from "./features/auth/authStorage";
 import AdminLayout from "./features/layout/admin/AdminLayout";
@@ -6,21 +7,27 @@ import PatientLayout from "./features/layout/paciente/PatientLayout";
 import MedicoLayout from "./features/layout/medico/MedicoLayout";
 import "./App.css";
 
-function App() {
-  const layouts = {
-    admin: AdminLayout,
-    paciente: PatientLayout,
-    medico: MedicoLayout,
-  };
+const BASE_PATH_BY_ROL = {
+  admin: "/admin",
+  recepcionista: "/admin",
+  medico: "/medico",
+  paciente: "/paciente",
+};
 
+const DEFAULT_PAGE_BY_ROL = {
+  admin: "servicios",
+  recepcionista: "servicios",
+  medico: "turnos",
+  paciente: "turnos",
+};
+
+function App() {
   const [user, setUser] = useState(getStoredUser);
-  const [currentPage, setCurrentPage] = useState(() => (getStoredUser()?.rol === "paciente" ? "turnos" : "servicios"));
 
   const handleLogin = (data) => {
     const { user: loggedUser, token } = data;
     saveAuth(loggedUser, token);
     setUser(loggedUser);
-    setCurrentPage(loggedUser.rol === "paciente" ? "turnos" : "servicios");
   };
 
   const handleLogout = () => {
@@ -28,23 +35,56 @@ function App() {
     setUser(null);
   };
 
-  const handleNavigate = (page) => {
-    setCurrentPage(page);
-  };
-
   if (!user) {
-    return <Login onLogin={handleLogin} />;
+    return (
+        <BrowserRouter>
+          <Routes>
+            <Route path="*" element={<Login onLogin={handleLogin} />} />
+          </Routes>
+        </BrowserRouter>
+    );
   }
 
-  const Layout = layouts[user.rol];
+  const basePath = BASE_PATH_BY_ROL[user.rol] || "/admin";
+  const defaultPage = DEFAULT_PAGE_BY_ROL[user.rol] || "servicios";
+  const fallbackRedirect = `${basePath}/${defaultPage}`;
 
   return (
-      <Layout
-          user={user}
-          currentPage={currentPage}
-          onNavigate={handleNavigate}
-          onLogout={handleLogout}
-      />
+      <BrowserRouter>
+        <Routes>
+          <Route
+              path="/admin/:page"
+              element={
+                user.rol === "admin" || user.rol === "recepcionista" ? (
+                    <AdminLayout user={user} onLogout={handleLogout} />
+                ) : (
+                    <Navigate to={fallbackRedirect} replace />
+                )
+              }
+          />
+          <Route
+              path="/medico/:page"
+              element={
+                user.rol === "medico" ? (
+                    <MedicoLayout user={user} onLogout={handleLogout} />
+                ) : (
+                    <Navigate to={fallbackRedirect} replace />
+                )
+              }
+          />
+          <Route
+              path="/paciente/:page"
+              element={
+                user.rol === "paciente" ? (
+                    <PatientLayout user={user} onLogout={handleLogout} />
+                ) : (
+                    <Navigate to={fallbackRedirect} replace />
+                )
+              }
+          />
+          <Route path="*" element={<Navigate to={fallbackRedirect} replace />} />
+        </Routes>
+      </BrowserRouter>
   );
 }
 

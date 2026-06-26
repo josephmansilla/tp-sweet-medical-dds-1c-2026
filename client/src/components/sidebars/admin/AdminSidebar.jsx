@@ -1,15 +1,26 @@
+import {
+    IconBuilding,
+    IconCalendar,
+    IconHome,
+    IconLayers,
+    IconLogout,
+    IconShield,
+    IconStethoscope,
+    IconUser,
+    IconUsers,
+} from "../../icons/IconsAdmin";
 import "./AdminSidebar.css";
 
 const navigationItems = [
-    { id: "dashboard", label: "Dashboard", icon: "⌂" },
-    { id: "servicios", label: "Servicios", icon: "✚" },
-    { id: "medicos", label: "Médicos", icon: "👨‍⚕️" },
-    { id: "pacientes", label: "Pacientes", icon: "◉" },
-    { id: "turnos", label: "Turnos", icon: "▦" },
-    { id: "sedes", label: "Sedes", icon: "⌖" },
-    { id: "usuarios", label: "Usuarios", icon: "◐" },
-    { id: "obrasSociales", label: "Obras sociales", icon: "▣" },
-    { id: "planes", label: "Planes", icon: "◎" },
+    { id: "dashboard", label: "Dashboard", icon: <IconHome /> },
+    { id: "servicios", label: "Servicios", icon: <IconLayers /> },
+    { id: "medicos", label: "Médicos", icon: <IconStethoscope /> },
+    { id: "pacientes", label: "Pacientes", icon: <IconUser /> },
+    { id: "turnos", label: "Turnos", icon: <IconCalendar /> },
+    { id: "sedes", label: "Sedes", icon: <IconBuilding /> },
+    { id: "usuarios", label: "Usuarios", icon: <IconUsers /> },
+    { id: "obrasSociales", label: "Obras sociales", icon: <IconShield /> },
+    { id: "planes", label: "Planes", icon: <IconLayers /> },
 ];
 
 const roleLabels = {
@@ -55,7 +66,8 @@ const AdminSidebar = ({ currentPage, onNavigate, user, onLogout }) => {
             </div>
 
             <button className="admin-sidebar__logout" type="button" onClick={onLogout}>
-                Cerrar sesión
+                <IconLogout />
+                <span>Cerrar sesión</span>
             </button>
         </aside>
     );

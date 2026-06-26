@@ -1,9 +1,9 @@
-import { IconCalendar, IconClock, IconLogout, IconSede } from "../../icons/IconsMedico";
+import { IconCalendar, IconClock, IconLogout, IconStethoscope } from "../../icons/IconsMedico";
 
 const NAV_ITEMS = [
     { key: "turnos", label: "Mis turnos", icon: <IconCalendar /> },
     { key: "disponibilidad", label: "Disponibilidad", icon: <IconClock /> },
-    { key: "sedes", label: "Sedes", icon: <IconSede /> },
+    { key: "servicios", label: "Servicios", icon: <IconStethoscope /> },
 ];
 
 const MedicoSidebar = ({ currentPage, onNavigate, user, onLogout }) => (

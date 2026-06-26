@@ -9,8 +9,13 @@ import Servicios from "../../servicios/Servicios";
 import Turnos from "../../turnos/Turnos";
 import Usuarios from "../../usuarios/Usuarios";
 import "./AdminLayout.css";
+import {useNavigate, useParams} from "react-router";
 
-const AdminLayout = ({ user, onLogout, currentPage, onNavigate }) => {
+const AdminLayout = ({ user, onLogout }) => {
+    const { page: currentPage } = useParams();
+    const navigate = useNavigate();
+    const onNavigate = (page) => navigate(`/admin/${page}`);
+
     const renderPage = () => {
         if (currentPage === "servicios") {
             return <Servicios />;

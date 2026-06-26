@@ -19,6 +19,7 @@ import {
 import PacienteSidebar from "../../../components/sidebars/paciente/PacienteSidebar";
 import BuscarTurno from "../../turnos/BuscarTurno";
 import MisTurnos from "../../turnos/MisTurnos";
+import { useNavigate, useParams } from "react-router-dom";
 import "./PatientLayout.css";
 
 const DIR_TABS = [
@@ -290,7 +291,11 @@ const Directorio = ({ medicos, sedes, servicios, loading, error }) => {
 
 const mSafe = (value) => String(value || "").toLowerCase();
 
-const PatientLayout = ({ user, onLogout, currentPage, onNavigate }) => {
+const PatientLayout = ({ user, onLogout }) => {
+    const { page: currentPage } = useParams();
+    const navigate = useNavigate();
+    const onNavigate = (page) => navigate(`/paciente/${page}`);
+
     const [data, setData] = useState({
         medicos: [],
         sedes: [],

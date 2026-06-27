@@ -123,7 +123,13 @@ export class TurnoService {
     if (datosTurno.tipoModificacionEnum) {
       await turno.actualizarEstado(datosTurno, medico, paciente);
     } else {
-      Object.assign(turno, datosTurno);
+      // Mapear id_paciente -> paciente para que Mongoose lo guarde en el campo correcto
+      const cambios = { ...datosTurno };
+      if (cambios.id_paciente !== undefined) {
+        cambios.paciente = paciente ? paciente._id ?? paciente.id : cambios.id_paciente;
+        delete cambios.id_paciente;
+      }
+      Object.assign(turno, cambios);
     }
 
     return await this.turnoRepository.guardar(turno);

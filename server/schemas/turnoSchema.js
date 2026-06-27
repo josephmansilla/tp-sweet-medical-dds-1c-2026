@@ -63,15 +63,22 @@ const TurnoSchema = new mongoose.Schema({
     type: Date,
     required: true
   },
+  fechaHoraOriginal: {
+    type: Date,
+    required: false,
+    default: null,
+  },
   fechaCreacion: {
     type: Date,
     required: true,
     default: Date.now,
     validate: {
       validator: function(v) {
-        return v < this.fechaHora;
+        const fechaHora = this.fechaHora ?? this.getUpdate?.()?.fechaHora;
+        if (!fechaHora) return true;
+        return v < new Date(fechaHora);
       },
-      message: 'La fecha de creacion debe ser anterior a la fecha del turno.'
+      message: 'La fecha de creación debe ser anterior a la fecha del turno.'
     }
   },
   duracion: {

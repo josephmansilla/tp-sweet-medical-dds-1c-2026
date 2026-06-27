@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import {
+    actualizarTurno,
     getMedicos,
     getPacientes,
     getSedes,
@@ -7,6 +8,9 @@ import {
     getTurnos,
     getTurnosDisponibles,
     reservarTurno,
+    aceptarCambioFecha,
+    proponerCambioFecha,
+    rechazarCambioFecha,
 } from "../../../api/apiResources";
 import {
     IconActivity,
@@ -169,6 +173,8 @@ const PatientState = ({ error, loading }) => {
     );
 };
 
+const mSafe = (value) => String(value || "").toLowerCase();
+
 const Directorio = ({ medicos, sedes, servicios, loading, error }) => {
     const [tab, setTab] = useState("medicos");
     const [query, setQuery] = useState("");
@@ -289,8 +295,6 @@ const Directorio = ({ medicos, sedes, servicios, loading, error }) => {
     );
 };
 
-const mSafe = (value) => String(value || "").toLowerCase();
-
 const PatientLayout = ({ user, onLogout }) => {
     const { page: currentPage } = useParams();
     const navigate = useNavigate();
@@ -348,7 +352,7 @@ const PatientLayout = ({ user, onLogout }) => {
             return [];
         }
 
-        return data.turnos.filter((turno) => turno.pacienteId === pacienteId);
+        return data.turnos.filter((turno) => String(turno.pacienteId) === String(pacienteId));
     }, [data.paciente, data.turnos]);
 
     const handleReservarTurno = async (turno) => {
@@ -359,6 +363,33 @@ const PatientLayout = ({ user, onLogout }) => {
         }
 
         await reservarTurno(turno.id, pacienteId);
+        await loadData();
+    };
+
+    const handleCancelarTurno = async (turno) => {
+        const fechaTurno = new Date(turno.fechaHora);
+        const unaHoraAntes = new Date(fechaTurno.getTime() - 60 * 60 * 1000);
+
+        if (new Date() > unaHoraAntes) {
+            throw new Error("No es posible cancelar el turno con menos de 1 hora de anticipación.");
+        }
+
+        await actualizarTurno(turno.id, { estado: "CANCELADO" });
+        await loadData();
+    };
+
+    const handleProponerCambio = async (turno, fechaHora) => {
+        await proponerCambioFecha(turno.id, fechaHora, null, getEntityId(data.paciente));
+        await loadData();
+    };
+
+    const handleAceptarCambio = async (turno) => {
+        await aceptarCambioFecha(turno.id, null, getEntityId(data.paciente));
+        await loadData();
+    };
+
+    const handleRechazarCambio = async (turno) => {
+        await rechazarCambioFecha(turno.id, null, getEntityId(data.paciente));
         await loadData();
     };
 
@@ -387,7 +418,18 @@ const PatientLayout = ({ user, onLogout }) => {
             );
         }
 
-        return <MisTurnos turnos={turnosPaciente} loading={loading} error={error} paciente={data.paciente} />;
+        return (
+            <MisTurnos
+                turnos={turnosPaciente}
+                loading={loading}
+                error={error}
+                paciente={data.paciente}
+                onCancelar={handleCancelarTurno}
+                onProponerCambio={handleProponerCambio}
+                onAceptarCambio={handleAceptarCambio}
+                onRechazarCambio={handleRechazarCambio}
+            />
+        );
     };
 
     return (

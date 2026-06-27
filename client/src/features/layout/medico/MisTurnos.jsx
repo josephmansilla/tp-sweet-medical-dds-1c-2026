@@ -1,18 +1,31 @@
 import { useMemo, useState } from "react";
 import TurnoCardMedico from "../../../components/cards/TurnoCardMedico";
 import Modal from "../../../components/modals/Modal";
+import Toast from "../../../components/toast/Toast";
 import { IconCalendar, IconClock } from "../../../components/icons/IconsMedico";
 import { EmptyState } from "../../../components/utils/Utils";
 import { esProximo } from "../../../components/utils/MedicoUtils";
+import "../../../components/toast/Toast.css";
 
-const ESTADOS_POSIBLES = ["disponible", "reservado", "confirmado", "pendiente_confirmacion", "realizado", "cancelado"];
+const puedeCancelar = (turno) => {
+    const fechaTurno = new Date(turno.fechaHora);
+    const unaHoraAntes = new Date(fechaTurno.getTime() - 60 * 60 * 1000);
+    return new Date() <= unaHoraAntes;
+};
 
-const MisTurnos = ({ turnos = [], loading, error, onActualizarTurno }) => {
+const toDatetimeLocal = (value) => {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return "";
+    const pad = (n) => String(n).padStart(2, "0");
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+};
+
+const MisTurnos = ({ turnos = [], loading, error, onActualizarTurno, onProponerCambio, onAceptarCambio, onRechazarCambio }) => {
     const [editando, setEditando] = useState(null);
-    const [formEdit, setFormEdit] = useState({});
+    const [nuevaFecha, setNuevaFecha] = useState("");
     const [viendoPaciente, setViendoPaciente] = useState(null);
     const [guardando, setGuardando] = useState(false);
-    const [accionError, setAccionError] = useState("");
+    const [toastError, setToastError] = useState("");
 
     const { proximos, historial } = useMemo(() => {
         return turnos.reduce(
@@ -28,47 +41,68 @@ const MisTurnos = ({ turnos = [], loading, error, onActualizarTurno }) => {
         );
     }, [turnos]);
 
-    const toDatetimeLocal = (value) => {
-        const date = new Date(value);
-        if (Number.isNaN(date.getTime())) {
-            return "";
-        }
-        const pad = (n) => String(n).padStart(2, "0");
-        return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
-    };
-
     const abrirEdicion = (turno) => {
-        setAccionError("");
+        setToastError("");
         setEditando(turno);
-        setFormEdit({ fechaHora: toDatetimeLocal(turno.fechaHora), estado: turno.estado });
+        setNuevaFecha(toDatetimeLocal(turno.fechaHora));
     };
 
-    const guardarEdicion = async () => {
+    const guardarCambioFecha = async () => {
+        if (!nuevaFecha) {
+            setToastError("Seleccioná una fecha y hora.");
+            return;
+        }
         setGuardando(true);
-        setAccionError("");
-
+        setToastError("");
         try {
-            await onActualizarTurno(editando.id, {
-                fechaHora: new Date(formEdit.fechaHora).toISOString(),
-                estado: formEdit.estado.toUpperCase(),
-            });
+            await onProponerCambio(editando, new Date(nuevaFecha).toISOString());
             setEditando(null);
-        } catch (requestError) {
-            setAccionError(requestError.message);
+        } catch (e) {
+            setToastError(e.message);
+        } finally {
+            setGuardando(false);
+        }
+    };
+
+    const handleAceptar = async (turno) => {
+        setGuardando(true);
+        setToastError("");
+        try {
+            await onAceptarCambio(turno);
+            setEditando(null);
+        } catch (e) {
+            setToastError(e.message);
+        } finally {
+            setGuardando(false);
+        }
+    };
+
+    const handleRechazar = async (turno) => {
+        setGuardando(true);
+        setToastError("");
+        try {
+            await onRechazarCambio(turno);
+            setEditando(null);
+        } catch (e) {
+            setToastError(e.message);
         } finally {
             setGuardando(false);
         }
     };
 
     const cambiarEstado = async (turno, nuevoEstado) => {
-        setAccionError("");
-
+        if (nuevoEstado === "cancelado" && !puedeCancelar(turno)) {
+            setToastError("No es posible cancelar el turno con menos de 1 hora de anticipación.");
+            return;
+        }
         try {
             await onActualizarTurno(turno.id, { estado: nuevoEstado.toUpperCase() });
-        } catch (requestError) {
-            setAccionError(requestError.message);
+        } catch (e) {
+            setToastError(e.message);
         }
     };
+
+    const esPendiente = editando?.estado === "pendiente_confirmacion";
 
     return (
         <div className="medico-section">
@@ -80,7 +114,6 @@ const MisTurnos = ({ turnos = [], loading, error, onActualizarTurno }) => {
             </div>
 
             {error && <div className="patient-state patient-state--error">{error}</div>}
-            {accionError && <div className="patient-state patient-state--error">{accionError}</div>}
 
             {loading ? (
                 <div className="patient-state">
@@ -101,6 +134,7 @@ const MisTurnos = ({ turnos = [], loading, error, onActualizarTurno }) => {
                                         turno={t}
                                         acciones
                                         onVerPaciente={setViendoPaciente}
+                                        onConfirmar={(turno) => cambiarEstado(turno, "confirmado")}
                                         onMarcarRealizado={(turno) => cambiarEstado(turno, "realizado")}
                                         onCancelar={(turno) => cambiarEstado(turno, "cancelado")}
                                         onEditar={abrirEdicion}
@@ -126,37 +160,46 @@ const MisTurnos = ({ turnos = [], loading, error, onActualizarTurno }) => {
             )}
 
             {editando && (
-                <Modal title="Editar turno" onClose={() => setEditando(null)}>
+                <Modal
+                    title={esPendiente ? "Solicitud de cambio de fecha" : "Proponer cambio de fecha"}
+                    onClose={() => setEditando(null)}
+                >
                     <div className="modal-form">
-                        <label className="form-field">
-                            <span>Fecha y hora</span>
-                            <input
-                                type="datetime-local"
-                                value={formEdit.fechaHora}
-                                onChange={(e) => setFormEdit((f) => ({ ...f, fechaHora: e.target.value }))}
-                            />
-                        </label>
-                        <label className="form-field">
-                            <span>Estado</span>
-                            <select
-                                value={formEdit.estado}
-                                onChange={(e) => setFormEdit((f) => ({ ...f, estado: e.target.value }))}
-                            >
-                                {ESTADOS_POSIBLES.map((e) => (
-                                    <option key={e} value={e}>
-                                        {e.charAt(0).toUpperCase() + e.slice(1)}
-                                    </option>
-                                ))}
-                            </select>
-                        </label>
-                        <div className="modal-form__actions">
-                            <button className="btn-ghost" onClick={() => setEditando(null)}>
-                                Cancelar
-                            </button>
-                            <button className="primary-button" onClick={guardarEdicion} disabled={guardando}>
-                                {guardando ? "Guardando..." : "Guardar cambios"}
-                            </button>
-                        </div>
+                        {esPendiente ? (
+                            <>
+                                <p className="modal-info">
+                                    Se propuso cambiar este turno al <strong>{new Date(editando.fechaHora).toLocaleString("es-AR", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })}</strong>. ¿Aceptás el nuevo horario?
+                                </p>
+                                <div className="modal-form__actions">
+                                    <button className="btn-ghost btn-ghost--danger" onClick={() => handleRechazar(editando)} disabled={guardando}>
+                                        Rechazar
+                                    </button>
+                                    <button className="primary-button" onClick={() => handleAceptar(editando)} disabled={guardando}>
+                                        {guardando ? "Guardando..." : "Aceptar cambio"}
+                                    </button>
+                                </div>
+                            </>
+                        ) : (
+                            <>
+                                <label className="form-field">
+                                    <span>Nueva fecha y hora</span>
+                                    <input
+                                        type="datetime-local"
+                                        value={nuevaFecha}
+                                        onChange={(e) => setNuevaFecha(e.target.value)}
+                                    />
+                                </label>
+                                <p className="modal-hint">El turno pasará a <strong>Pendiente de confirmación</strong> hasta que la otra parte acepte.</p>
+                                <div className="modal-form__actions">
+                                    <button className="btn-ghost" onClick={() => setEditando(null)}>
+                                        Cancelar
+                                    </button>
+                                    <button className="primary-button" onClick={guardarCambioFecha} disabled={guardando}>
+                                        {guardando ? "Enviando..." : "Proponer cambio"}
+                                    </button>
+                                </div>
+                            </>
+                        )}
                     </div>
                 </Modal>
             )}
@@ -173,6 +216,8 @@ const MisTurnos = ({ turnos = [], loading, error, onActualizarTurno }) => {
                     </div>
                 </Modal>
             )}
+
+            <Toast message={toastError} onClose={() => setToastError("")} />
         </div>
     );
 };

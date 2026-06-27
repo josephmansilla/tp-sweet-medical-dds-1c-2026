@@ -1,7 +1,7 @@
 import { IconClock, IconMapPin } from "../icons/IconsPaciente";
 import { BadgeEstado } from "../utils/Utils";
 
-const TurnoCard = ({ turno, proximos, onCancelar }) => (
+const TurnoCard = ({ turno, proximos, onCancelar, onEditar }) => (
     <div className={`turno-card${proximos ? " turno-card--proximos" : ""}`}>
         <div className="turno-card__header">
             <div className="turno-card__avatar">{turno.medico.split(" ").pop().charAt(0)}</div>
@@ -15,10 +15,12 @@ const TurnoCard = ({ turno, proximos, onCancelar }) => (
             <span><IconClock /> {turno.fecha} · {turno.hora}</span>
             <span><IconMapPin /> {turno.sede}</span>
         </div>
-        {proximos && turno.estado === "confirmado" && (
+        {proximos && ["confirmado", "reservado", "pendiente_confirmacion"].includes(turno.estado) && (
             <div className="turno-card__actions">
                 <button className="btn-ghost btn-ghost--danger" onClick={() => onCancelar?.(turno)}>Cancelar</button>
-                <button className="btn-ghost">Ver detalles</button>
+                <button className="btn-ghost" onClick={() => onEditar?.(turno)}>
+                    {turno.estado === "pendiente_confirmacion" ? "Ver solicitud" : "Cambiar fecha"}
+                </button>
             </div>
         )}
     </div>

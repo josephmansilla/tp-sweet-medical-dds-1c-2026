@@ -1,7 +1,7 @@
 import { IconCheck, IconClock, IconEdit, IconMapPin, IconUser, IconX } from "../icons/IconsMedico";
 import { BadgeEstado, formatFechaHora } from "../utils/MedicoUtils";
 
-const TurnoCardMedico = ({ turno, acciones = false, onVerPaciente, onMarcarRealizado, onCancelar, onEditar }) => (
+const TurnoCardMedico = ({ turno, acciones = false, onVerPaciente, onConfirmar, onMarcarRealizado, onCancelar, onEditar }) => (
     <div className={`turno-card${acciones ? " turno-card--activo" : ""}`}>
         <div className="turno-card__header">
             <div className="turno-card__avatar">{turno.paciente ? turno.paciente.charAt(0) : "–"}</div>
@@ -33,6 +33,15 @@ const TurnoCardMedico = ({ turno, acciones = false, onVerPaciente, onMarcarReali
                     </button>
                 )}
                 <div className="turno-card__actions-right">
+                    {turno.estado === "reservado" && (
+                        <button
+                            className="btn-icon btn-icon--confirm"
+                            title="Confirmar turno"
+                            onClick={() => onConfirmar?.(turno)}
+                        >
+                            <IconCheck />
+                        </button>
+                    )}
                     {(turno.estado === "confirmado" || turno.estado === "reservado") && (
                         <>
                             <button

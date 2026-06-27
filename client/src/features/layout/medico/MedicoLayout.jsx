@@ -11,6 +11,9 @@ import {
     getSedes,
     getServicios,
     getTurnos,
+    aceptarCambioFecha,
+    proponerCambioFecha,
+    rechazarCambioFecha,
 } from "../../../api/apiResources";
 import MedicoSidebar from "../../../components/sidebars/medico/MedicoSidebar";
 import Disponibilidad from "./Disponibilidad";
@@ -227,6 +230,21 @@ const MedicoLayout = ({ user, onLogout }) => {
         await loadData();
     };
 
+    const handleProponerCambio = async (turno, fechaHora) => {
+        await proponerCambioFecha(turno.id, fechaHora, getEntityId(data.medico), null);
+        await loadData();
+    };
+
+    const handleAceptarCambio = async (turno) => {
+        await aceptarCambioFecha(turno.id, getEntityId(data.medico), null);
+        await loadData();
+    };
+
+    const handleRechazarCambio = async (turno) => {
+        await rechazarCambioFecha(turno.id, getEntityId(data.medico), null);
+        await loadData();
+    };
+
     const renderPage = () => {
         if (currentPage === "disponibilidad") {
             return (
@@ -260,6 +278,9 @@ const MedicoLayout = ({ user, onLogout }) => {
                 loading={loading}
                 error={error}
                 onActualizarTurno={handleActualizarTurno}
+                onProponerCambio={handleProponerCambio}
+                onAceptarCambio={handleAceptarCambio}
+                onRechazarCambio={handleRechazarCambio}
             />
         );
     };

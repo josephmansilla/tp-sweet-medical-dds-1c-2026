@@ -11,13 +11,12 @@ import { MedicoNoEsAsignadoError } from "../../errors/medicoErrors.js";
 import { turnoSchema } from "../../schemas/turnoSchema.js";
 import logger from "../../utils/logger.js";
 
-
-
 export class Turno {
   id;
   id_medico;
   paciente = null;
   fechaHora;
+  fechaHoraOriginal = null; // guarda la fecha anterior al proponer un cambio
   fechaCreacion;
   duracion;
   sede;
@@ -63,20 +62,20 @@ export class Turno {
     logger.info('Reservando turno %s para paciente %s', this.id, paciente?.id);
     const nombre = await this.validarPaciente(paciente, this);
     if (this.estado !== EstadoTurnoEnum.DISPONIBLE
-    && this.eliminado !== true) { 
+        && this.eliminado !== true) {
       logger.warn('Estado inválido para reservar turno %s', this.id);
-      throw new TurnoEstadoInvalidoParaReservaError(); 
+      throw new TurnoEstadoInvalidoParaReservaError();
     }
 
     const motivoReservacion = "Agendar turno";
     this.historial.push(new ModificacionTurno(
-      this.id,
-      paciente.id,
-      EstadoTurnoEnum.RESERVADO.nombre,
-      this.estado,
-      new Date(Date.now()),
-      motivoReservacion,
-      nombre,
+        this.id,
+        paciente.id,
+        EstadoTurnoEnum.RESERVADO.nombre,
+        this.estado,
+        new Date(Date.now()),
+        motivoReservacion,
+        nombre,
     ))
     this.paciente = paciente;
     this.estado = EstadoTurnoEnum.RESERVADO;
@@ -85,24 +84,22 @@ export class Turno {
 
   async cancelarse(medico, paciente) {
     logger.info('Cancelando turno %s', this.id);
-    let nombre = await this.validarMedicoPaciente(medico, paciente, this);
     if (this.estado === EstadoTurnoEnum.REALIZADO
-      || (this.estado === EstadoTurnoEnum.DISPONIBLE && medico === null)
-      || this.estado === EstadoTurnoEnum.CANCELADO
-    ) { 
+        || this.estado === EstadoTurnoEnum.CANCELADO
+    ) {
       logger.warn('Estado inválido para cancelar turno %s', this.id);
-      throw new TurnoEstadoInvalidoParaCancelacionError(); 
+      throw new TurnoEstadoInvalidoParaCancelacionError();
     }
 
     const motivoCancelado = "No se puede asistir al turno";
     this.historial.push(new ModificacionTurno(
-      this.id,
-      this.paciente.id,
-      EstadoTurnoEnum.CANCELADO.nombre,
-      this.estado,
-      new Date(Date.now()),
-      motivoCancelado,
-      nombre,
+        this.id,
+        this.paciente?.id ?? null,
+        EstadoTurnoEnum.CANCELADO.nombre,
+        this.estado,
+        new Date(Date.now()),
+        motivoCancelado,
+        medico ? `Medico: ${medico.nombre} ${medico.apellido}.` : `Paciente: ${paciente?.nombre} ${paciente?.apellido}.`,
     ))
     this.paciente = null;
     this.estado = EstadoTurnoEnum.DISPONIBLE;
@@ -111,79 +108,105 @@ export class Turno {
 
   async marcarRealizado(medico) {
     logger.info('Marcando turno %s como realizado', this.id);
-    if (this.estado !== EstadoTurnoEnum.CONFIRMADO) { 
+    if (this.estado !== EstadoTurnoEnum.CONFIRMADO) {
       logger.warn('Estado inválido para realizar turno %s', this.id);
-      throw new TurnoEstadoInvalidoParaRealizacionError(); 
+      throw new TurnoEstadoInvalidoParaRealizacionError();
     }
     if (medico.id !== this.id_medico) { throw new MedicoNoEsAsignadoError(); }
 
     const motivoRealizado = "El turno ha finalizado";
     this.historial.push(new ModificacionTurno(
-      this.id,
-      null,
-      this.estado,
-      new Date(Date.now()),
-      EstadoTurnoEnum.CANCELADO.nombre,
-      motivoRealizado,
-      `Medico: ${medico.nombre} ${medico.apellido}.`
+        this.id,
+        null,
+        EstadoTurnoEnum.REALIZADO.nombre,
+        this.estado,
+        new Date(Date.now()),
+        motivoRealizado,
+        `Medico: ${medico.nombre} ${medico.apellido}.`
     ))
     this.estado = EstadoTurnoEnum.REALIZADO;
     logger.info('Turno %s marcado como realizado', this.id);
   }
 
   async proponerCambioFecha(fecha, medico, paciente) {
-    let nombre = await this.validarMedicoPaciente(medico, paciente, this);
-    if (this.estado === "REALIZADO"
-      || (this.estado === "DISPONIBLE" && medico === null)
-      || this.estado === "CANCELADO"
-    ) { throw new TurnoEstadoInvalidoParaCancelacionError(); }
+    logger.info('Proponiendo cambio de fecha para turno %s', this.id);
+    if (
+        this.estado === EstadoTurnoEnum.REALIZADO.nombre ||
+        this.estado === EstadoTurnoEnum.CANCELADO.nombre ||
+        this.estado === EstadoTurnoEnum.PENDIENTE_CONFIRMACION.nombre
+    ) {
+      throw new TurnoEstadoInvalidoParaCancelacionError();
+    }
+
+    const quien = medico
+        ? `Medico: ${medico.nombre} ${medico.apellido}.`
+        : `Paciente: ${paciente?.nombre} ${paciente?.apellido}.`;
 
     const motivoPropuesta = "Propuesta cambio de fecha del turno";
     this.historial.push(new ModificacionTurno(
-      this.id,
-      this.paciente.id,
-      this.estado,
-      new Date(Date.now()),
-      motivoPropuesta,
-      nombre
-    ))
-    this.estado = EstadoTurnoEnum.PENDIENTE_CONFIRMACION;
+        this.id,
+        this.paciente?.id ?? null,
+        EstadoTurnoEnum.PENDIENTE_CONFIRMACION.nombre,
+        this.estado,
+        new Date(Date.now()),
+        motivoPropuesta,
+        quien
+    ));
+
+    // Guardar la fecha original para poder revertirla si se rechaza
+    this.fechaHoraOriginal = this.fechaHora;
     this.fechaHora = fecha;
+    this.estado = EstadoTurnoEnum.PENDIENTE_CONFIRMACION;
     logger.info('Cambio de fecha propuesto para turno %s', this.id);
   }
 
   async resolverCambioFecha(resolucion, medico, paciente) {
-    let nombre = await this.validarMedicoPaciente(medico, paciente, this);
-    if (this.estado === "PENDIENTE_CONFIRMACION") { throw new TurnoEstadoInvalidoParaCancelacionError(); }
+    logger.info('Resolviendo cambio de fecha para turno %s: %s', this.id, resolucion);
 
-    const motivoAceptado = "Ambos están de acuerdo con el cambio";
+    // El turno DEBE estar en PENDIENTE_CONFIRMACION para poder resolver
+    if (this.estado !== EstadoTurnoEnum.PENDIENTE_CONFIRMACION.nombre &&
+        this.estado.nombre !== "PENDIENTE_CONFIRMACION") {
+      throw new TurnoEstadoInvalidoParaCancelacionError();
+    }
+
+    const quien = medico
+        ? `Medico: ${medico.nombre} ${medico.apellido}.`
+        : `Paciente: ${paciente?.nombre} ${paciente?.apellido}.`;
+
     if (resolucion === "ACEPTADO") {
+      const motivoAceptado = "Ambos están de acuerdo con el cambio";
       this.historial.push(new ModificacionTurno(
-        this.id,
-        this.paciente.id,
-        this.estado,
-        new Date(Date.now()),
-        EstadoTurnoEnum.CONFIRMADO.nombre,
-        motivoAceptado,
-        nombre
-      ))
+          this.id,
+          this.paciente?.id ?? null,
+          EstadoTurnoEnum.CONFIRMADO.nombre,
+          this.estado,
+          new Date(Date.now()),
+          motivoAceptado,
+          quien
+      ));
+      this.fechaHoraOriginal = null;
       this.estado = EstadoTurnoEnum.CONFIRMADO;
       logger.info('Cambio de fecha aceptado para turno %s', this.id);
     }
-    const motivoRechazado = "Una parte no está de acuerdo con el cambio";
+
     if (resolucion === "RECHAZADO") {
+      const motivoRechazado = "Una parte no está de acuerdo con el cambio";
       this.historial.push(new ModificacionTurno(
-        this.id,
-        this.paciente.id,
-        this.estado,
-        new Date(Date.now()),
-        EstadoTurnoEnum.CANCELADO.nombre,
-        motivoRechazado,
-        nombre
-      ))
-      this.paciente = null;
-      this.estado = EstadoTurnoEnum.DISPONIBLE;
-      logger.info('Cambio de fecha rechazado para turno %s', this.id);
+          this.id,
+          this.paciente?.id ?? null,
+          EstadoTurnoEnum.CONFIRMADO.nombre,
+          this.estado,
+          new Date(Date.now()),
+          motivoRechazado,
+          quien
+      ));
+      // Restaurar la fecha original
+      if (this.fechaHoraOriginal) {
+        this.fechaHora = this.fechaHoraOriginal;
+        this.fechaHoraOriginal = null;
+      }
+      this.estado = EstadoTurnoEnum.CONFIRMADO;
+      logger.info('Cambio de fecha rechazado para turno %s, fecha restaurada', this.id);
     }
   }
 
@@ -196,11 +219,9 @@ export class Turno {
 
   async validarMedicoPaciente(medico, paciente, turno) {
     if (medico === null && paciente === null) { throw new UsuarioModificadorInvalidoError(); }
-    if (turno.paciente !== paciente) { throw new TurnoPacienteInvalidoError() }
-    if (turno.medico === medico) { throw new TurnoMedicoInvalidoError() }
     let nombre = "";
-    if (medico === null) { nombre = `Paciente: ${paciente.nombre} ${paciente.apellido}. Dni: ${paciente.dni}` }
-    if (paciente === null) { nombre = `Medico: ${medico.nombre} ${medico.apellido}.` }
+    if (medico !== null) { nombre = `Medico: ${medico.nombre} ${medico.apellido}.` }
+    if (paciente !== null) { nombre = `Paciente: ${paciente.nombre} ${paciente.apellido}. Dni: ${paciente.dni}` }
     return nombre;
   }
 

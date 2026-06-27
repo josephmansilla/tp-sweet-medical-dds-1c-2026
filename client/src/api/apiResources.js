@@ -35,7 +35,7 @@ export const getPacientes = async () => {
 };
 
 export const getTurnos = async () => {
-    const data = await apiClient.get("/turnos/buscar");
+    const data = await apiClient.get("/turnos/buscar?limit=500");
     return unwrapResponse(data);
 };
 
@@ -128,4 +128,29 @@ export const crearUsuario = async (usuario) => {
 
 export const asignarUsuarioAMedico = async (medicoId, usuarioId) => {
     return apiClient.patch(`/medicos/${medicoId}/usuario`, { usuarioId });
+};
+
+export const proponerCambioFecha = async (turnoId, fechaHora, medicoId, pacienteId) => {
+    return apiClient.patch(`/turnos/${turnoId}`, {
+        tipoModificacionEnum: "PROPONER_CAMBIO_FECHA",
+        fechaHora,
+        id_medico: medicoId ?? undefined,
+        id_paciente: pacienteId ?? undefined,
+    });
+};
+
+export const aceptarCambioFecha = async (turnoId, medicoId, pacienteId) => {
+    return apiClient.patch(`/turnos/${turnoId}`, {
+        tipoModificacionEnum: "ACEPTAR_CAMBIO_FECHA",
+        id_medico: medicoId ?? undefined,
+        id_paciente: pacienteId ?? undefined,
+    });
+};
+
+export const rechazarCambioFecha = async (turnoId, medicoId, pacienteId) => {
+    return apiClient.patch(`/turnos/${turnoId}`, {
+        tipoModificacionEnum: "RECHAZAR_CAMBIO_FECHA",
+        id_medico: medicoId ?? undefined,
+        id_paciente: pacienteId ?? undefined,
+    });
 };

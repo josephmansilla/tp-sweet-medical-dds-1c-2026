@@ -54,3 +54,10 @@ export class UsuarioModificadorInvalidoError extends ConflictError {
     this.name = "UsuarioModificadorInvalidoError";
   }
 }
+
+export class TurnoCambioFechaMismoActorError extends ConflictError {
+  constructor(message = "Quien propuso el cambio de fecha no puede aceptarlo ni rechazarlo, debe resolverlo la otra parte") {
+    super(message);
+    this.name = "TurnoCambioFechaMismoActorError";
+  }
+}

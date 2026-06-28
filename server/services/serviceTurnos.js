@@ -6,6 +6,15 @@ import { MedicoService } from "./serviceMedicos.js";
 import { PacienteService } from "./servicePacientes.js";
 import logger from "../utils/logger.js";
 
+function aplicarComportamientoDeTurno(turno) {
+  for (const nombre of Object.getOwnPropertyNames(Turno.prototype)) {
+    if (nombre === "constructor") continue;
+    if (typeof Turno.prototype[nombre] !== "function") continue;
+    turno[nombre] = Turno.prototype[nombre];
+  }
+  return turno;
+}
+
 export class TurnoService {
   constructor({
     turnoRepository = new TurnoRepository(),
@@ -121,6 +130,7 @@ export class TurnoService {
     }
 
     if (datosTurno.tipoModificacionEnum) {
+      aplicarComportamientoDeTurno(turno);
       await turno.actualizarEstado(datosTurno, medico, paciente);
     } else {
       // Mapear id_paciente -> paciente para que Mongoose lo guarde en el campo correcto

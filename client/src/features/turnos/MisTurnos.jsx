@@ -176,7 +176,7 @@ const MisTurnos = ({ turnos = [], loading, error, paciente, onCancelar, onPropon
                         {esPendiente ? (
                             <>
                                 <p className="modal-info">
-                                    Se propuso cambiar este turno al <strong>{new Date(editando.fechaHora).toLocaleString("es-AR", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })}</strong>. ¿Aceptás el nuevo horario?
+                                    Se propuso cambiar este turno al <strong>{new Date(editando.fechaHoraPropuesta).toLocaleString("es-AR", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })}</strong>. ¿Aceptás el nuevo horario?
                                 </p>
                                 <div className="modal-form__actions">
                                     <button className="btn-ghost btn-ghost--danger" onClick={() => handleRechazar(editando)} disabled={guardando}>

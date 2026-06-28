@@ -68,6 +68,17 @@ const TurnoSchema = new mongoose.Schema({
     required: false,
     default: null,
   },
+  fechaHoraPropuesta: {
+    type: Date,
+    required: false,
+    default: null,
+  },
+  propuestoPor: {
+    type: String,
+    enum: ["MEDICO", "PACIENTE", null],
+    required: false,
+    default: null,
+  },
   fechaCreacion: {
     type: Date,
     required: true,

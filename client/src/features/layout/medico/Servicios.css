@@ -1,0 +1,9 @@
+.servicios-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.servicios-grid .franja-card {
+    flex-wrap: wrap;
+}

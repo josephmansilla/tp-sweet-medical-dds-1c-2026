@@ -1,5 +1,6 @@
 import { IconClock, IconMapPin } from "../icons/IconsPaciente";
 import { BadgeEstado } from "../utils/Utils";
+import "./TurnoCard.css";
 
 const TurnoCard = ({ turno, proximos, onCancelar, onEditar }) => (
     <div className={`turno-card${proximos ? " turno-card--proximos" : ""}`}>

@@ -1,4 +1,5 @@
 import { IconX } from "../icons/IconsMedico";
+import "./Modal.css";
 
 const Modal = ({ title, onClose, children }) => (
     <div className="modal-backdrop" onClick={onClose}>

@@ -1,0 +1,108 @@
+/* ── Search bar ──────────────────────────────────────────────────────────── */
+.search-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 16px;
+    height: 52px;
+    border: 1px solid #e6eaf0;
+    border-radius: 16px;
+    background: white;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.search-bar:focus-within {
+    border-color: rgba(30, 126, 52, 0.45);
+    box-shadow: 0 0 0 4px rgba(30, 126, 52, 0.08);
+}
+
+.search-bar svg {
+    color: #9ca3af;
+    flex-shrink: 0;
+}
+
+.search-bar input {
+    flex: 1;
+    border: none;
+    outline: none;
+    font-size: 15px;
+    color: #1f2937;
+    background: transparent;
+}
+
+.search-bar input::placeholder {
+    color: #c0c8d4;
+}
+
+/* ── Disponibilidad grid ─────────────────────────────────────────────────── */
+.disponibilidad-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+}
+
+.disponibilidad-card {
+    padding: 20px;
+    border: 1px solid #e6eaf0;
+    border-radius: 20px;
+    background: white;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    transition: box-shadow 0.2s, transform 0.2s;
+}
+
+.disponibilidad-card:hover {
+    box-shadow: 0 10px 32px rgba(15, 23, 42, 0.1);
+    transform: translateY(-2px);
+}
+
+.disponibilidad-card__top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.disponibilidad-card .primary-button {
+    width: 100%;
+    justify-content: center;
+    margin-top: 4px;
+}
+
+/* ── Success banner ──────────────────────────────────────────────────────── */
+.success-banner {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 20px;
+    border-radius: 16px;
+    background: rgba(30, 126, 52, 0.08);
+    border: 1px solid rgba(30, 126, 52, 0.2);
+    color: #1f2937;
+    font-size: 14px;
+    flex-wrap: wrap;
+}
+
+.success-banner strong {
+    color: var(--primary-green);
+    font-size: 15px;
+}
+
+.success-banner button {
+    margin-left: auto;
+    color: #9ca3af;
+    font-size: 16px;
+    line-height: 1;
+}
+
+.success-banner button:hover {
+    color: #6b7280;
+}
+
+@media (max-width: 980px) {
+    .disponibilidad-grid {
+        grid-template-columns: 1fr;
+    }
+}

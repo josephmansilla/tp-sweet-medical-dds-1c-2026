@@ -2,6 +2,8 @@ import { useState } from "react";
 import Modal from "../../../components/modals/Modal";
 import { IconPlus, IconStethoscope } from "../../../components/icons/IconsMedico";
 import { EmptyState } from "../../../components/utils/Utils";
+import "./Disponibilidad.css";
+import "./Servicios.css";
 
 const TIPO_SERVICIO_LABELS = {
     ESPECIALIDAD: "Especialidad",

@@ -1,3 +1,5 @@
+import "./Utils.css";
+
 export const formatFechaHora = (value) => {
     const date = new Date(value);
     return date.toLocaleString("es-AR", {

@@ -1,294 +1,136 @@
-import { useEffect, useMemo, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
-import {
-    actualizarDisponibilidad,
-    actualizarTurno,
-    agregarServicioAMedico,
-    crearDisponibilidad,
-    eliminarDisponibilidad,
-    getDisponibilidades,
-    getMedicos,
-    getSedes,
-    getServicios,
-    getTurnos,
-    aceptarCambioFecha,
-    proponerCambioFecha,
-    rechazarCambioFecha,
-} from "../../../api/apiResources";
+import { useCallback, useEffect, useState } from "react";
+import { useParams } from "react-router-dom";
+import { apiClient } from "../../../api/apiClient";
 import MedicoSidebar from "../../../components/sidebars/medico/MedicoSidebar";
 import Disponibilidad from "./Disponibilidad";
 import MisTurnos from "./MisTurnos";
 import Servicios from "./Servicios";
+import {
+    getEntityId,
+    normalizeTurno,
+    normalizeSede,
+    normalizeServicio,
+    normalizeDisponibilidad,
+    resolveMedico,
+} from "./medicoHelpers";
 import "./MedicoLayout.css";
 
-const DIA_SEMANA_UI_A_BACKEND = {
-    Lunes: "LUNES",
-    Martes: "MARTES",
-    Miércoles: "MIERCOLES",
-    Jueves: "JUEVES",
-    Viernes: "VIERNES",
-    Sábado: "SABADO",
-    Domingo: "DOMINGO",
-};
-
-const DIA_SEMANA_BACKEND_A_UI = Object.fromEntries(
-    Object.entries(DIA_SEMANA_UI_A_BACKEND).map(([ui, backend]) => [backend, ui])
-);
-
-const toBackendTime = (value) => {
-    if (!value) return value;
-    return /^\d{2}:\d{2}$/.test(value) ? `${value}:00` : value;
-};
-
-const getEntityId = (entity) => entity?._id || entity?.id || entity;
-
-const getNombreCompleto = (entity, fallback = "Sin nombre") => {
-    if (!entity || typeof entity !== "object") {
-        return fallback;
-    }
-
-    return [entity.nombre, entity.apellido].filter(Boolean).join(" ") || entity.name || fallback;
-};
-
-const formatSede = (sede) => {
-    if (!sede || typeof sede !== "object") {
-        return "Sede sin asignar";
-    }
-
-    return sede.nombre || "Sede sin asignar";
-};
-
-const normalizeTurno = (turno) => ({
-    id: getEntityId(turno),
-    paciente: turno.paciente ? getNombreCompleto(turno.paciente, null) : null,
-    sede: formatSede(turno.sede),
-    fechaHora: turno.fechaHora,
-    duracion: turno.duracion,
-    costo: turno.costo || 0,
-    estado: String(turno.estado || "").toLowerCase(),
-    medicoId: getEntityId(turno.id_medico),
-});
-
-const normalizeSede = (sede) => ({
-    id: getEntityId(sede),
-    nombre: sede.nombre || "Sede sin nombre",
-});
-
-const normalizeServicio = (servicio) => ({
-    id: getEntityId(servicio),
-    nombre: servicio.nombre || "Servicio sin nombre",
-    tipoServicio: servicio.tipoServicio || "",
-    duracionEnMinutos: servicio.duracionEnMinutos ?? null,
-    costoConsulta: servicio.costoConsulta ?? null,
-});
-
-const normalizeDisponibilidad = (disponibilidad) => ({
-    id: getEntityId(disponibilidad),
-    diaSemana: DIA_SEMANA_BACKEND_A_UI[disponibilidad.diaSemana] || disponibilidad.diaSemana,
-    horaDesde: disponibilidad.horaDesde,
-    horaHasta: disponibilidad.horaHasta,
-    sedeId: getEntityId(disponibilidad.sede),
-});
-
-const resolveMedico = (medicos, user) => {
-    const userId = user?.medicoId || user?.id || user?._id;
-    const username = user?.username?.toLowerCase();
-    const displayName = user?.displayName?.toLowerCase();
-
-    return (
-        medicos.find((medico) => {
-            const medicoId = getEntityId(medico);
-            const usuario = medico.usuario;
-            const usuarioId = getEntityId(usuario);
-            const nombreCompleto = getNombreCompleto(medico, "").toLowerCase();
-
-            return (
-                medicoId === userId ||
-                usuarioId === userId ||
-                usuario?.username?.toLowerCase() === username ||
-                nombreCompleto === displayName
-            );
-        }) || null
-    );
-};
-
 const MedicoLayout = ({ user, onLogout }) => {
-    const { page: currentPage } = useParams();
-    const navigate = useNavigate();
-    const onNavigate = (page) => navigate(`/medico/${page}`);
-
-    const [data, setData] = useState({
-        medico: null,
-        sedes: [],
-        servicios: [],
-        turnos: [],
-        disponibilidades: [],
-    });
+    const { page } = useParams();
+    const [activePage, setActivePage] = useState(page || "turnos");
+    const [turnos, setTurnos] = useState([]);
+    const [sedes, setSedes] = useState([]);
+    const [servicios, setServicios] = useState([]);
+    const [disponibilidades, setDisponibilidades] = useState([]);
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState("");
+    const [error, setError] = useState(null);
+    const [medicoActual, setMedicoActual] = useState(null);
 
-    const loadData = async () => {
+    const loadData = useCallback(async () => {
         setLoading(true);
-        setError("");
-
+        setError(null);
         try {
-            const [medicos, sedes, servicios, turnos] = await Promise.all([
-                getMedicos(),
-                getSedes(),
-                getServicios(),
-                getTurnos(),
+            const [medicosRes, turnosRes, sedesRes, serviciosRes, disponibilidadesRes] = await Promise.all([
+                apiClient.get("/medicos"),
+                apiClient.get("/turnos/buscar?limit=500"),
+                apiClient.get("/sedes"),
+                apiClient.get("/servicios"),
+                apiClient.get("/disponibilidades"),
             ]);
-            const medico = resolveMedico(medicos, user);
-            const medicoId = getEntityId(medico);
-            const disponibilidades = medicoId ? await getDisponibilidades(medicoId) : [];
 
-            setData({
-                medico,
-                sedes: sedes.map(normalizeSede),
-                servicios: servicios.map(normalizeServicio),
-                turnos: turnos.map(normalizeTurno),
-                disponibilidades: disponibilidades.map(normalizeDisponibilidad),
-            });
-        } catch (requestError) {
-            setError(requestError.message);
+            const medicosData = Array.isArray(medicosRes?.data) ? medicosRes.data : (Array.isArray(medicosRes) ? medicosRes : []);
+            const turnosData = Array.isArray(turnosRes?.data) ? turnosRes.data : (Array.isArray(turnosRes) ? turnosRes : []);
+            const sedesData = Array.isArray(sedesRes?.data) ? sedesRes.data : (Array.isArray(sedesRes) ? sedesRes : []);
+            const serviciosData = Array.isArray(serviciosRes?.data) ? serviciosRes.data : (Array.isArray(serviciosRes) ? serviciosRes : []);
+            const disponibilidadesData = Array.isArray(disponibilidadesRes?.data) ? disponibilidadesRes.data : (Array.isArray(disponibilidadesRes) ? disponibilidadesRes : []);
+
+            const matchedMedico = resolveMedico(medicosData, user);
+            setMedicoActual(matchedMedico);
+
+            if (!matchedMedico) {
+                console.warn("No se encontró un médico asociado al usuario actual:", user);
+                setTurnos([]);
+                setSedes(sedesData.map(normalizeSede));
+                setServicios(serviciosData.map(normalizeServicio));
+                setDisponibilidades([]);
+                return;
+            }
+
+            const matchedMedicoId = getEntityId(matchedMedico);
+
+            const filteredTurnos = turnosData
+                .filter((turno) => {
+                    if (!turno) return false;
+                    return getEntityId(turno.id_medico) === matchedMedicoId;
+                })
+                .map(normalizeTurno);
+
+            const filteredDisponibilidades = disponibilidadesData
+                .filter((disp) => {
+                    if (!disp) return false;
+                    return getEntityId(disp.medico) === matchedMedicoId;
+                })
+                .map(normalizeDisponibilidad);
+
+            setTurnos(filteredTurnos);
+            setSedes(sedesData.map(normalizeSede));
+            setServicios(serviciosData.map(normalizeServicio));
+            setDisponibilidades(filteredDisponibilidades);
+        } catch (err) {
+            console.error("Error cargando datos del médico:", err);
+            setError("No se pudieron cargar los datos. Por favor, intente nuevamente más tarde.");
         } finally {
             setLoading(false);
         }
-    };
+    }, [user]);
 
     useEffect(() => {
         loadData();
-    }, [user]);
+    }, [loadData]);
 
-    const medicoId = getEntityId(data.medico);
-
-    const turnosMedico = useMemo(() => {
-        if (!medicoId) return [];
-        return data.turnos.filter((turno) => turno.medicoId === medicoId);
-    }, [data.turnos, medicoId]);
-
-    const serviciosMedico = useMemo(() => {
-        const serviciosAsignados = Array.isArray(data.medico?.servicios) ? data.medico.servicios : [];
-        return serviciosAsignados.map(normalizeServicio);
-    }, [data.medico]);
-
-    const serviciosDisponibles = useMemo(() => {
-        const idsAsignados = new Set(serviciosMedico.map((servicio) => servicio.id));
-        return data.servicios.filter((servicio) => !idsAsignados.has(servicio.id));
-    }, [data.servicios, serviciosMedico]);
-
-    const handleActualizarTurno = async (turnoId, cambios) => {
-        await actualizarTurno(turnoId, cambios);
-        await loadData();
-    };
-
-    const handleCrearDisponibilidad = async (form) => {
-        if (!medicoId) {
-            throw new Error("No se encontró un médico asociado al usuario logueado.");
+    useEffect(() => {
+        if (page) {
+            setActivePage(page);
         }
-        await crearDisponibilidad(medicoId, {
-            diaSemana: DIA_SEMANA_UI_A_BACKEND[form.diaSemana] || form.diaSemana,
-            horaDesde: toBackendTime(form.horaDesde),
-            horaHasta: toBackendTime(form.horaHasta),
-            sede: form.sede,
-        });
-        await loadData();
-    };
+    }, [page]);
 
-    const handleEditarDisponibilidad = async (disponibilidadId, form) => {
-        if (!medicoId) {
-            throw new Error("No se encontró un médico asociado al usuario logueado.");
-        }
-        await actualizarDisponibilidad(medicoId, disponibilidadId, {
-            diaSemana: DIA_SEMANA_UI_A_BACKEND[form.diaSemana] || form.diaSemana,
-            horaDesde: toBackendTime(form.horaDesde),
-            horaHasta: toBackendTime(form.horaHasta),
-            sede: form.sede,
-        });
-        await loadData();
-    };
-
-    const handleEliminarDisponibilidad = async (item) => {
-        if (!medicoId) {
-            throw new Error("No se encontró un médico asociado al usuario logueado.");
-        }
-        await eliminarDisponibilidad(medicoId, item.id, {
-            id: item.id,
-            diaSemana: DIA_SEMANA_UI_A_BACKEND[item.diaSemana] || item.diaSemana,
-            horaDesde: toBackendTime(item.horaDesde),
-            horaHasta: toBackendTime(item.horaHasta),
-            sede: item.sedeId,
-        });
-        await loadData();
-    };
-
-    const handleAgregarServicio = async (servicioId) => {
-        if (!medicoId) {
-            throw new Error("No se encontró un médico asociado al usuario logueado.");
-        }
-        await agregarServicioAMedico(medicoId, servicioId);
-        await loadData();
-    };
-
-    const handleProponerCambio = async (turno, fechaHora) => {
-        await proponerCambioFecha(turno.id, fechaHora, getEntityId(data.medico), null);
-        await loadData();
-    };
-
-    const handleAceptarCambio = async (turno) => {
-        await aceptarCambioFecha(turno.id, getEntityId(data.medico), null);
-        await loadData();
-    };
-
-    const handleRechazarCambio = async (turno) => {
-        await rechazarCambioFecha(turno.id, getEntityId(data.medico), null);
-        await loadData();
-    };
-
-    const renderPage = () => {
-        if (currentPage === "disponibilidad") {
-            return (
-                <Disponibilidad
-                    disponibilidades={data.disponibilidades}
-                    sedes={data.sedes}
-                    loading={loading}
-                    error={error}
-                    onCrear={handleCrearDisponibilidad}
-                    onEditar={handleEditarDisponibilidad}
-                    onEliminar={handleEliminarDisponibilidad}
-                />
-            );
-        }
-
-        if (currentPage === "servicios") {
-            return (
-                <Servicios
-                    servicios={serviciosMedico}
-                    serviciosDisponibles={serviciosDisponibles}
-                    loading={loading}
-                    error={error}
-                    onAgregarServicio={handleAgregarServicio}
-                />
-            );
-        }
-
-        return (
-            <MisTurnos
-                turnos={turnosMedico}
-                loading={loading}
-                error={error}
-                onActualizarTurno={handleActualizarTurno}
-                onProponerCambio={handleProponerCambio}
-                onAceptarCambio={handleAceptarCambio}
-                onRechazarCambio={handleRechazarCambio}
-            />
-        );
+    const handleDataChange = () => {
+        loadData();
     };
 
     return (
         <div className="medico-layout">
-            <MedicoSidebar currentPage={currentPage} onNavigate={onNavigate} user={user} onLogout={onLogout} />
-            <main className="medico-layout__main">{renderPage()}</main>
+            <MedicoSidebar activePage={activePage} onNavigate={setActivePage} user={user} onLogout={onLogout} />
+            <main className="medico-layout__main">
+                {activePage === "turnos" && (
+                    <MisTurnos
+                        turnos={turnos}
+                        loading={loading}
+                        error={error}
+                        medico={medicoActual}
+                        onTurnoModificado={handleDataChange}
+                    />
+                )}
+                {activePage === "disponibilidad" && (
+                    <Disponibilidad
+                        disponibilidades={disponibilidades}
+                        sedes={sedes}
+                        loading={loading}
+                        error={error}
+                        medico={medicoActual}
+                        onDisponibilidadModificada={handleDataChange}
+                    />
+                )}
+                {activePage === "servicios" && (
+                    <Servicios
+                        servicios={servicios}
+                        loading={loading}
+                        error={error}
+                        medico={medicoActual}
+                        onServicioModificado={handleDataChange}
+                    />
+                )}
+            </main>
         </div>
     );
 };

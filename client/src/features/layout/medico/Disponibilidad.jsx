@@ -2,6 +2,7 @@ import { useState } from "react";
 import Modal from "../../../components/modals/Modal";
 import { IconClock, IconEdit, IconMapPin, IconPlus, IconTrash } from "../../../components/icons/IconsMedico";
 import { EmptyState } from "../../../components/utils/Utils";
+import "./Disponibilidad.css";
 
 const DIAS_SEMANA = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];
 

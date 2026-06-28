@@ -1,3 +1,5 @@
+import "./Utils.css";
+
 export const BadgeEstado = ({ estado }) => {
     const ESTADO_CONFIG = {
         disponible: { label: "Disponible", className: "disponible" },

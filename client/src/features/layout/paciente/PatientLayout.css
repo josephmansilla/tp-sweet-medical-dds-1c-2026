@@ -1,139 +1,22 @@
-/* ── Layout ──────────────────────────────────────────────────────────────── */
+/* ── Layout base ─────────────────────────────────────────────────────────── */
 .patient-layout {
-    min-height: 100vh;
     display: grid;
-    grid-template-columns: 280px 1fr;
-    background: #f5f7fb;
+    grid-template-columns: 260px 1fr;
+    min-height: calc(100vh - 72px);
+    background: #f8fafc;
 }
 
 .patient-layout__main {
-    padding: 34px;
-    overflow: auto;
-}
-
-/* ── Sidebar ─────────────────────────────────────────────────────────────── */
-.patient-sidebar {
+    padding: 36px 48px;
+    max-width: 1200px;
+    width: 100%;
+    margin: 0 auto;
     display: flex;
     flex-direction: column;
-    padding: 28px 20px;
-    background: white;
-    border-right: 1px solid #e6eaf0;
-    gap: 8px;
+    gap: 32px;
 }
 
-.patient-sidebar__brand {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 0 8px 20px;
-    border-bottom: 1px solid #f0f2f5;
-}
-
-.patient-sidebar__logo {
-    width: 40px;
-    height: 40px;
-    display: grid;
-    place-items: center;
-    border-radius: 12px;
-    background: linear-gradient(135deg, var(--primary-green), var(--secondary-green));
-    color: white;
-    font-size: 14px;
-    font-weight: 800;
-    flex-shrink: 0;
-}
-
-.patient-sidebar__brand span {
-    font-weight: 700;
-    font-size: 15px;
-    color: #1f2937;
-}
-
-.patient-sidebar__user {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 16px 8px;
-    margin-bottom: 8px;
-}
-
-.patient-sidebar__avatar {
-    width: 42px;
-    height: 42px;
-    display: grid;
-    place-items: center;
-    border-radius: 50%;
-    background: linear-gradient(135deg, rgba(30, 126, 52, 0.12), rgba(30, 126, 52, 0.22));
-    color: var(--primary-green);
-    font-weight: 800;
-    font-size: 17px;
-    flex-shrink: 0;
-}
-
-.patient-sidebar__user-name {
-    font-weight: 700;
-    font-size: 14px;
-    color: #1f2937;
-    margin: 0;
-}
-
-.patient-sidebar__user-role {
-    font-size: 12px;
-    color: #9ca3af;
-    margin: 2px 0 0;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    font-weight: 600;
-}
-
-.patient-sidebar__nav {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    flex: 1;
-}
-
-.patient-sidebar__nav-item {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 11px 14px;
-    border-radius: 12px;
-    color: #6b7280;
-    font-size: 14px;
-    font-weight: 600;
-    text-align: left;
-    transition: background 0.15s, color 0.15s;
-}
-
-.patient-sidebar__nav-item:hover {
-    background: #f5f7fb;
-    color: #1f2937;
-}
-
-.patient-sidebar__nav-item--active {
-    background: rgba(30, 126, 52, 0.09);
-    color: var(--primary-green);
-}
-
-.patient-sidebar__logout {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 11px 14px;
-    border-radius: 12px;
-    color: #9ca3af;
-    font-size: 14px;
-    font-weight: 600;
-    margin-top: 8px;
-    transition: background 0.15s, color 0.15s;
-}
-
-.patient-sidebar__logout:hover {
-    background: #fef2f2;
-    color: #dc2626;
-}
-
-/* ── Section wrapper ──────────────────────────────────────────────────────── */
+/* ── Common section wrapper ──────────────────────────────────────────────── */
 .patient-section {
     display: flex;
     flex-direction: column;
@@ -144,536 +27,62 @@
     display: flex;
     align-items: flex-end;
     justify-content: space-between;
+    gap: 16px;
+    border-bottom: 1px solid #e6eaf0;
+    padding-bottom: 20px;
 }
 
 .patient-section__header h2 {
     margin: 0;
-    font-size: 28px;
+    font-size: 26px;
+    font-weight: 800;
     color: #1f2937;
     letter-spacing: -0.03em;
+    line-height: 1.1;
 }
 
 .eyebrow {
-    margin: 0 0 4px;
-    color: var(--primary-green);
-    text-transform: uppercase;
-    font-size: 11px;
-    letter-spacing: 0.12em;
-    font-weight: 700;
-}
-
-/* ── Badges ──────────────────────────────────────────────────────────────── */
-.badge {
-    display: inline-flex;
-    align-items: center;
-    padding: 4px 10px;
-    border-radius: 20px;
-    font-size: 12px;
-    font-weight: 700;
-    white-space: nowrap;
-}
-
-.badge--confirmado {
-    background: rgba(30, 126, 52, 0.1);
-    color: var(--primary-green);
-}
-
-.badge--realizado {
-    background: #f0f2f5;
-    color: #6b7280;
-}
-
-.badge--cancelado {
-    background: #fef2f2;
-    color: #dc2626;
-}
-
-/* ── Turno card ──────────────────────────────────────────────────────────── */
-.turnos-group__title {
     font-size: 13px;
     text-transform: uppercase;
     letter-spacing: 0.1em;
-    color: #9ca3af;
+    color: var(--primary-green);
     font-weight: 700;
-    margin: 0 0 12px;
+    margin: 0 0 6px;
+}
+
+/* ── Mis turnos ──────────────────────────────────────────────────────────── */
+.turnos-group__title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #1f2937;
+    margin: 0 0 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
 }
 
 .turnos-list {
     display: flex;
     flex-direction: column;
-    gap: 12px;
-}
-
-.turno-card {
-    padding: 20px;
-    border: 1px solid #e6eaf0;
-    border-radius: 20px;
-    background: white;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
-}
-
-.turno-card--proximos {
-    border-color: rgba(30, 126, 52, 0.2);
-}
-
-.turno-card__header {
-    display: flex;
-    align-items: center;
     gap: 14px;
 }
 
-.turno-card__avatar {
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, rgba(30, 126, 52, 0.1), rgba(30, 126, 52, 0.2));
-    color: var(--primary-green);
-    display: grid;
-    place-items: center;
-    font-weight: 800;
-    font-size: 18px;
-    flex-shrink: 0;
-}
-
-.turno-card__info {
-    flex: 1;
-}
-
-.turno-card__medico {
-    font-weight: 700;
-    font-size: 15px;
-    color: #1f2937;
-    margin: 0;
-}
-
-.turno-card__especialidad {
-    font-size: 13px;
-    color: #6b7280;
-    margin: 2px 0 0;
-}
-
-.turno-card__meta {
-    display: flex;
-    gap: 18px;
-    flex-wrap: wrap;
-}
-
-.turno-card__meta span {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 13px;
-    color: #6b7280;
-}
-
-.turno-card__meta svg {
-    color: #9ca3af;
-    flex-shrink: 0;
-}
-
-.turno-card__actions {
-    display: flex;
-    gap: 8px;
-    padding-top: 4px;
-    border-top: 1px solid #f0f2f5;
-}
-
-.btn-ghost {
-    padding: 8px 16px;
-    border-radius: 10px;
-    font-size: 13px;
-    font-weight: 600;
-    color: #6b7280;
-    background: #f5f7fb;
-    transition: background 0.15s, color 0.15s;
-}
-
-.btn-ghost:hover {
-    background: #e9edf5;
-    color: #1f2937;
-}
-
-.btn-ghost--danger {
-    color: #dc2626;
-    background: #fef2f2;
-}
-
-.btn-ghost--danger:hover {
-    background: #fee2e2;
-}
-
-/* ── Search bar ──────────────────────────────────────────────────────────── */
-.search-bar {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 0 16px;
-    height: 52px;
-    border: 1px solid #e6eaf0;
-    border-radius: 16px;
-    background: white;
-    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
-    transition: border-color 0.2s, box-shadow 0.2s;
-}
-
-.search-bar:focus-within {
-    border-color: rgba(30, 126, 52, 0.45);
-    box-shadow: 0 0 0 4px rgba(30, 126, 52, 0.08);
-}
-
-.search-bar svg {
-    color: #9ca3af;
-    flex-shrink: 0;
-}
-
-.search-bar input {
-    flex: 1;
-    border: none;
-    outline: none;
-    font-size: 15px;
-    color: #1f2937;
-    background: transparent;
-}
-
-.search-bar input::placeholder {
-    color: #c0c8d4;
-}
-
-/* ── Disponibilidad grid ─────────────────────────────────────────────────── */
-.disponibilidad-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    gap: 16px;
-}
-
-.disponibilidad-card {
-    padding: 20px;
-    border: 1px solid #e6eaf0;
-    border-radius: 20px;
-    background: white;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
-    transition: box-shadow 0.2s, transform 0.2s;
-}
-
-.disponibilidad-card:hover {
-    box-shadow: 0 10px 32px rgba(15, 23, 42, 0.1);
-    transform: translateY(-2px);
-}
-
-.disponibilidad-card__top {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
-.disponibilidad-card .primary-button {
-    width: 100%;
-    justify-content: center;
-    margin-top: 4px;
-}
-
-/* ── Success banner ──────────────────────────────────────────────────────── */
-.success-banner {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 16px 20px;
-    border-radius: 16px;
-    background: rgba(30, 126, 52, 0.08);
-    border: 1px solid rgba(30, 126, 52, 0.2);
-    color: #1f2937;
-    font-size: 14px;
-    flex-wrap: wrap;
-}
-
-.success-banner strong {
-    color: var(--primary-green);
-    font-size: 15px;
-}
-
-.success-banner button {
-    margin-left: auto;
-    color: #9ca3af;
-    font-size: 16px;
-    line-height: 1;
-}
-
-.success-banner button:hover {
-    color: #6b7280;
-}
-
-/* ── Directorio tabs ─────────────────────────────────────────────────────── */
-.dir-tabs {
-    display: flex;
-    gap: 8px;
-    border-bottom: 1px solid #e6eaf0;
-    padding-bottom: 0;
-}
-
-.dir-tab {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 10px 18px;
-    border-radius: 12px 12px 0 0;
-    font-size: 14px;
-    font-weight: 600;
-    color: #6b7280;
-    border-bottom: 2px solid transparent;
-    margin-bottom: -1px;
-    transition: color 0.15s, border-color 0.15s;
-}
-
-.dir-tab:hover {
-    color: #1f2937;
-}
-
-.dir-tab--active {
-    color: var(--primary-green);
-    border-bottom-color: var(--primary-green);
-    background: rgba(30, 126, 52, 0.05);
-}
-
-/* ── Directorio grid ─────────────────────────────────────────────────────── */
-.dir-grid {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-
-.dir-card {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    padding: 18px 20px;
-    border: 1px solid #e6eaf0;
-    border-radius: 18px;
-    background: white;
-    box-shadow: 0 2px 12px rgba(15, 23, 42, 0.04);
-    transition: box-shadow 0.2s;
-}
-
-.dir-card:hover {
-    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
-}
-
-.dir-card__avatar {
-    width: 46px;
-    height: 46px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, rgba(30, 126, 52, 0.1), rgba(30, 126, 52, 0.2));
-    color: var(--primary-green);
-    display: grid;
-    place-items: center;
-    font-weight: 800;
-    font-size: 19px;
-    flex-shrink: 0;
-}
-
-.dir-card__avatar--building,
-.dir-card__avatar--service {
-    border-radius: 14px;
-    background: linear-gradient(135deg, #eef6ff, #dbeafe);
-    color: #3b82f6;
-}
-
-.dir-card__avatar--service {
-    background: linear-gradient(135deg, rgba(30, 126, 52, 0.08), rgba(30, 126, 52, 0.15));
-    color: var(--primary-green);
-}
-
-.dir-card__body {
-    flex: 1;
-    min-width: 0;
-}
-
-.dir-card__name {
-    font-weight: 700;
-    font-size: 15px;
-    color: #1f2937;
-    margin: 0;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.dir-card__sub {
-    font-size: 13px;
-    color: #6b7280;
-    margin: 2px 0 0;
-}
-
-.dir-card__meta {
-    font-size: 12px;
-    color: #9ca3af;
-    margin: 4px 0 0;
-}
-
-.dir-card__rating {
-    font-size: 13px;
-    font-weight: 700;
-    color: #f59e0b;
-    white-space: nowrap;
-}
-
-.dir-card__cta {
-    width: 34px;
-    height: 34px;
-    display: grid;
-    place-items: center;
-    border-radius: 10px;
-    background: #f5f7fb;
-    color: #9ca3af;
-    flex-shrink: 0;
-    transition: background 0.15s, color 0.15s;
-}
-
-.dir-card__cta:hover {
-    background: rgba(30, 126, 52, 0.1);
-    color: var(--primary-green);
-}
-
-/* ── Loading / error states ──────────────────────────────────────────────── */
-.patient-state {
-    min-height: 160px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 14px;
-    color: #9ca3af;
-    font-size: 14px;
-}
-
-.patient-state__loader {
-    width: 28px;
-    height: 28px;
-    border: 3px solid #e6eaf0;
-    border-top-color: var(--primary-green);
-    border-radius: 50%;
-    animation: patient-spin 0.7s linear infinite;
-}
-
-@keyframes patient-spin {
-    to { transform: rotate(360deg); }
-}
-
-.patient-state--error {
-    color: #dc2626;
-    gap: 10px;
-}
-
-/* ── Empty state ─────────────────────────────────────────────────────────── */
-.empty-state {
-    min-height: 220px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    color: #9ca3af;
-    text-align: center;
-    border: 1px dashed #e6eaf0;
-    border-radius: 20px;
-    background: white;
-}
-
-.empty-state svg {
-    color: #d1d5db;
-    width: 36px;
-    height: 36px;
-}
-
-.empty-state p {
-    font-size: 15px;
-    font-weight: 600;
-    color: #6b7280;
-    margin: 0;
-}
-
-.empty-state span {
-    font-size: 13px;
-}
-
-/* ── primary-button (reuse) ──────────────────────────────────────────────── */
+/* ── Buttons ─────────────────────────────────────────────────────────────── */
 .patient-layout .primary-button {
-    display: flex;
-    align-items: center;
-    min-height: 44px;
+    height: 44px;
     padding: 0 20px;
-    border-radius: 12px;
-    background: var(--primary-green);
-    color: white;
-    font-weight: 700;
+    border-radius: 14px;
     font-size: 14px;
-    box-shadow: 0 8px 20px rgba(30, 126, 52, 0.2);
-    transition: background 0.15s;
+    font-weight: 600;
 }
 
-.patient-layout .primary-button:hover {
-    background: #166229;
-}
-
-/* ── Responsive ──────────────────────────────────────────────────────────── */
 @media (max-width: 980px) {
     .patient-layout {
         grid-template-columns: 1fr;
     }
 
-    .patient-sidebar {
-        flex-direction: row;
-        align-items: center;
-        padding: 14px 20px;
-        border-right: none;
-        border-bottom: 1px solid #e6eaf0;
-        flex-wrap: wrap;
-        gap: 4px;
-    }
-
-    .patient-sidebar__brand {
-        padding: 0;
-        border-bottom: none;
-        margin-right: auto;
-    }
-
-    .patient-sidebar__user {
-        display: none;
-    }
-
-    .patient-sidebar__nav {
-        flex-direction: row;
-        flex: unset;
-    }
-
-    .patient-sidebar__nav-item span {
-        display: none;
-    }
-
     .patient-layout__main {
-        padding: 22px;
+        padding: 24px 20px;
+        gap: 24px;
     }
-
-    .disponibilidad-grid {
-        grid-template-columns: 1fr;
-    }
-}
-
-.modal-info {
-    font-size: 14px;
-    color: #374151;
-    line-height: 1.6;
-    margin: 0 0 8px;
-}
-
-.modal-hint {
-    font-size: 13px;
-    color: #6b7280;
-    line-height: 1.5;
-    margin: 4px 0 8px;
 }

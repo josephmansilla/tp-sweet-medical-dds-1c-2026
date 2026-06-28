@@ -1,5 +1,6 @@
 import { IconCheck, IconClock, IconEdit, IconMapPin, IconUser, IconX } from "../icons/IconsMedico";
 import { BadgeEstado, formatFechaHora } from "../utils/MedicoUtils";
+import "./TurnoCardMedico.css";
 
 const TurnoCardMedico = ({ turno, acciones = false, onVerPaciente, onConfirmar, onMarcarRealizado, onCancelar, onEditar }) => (
     <div className={`turno-card${acciones ? " turno-card--activo" : ""}`}>

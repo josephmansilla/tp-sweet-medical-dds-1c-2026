@@ -1,4 +1,5 @@
 import { IconCalendar, IconClock, IconLogout, IconStethoscope } from "../../icons/IconsMedico";
+import "./MedicoSidebar.css";
 
 const NAV_ITEMS = [
     { key: "turnos", label: "Mis turnos", icon: <IconCalendar /> },

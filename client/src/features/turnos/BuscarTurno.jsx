@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { IconClock, IconMapPin, IconSearch } from "../../components/icons/IconsPaciente";
 import { EmptyState } from "../../components/utils/Utils";
+import "./BuscarTurno.css";
 
 const BuscarTurno = ({ turnos = [], paciente, loading, error, onReservar }) => {
     const [query, setQuery] = useState("");

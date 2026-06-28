@@ -1,139 +1,22 @@
-/* ── Layout ──────────────────────────────────────────────────────────────── */
+/* ── Layout base ─────────────────────────────────────────────────────────── */
 .medico-layout {
-    min-height: 100vh;
     display: grid;
-    grid-template-columns: 280px 1fr;
-    background: #f5f7fb;
+    grid-template-columns: 260px 1fr;
+    min-height: calc(100vh - 72px);
+    background: #f8fafc;
 }
 
 .medico-layout__main {
-    padding: 34px;
-    overflow: auto;
-}
-
-/* ── Sidebar ─────────────────────────────────────────────────────────────── */
-.medico-sidebar {
+    padding: 36px 48px;
+    max-width: 1200px;
+    width: 100%;
+    margin: 0 auto;
     display: flex;
     flex-direction: column;
-    padding: 28px 20px;
-    background: white;
-    border-right: 1px solid #e6eaf0;
-    gap: 8px;
+    gap: 32px;
 }
 
-.medico-sidebar__brand {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 0 8px 20px;
-    border-bottom: 1px solid #f0f2f5;
-}
-
-.medico-sidebar__logo {
-    width: 40px;
-    height: 40px;
-    display: grid;
-    place-items: center;
-    border-radius: 12px;
-    background: linear-gradient(135deg, var(--primary-green), var(--secondary-green));
-    color: white;
-    font-size: 14px;
-    font-weight: 800;
-    flex-shrink: 0;
-}
-
-.medico-sidebar__brand span {
-    font-weight: 700;
-    font-size: 15px;
-    color: #1f2937;
-}
-
-.medico-sidebar__user {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 16px 8px;
-    margin-bottom: 8px;
-}
-
-.medico-sidebar__avatar {
-    width: 42px;
-    height: 42px;
-    display: grid;
-    place-items: center;
-    border-radius: 50%;
-    background: linear-gradient(135deg, rgba(30, 126, 52, 0.12), rgba(30, 126, 52, 0.22));
-    color: var(--primary-green);
-    font-weight: 800;
-    font-size: 17px;
-    flex-shrink: 0;
-}
-
-.medico-sidebar__user-name {
-    font-weight: 700;
-    font-size: 14px;
-    color: #1f2937;
-    margin: 0;
-}
-
-.medico-sidebar__user-role {
-    font-size: 12px;
-    color: #9ca3af;
-    margin: 2px 0 0;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    font-weight: 600;
-}
-
-.medico-sidebar__nav {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    flex: 1;
-}
-
-.medico-sidebar__nav-item {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 11px 14px;
-    border-radius: 12px;
-    color: #6b7280;
-    font-size: 14px;
-    font-weight: 600;
-    text-align: left;
-    transition: background 0.15s, color 0.15s;
-}
-
-.medico-sidebar__nav-item:hover {
-    background: #f5f7fb;
-    color: #1f2937;
-}
-
-.medico-sidebar__nav-item--active {
-    background: rgba(30, 126, 52, 0.09);
-    color: var(--primary-green);
-}
-
-.medico-sidebar__logout {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 11px 14px;
-    border-radius: 12px;
-    color: #9ca3af;
-    font-size: 14px;
-    font-weight: 600;
-    margin-top: 8px;
-    transition: background 0.15s, color 0.15s;
-}
-
-.medico-sidebar__logout:hover {
-    background: #fef2f2;
-    color: #dc2626;
-}
-
-/* ── Section wrapper ──────────────────────────────────────────────────────── */
+/* ── Common section wrapper ──────────────────────────────────────────────── */
 .medico-section {
     display: flex;
     flex-direction: column;
@@ -144,146 +27,50 @@
     display: flex;
     align-items: flex-end;
     justify-content: space-between;
+    gap: 16px;
+    border-bottom: 1px solid #e6eaf0;
+    padding-bottom: 20px;
 }
 
 .medico-section__header h2 {
     margin: 0;
-    font-size: 28px;
+    font-size: 26px;
+    font-weight: 800;
     color: #1f2937;
     letter-spacing: -0.03em;
+    line-height: 1.1;
 }
 
 .eyebrow {
-    margin: 0 0 4px;
-    color: var(--primary-green);
-    text-transform: uppercase;
-    font-size: 11px;
-    letter-spacing: 0.12em;
-    font-weight: 700;
-}
-
-/* ── Badges ──────────────────────────────────────────────────────────────── */
-.badge {
-    display: inline-flex;
-    align-items: center;
-    padding: 4px 10px;
-    border-radius: 20px;
-    font-size: 12px;
-    font-weight: 700;
-    white-space: nowrap;
-}
-
-.badge--confirmado { background: rgba(30, 126, 52, 0.1); color: var(--primary-green); }
-.badge--disponible { background: #eff6ff; color: #3b82f6; }
-.badge--realizado  { background: #f0f2f5; color: #6b7280; }
-.badge--cancelado  { background: #fef2f2; color: #dc2626; }
-
-/* ── Turno card ──────────────────────────────────────────────────────────── */
-.turnos-group {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-}
-
-.turnos-group__title {
     font-size: 13px;
     text-transform: uppercase;
     letter-spacing: 0.1em;
-    color: #9ca3af;
+    color: var(--primary-green);
     font-weight: 700;
+    margin: 0 0 6px;
+}
+
+/* ── Mis turnos ──────────────────────────────────────────────────────────── */
+.turnos-group {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.turnos-group__title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #1f2937;
     margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
 }
 
 .turnos-list {
     display: flex;
     flex-direction: column;
-    gap: 10px;
-}
-
-.turno-card {
-    padding: 18px 20px;
-    border: 1px solid #e6eaf0;
-    border-radius: 20px;
-    background: white;
-    display: flex;
-    flex-direction: column;
     gap: 12px;
-    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
-}
-
-.turno-card--activo {
-    border-color: rgba(30, 126, 52, 0.18);
-}
-
-.turno-card__header {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-}
-
-.turno-card__avatar {
-    width: 42px;
-    height: 42px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, rgba(30, 126, 52, 0.1), rgba(30, 126, 52, 0.2));
-    color: var(--primary-green);
-    display: grid;
-    place-items: center;
-    font-weight: 800;
-    font-size: 17px;
-    flex-shrink: 0;
-}
-
-.turno-card__info { flex: 1; }
-
-.turno-card__medico {
-    font-weight: 700;
-    font-size: 15px;
-    color: #1f2937;
-    margin: 0;
-}
-
-.turno-card__sin-paciente {
-    color: #9ca3af;
-    font-style: italic;
-    font-weight: 400;
-}
-
-.turno-card__especialidad {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    font-size: 13px;
-    color: #6b7280;
-    margin: 3px 0 0;
-}
-
-.turno-card__meta {
-    display: flex;
-    gap: 18px;
-    flex-wrap: wrap;
-}
-
-.turno-card__meta span {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 13px;
-    color: #6b7280;
-}
-
-.turno-card__actions {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding-top: 6px;
-    border-top: 1px solid #f0f2f5;
-}
-
-.turno-card__actions-right {
-    display: flex;
-    gap: 6px;
-    margin-left: auto;
 }
 
 /* ── Buttons ─────────────────────────────────────────────────────────────── */
@@ -291,337 +78,35 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    min-height: 44px;
+    height: 44px;
     padding: 0 20px;
-    border-radius: 12px;
-    background: var(--primary-green);
-    color: white;
-    font-weight: 700;
+    border-radius: 14px;
     font-size: 14px;
-    box-shadow: 0 8px 20px rgba(30, 126, 52, 0.2);
-    transition: background 0.15s;
+    font-weight: 600;
+    background: linear-gradient(135deg, var(--primary-green), var(--secondary-green));
+    color: white;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(30, 126, 52, 0.2);
+    transition: transform 0.15s, box-shadow 0.15s;
 }
 
-.primary-button:hover { background: #166229; }
+.primary-button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(30, 126, 52, 0.3);
+}
 
 .primary-button--danger {
     background: #dc2626;
-    box-shadow: 0 8px 20px rgba(220, 38, 38, 0.2);
+    box-shadow: 0 4px 14px rgba(220, 38, 38, 0.2);
 }
 
-.primary-button--danger:hover { background: #b91c1c; }
-
-.btn-ghost {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 8px 14px;
-    border-radius: 10px;
-    font-size: 13px;
-    font-weight: 600;
-    color: #6b7280;
-    background: #f5f7fb;
-    transition: background 0.15s, color 0.15s;
+.primary-button--danger:hover {
+    background: #b91c1c;
+    box-shadow: 0 6px 20px rgba(220, 38, 38, 0.3);
 }
 
-.btn-ghost:hover { background: #e9edf5; color: #1f2937; }
-
-.btn-ghost--danger { color: #dc2626; background: #fef2f2; }
-.btn-ghost--danger:hover { background: #fee2e2; }
-
-.btn-ghost--patient { color: #3b82f6; background: #eff6ff; }
-.btn-ghost--patient:hover { background: #dbeafe; }
-
-.btn-icon {
-    width: 34px;
-    height: 34px;
-    display: grid;
-    place-items: center;
-    border-radius: 10px;
-    background: #f5f7fb;
-    color: #6b7280;
-    transition: background 0.15s, color 0.15s;
-    flex-shrink: 0;
-}
-
-.btn-icon:hover { background: #e9edf5; color: #1f2937; }
-.btn-icon--danger:hover { background: #fef2f2; color: #dc2626; }
-.btn-icon--success:hover { background: rgba(30, 126, 52, 0.1); color: var(--primary-green); }
-
-/* ── Disponibilidad ──────────────────────────────────────────────────────── */
-.disponibilidad-tabla {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-}
-
-.disponibilidad-dia__nombre {
-    font-size: 13px;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    color: #9ca3af;
-    font-weight: 700;
-    margin: 0 0 10px;
-}
-
-.disponibilidad-dia__franjas {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-
-.franja-card {
-    display: flex;
-    align-items: center;
-    gap: 20px;
-    padding: 14px 18px;
-    border: 1px solid #e6eaf0;
-    border-radius: 16px;
-    background: white;
-    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
-}
-
-.franja-card__horario,
-.franja-card__sede {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    font-size: 14px;
-    color: #1f2937;
-    font-weight: 600;
-}
-
-.franja-card__horario svg,
-.franja-card__sede svg { color: #9ca3af; flex-shrink: 0; }
-
-.franja-card__sede { color: #6b7280; font-weight: 400; }
-
-.servicios-grid {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-
-.servicios-grid .franja-card {
-    flex-wrap: wrap;
-}
-
-.franja-card__actions {
-    display: flex;
-    gap: 6px;
-    margin-left: auto;
-}
-
-/* ── Modal ───────────────────────────────────────────────────────────────── */
-.modal-backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(15, 23, 42, 0.45);
-    display: grid;
-    place-items: center;
-    z-index: 100;
-    padding: 24px;
-}
-
-.modal {
-    width: min(100%, 480px);
-    border-radius: 24px;
-    background: white;
-    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.18);
-    overflow: hidden;
-}
-
-.modal__header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 22px 26px 18px;
-    border-bottom: 1px solid #f0f2f5;
-}
-
-.modal__header h3 {
-    margin: 0;
-    font-size: 18px;
-    color: #1f2937;
-    letter-spacing: -0.02em;
-}
-
-.modal__close {
-    width: 32px;
-    height: 32px;
-    display: grid;
-    place-items: center;
-    border-radius: 8px;
-    color: #9ca3af;
-    transition: background 0.15s, color 0.15s;
-}
-
-.modal__close:hover { background: #f5f7fb; color: #1f2937; }
-
-.modal__body { padding: 22px 26px 26px; }
-
-/* ── Modal form ──────────────────────────────────────────────────────────── */
-.modal-form {
-    display: flex;
-    flex-direction: column;
-    gap: 18px;
-}
-
-.modal-form__row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 14px;
-}
-
-.modal-form__actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: 10px;
-    padding-top: 4px;
-}
-
-.form-field {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-
-.form-field span {
-    color: #1f2937;
-    font-size: 14px;
-    font-weight: 600;
-}
-
-.form-field input,
-.form-field select {
-    height: 44px;
-    padding: 0 14px;
-    border: 1px solid #e6eaf0;
-    border-radius: 12px;
-    background: white;
-    color: #1f2937;
-    outline: none;
-    font-size: 14px;
-}
-
-.form-field input:focus,
-.form-field select:focus {
-    border-color: rgba(30, 126, 52, 0.55);
-    box-shadow: 0 0 0 4px rgba(30, 126, 52, 0.1);
-}
-
-.modal-confirm__text {
-    font-size: 15px;
-    color: #374151;
-    line-height: 1.6;
-    margin: 0;
-}
-
-/* ── Modal placeholder paciente ──────────────────────────────────────────── */
-.modal-placeholder {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 12px;
-    padding: 12px 0 4px;
-    text-align: center;
-}
-
-.modal-placeholder__avatar {
-    width: 56px;
-    height: 56px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, rgba(30, 126, 52, 0.1), rgba(30, 126, 52, 0.22));
-    color: var(--primary-green);
-    display: grid;
-    place-items: center;
-    font-weight: 800;
-    font-size: 22px;
-}
-
-.modal-placeholder__name {
-    font-weight: 700;
-    font-size: 17px;
-    color: #1f2937;
-    margin: 0;
-}
-
-.modal-placeholder span {
-    font-size: 13px;
-    color: #9ca3af;
-    margin-bottom: 8px;
-}
-
-/* ── Empty state ─────────────────────────────────────────────────────────── */
-.empty-state {
-    min-height: 200px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    color: #9ca3af;
-    text-align: center;
-    border: 1px dashed #e6eaf0;
-    border-radius: 20px;
-    background: white;
-}
-
-.empty-state svg { color: #d1d5db; width: 34px; height: 34px; }
-.empty-state p { font-size: 15px; font-weight: 600; color: #6b7280; margin: 0; }
-.empty-state span { font-size: 13px; }
-
-/* ── Responsive ──────────────────────────────────────────────────────────── */
 @media (max-width: 980px) {
-    .medico-layout {
-        grid-template-columns: 1fr;
-    }
-
-    .medico-sidebar {
-        flex-direction: row;
-        align-items: center;
-        padding: 14px 20px;
-        border-right: none;
-        border-bottom: 1px solid #e6eaf0;
-        flex-wrap: wrap;
-        gap: 4px;
-    }
-
-    .medico-sidebar__brand {
-        padding: 0;
-        border-bottom: none;
-        margin-right: auto;
-    }
-
-    .medico-sidebar__user { display: none; }
-
-    .medico-sidebar__nav { flex-direction: row; flex: unset; }
-    .medico-sidebar__nav-item span { display: none; }
-
-    .medico-layout__main { padding: 22px; }
-
-    .modal-form__row { grid-template-columns: 1fr; }
-}
-
-.btn-icon--confirm {
-    color: #2563eb;
-    border-color: #2563eb;
-}
-
-.btn-icon--confirm:hover {
-    background-color: #eff6ff;
-}
-
-.modal-info {
-    font-size: 14px;
-    color: #374151;
-    line-height: 1.6;
-    margin: 0 0 8px;
-}
-
-.modal-hint {
-    font-size: 13px;
-    color: #6b7280;
-    line-height: 1.5;
-    margin: 4px 0 8px;
+    .medico-layout { grid-template-columns: 1fr; }
+    .medico-layout__main { padding: 24px 20px; gap: 24px; }
 }

@@ -31,16 +31,28 @@ const BuscarTurno = ({ turnos = [], paciente, loading, error, onReservar }) => {
         setSearching(true);
         setSearchError("");
         try {
+            const medicoTrim = medico.trim();
+            // El backend solo acepta un ObjectId en el filtro `medico`.
+            // Si se escribió un nombre, lo filtramos del lado del cliente.
+            const medicoEsId = /^[0-9a-fA-F]{24}$/.test(medicoTrim);
+
             const params = {};
             if (especialidad.trim()) params.especialidad = especialidad.trim();
             if (sede.trim()) params.sede = sede.trim();
-            if (medico.trim()) params.medico = medico.trim();
+            if (medicoTrim && medicoEsId) params.medico = medicoTrim;
             if (fechaDesde) params.fecha_desde = fechaDesde;
             if (fechaHasta) params.fecha_hasta = fechaHasta;
 
             const res = await apiClient.get("/turnos/disponibles", { params });
             const data = Array.isArray(res?.data) ? res.data : (Array.isArray(res) ? res : []);
-            setLocalTurnos(data.map(normalizeTurno));
+            let resultados = data.map(normalizeTurno);
+
+            if (medicoTrim && !medicoEsId) {
+                const termino = medicoTrim.toLowerCase();
+                resultados = resultados.filter((t) => t.medico.toLowerCase().includes(termino));
+            }
+
+            setLocalTurnos(resultados);
         } catch (err) {
             console.error("Error buscando turnos:", err);
             setSearchError(err.message || "Error al realizar la búsqueda avanzada.");

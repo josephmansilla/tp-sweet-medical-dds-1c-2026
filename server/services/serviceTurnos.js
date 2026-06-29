@@ -184,13 +184,13 @@ export class TurnoService {
         return;
       }
 
-      // --- Resolucion del cambio de fecha -> avisar a quien propuso ---
+      // --- Resolucion del cambio de fecha -> una sola notificacion a quien propuso ---
       if (tipo === "ACEPTAR_CAMBIO_FECHA" || tipo === "RECHAZAR_CAMBIO_FECHA") {
         const usuarioId = propuestoPorAntes === "MEDICO" ? await usuarioDelMedico() : await usuarioDelPaciente();
         if (usuarioId) {
           const mensaje = tipo === "ACEPTAR_CAMBIO_FECHA"
-            ? `Aceptaron tu propuesta de cambio de fecha. El turno quedo para el ${this.formatearFecha(turnoGuardado.fechaHora)}.`
-            : `Rechazaron tu propuesta de cambio de fecha. El turno sigue para el ${this.formatearFecha(turnoGuardado.fechaHora)}.`;
+            ? `Tu cambio de horario fue aceptado. Turno confirmado para el ${this.formatearFecha(turnoGuardado.fechaHora)}.`
+            : `Tu cambio de horario fue rechazado. Turno cancelado.`;
           await this.notificacionService.crear({ usuarioId, mensaje });
         }
         return;

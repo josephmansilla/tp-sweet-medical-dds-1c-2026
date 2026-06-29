@@ -202,11 +202,11 @@ export class Turno {
     }
 
     if (resolucion === "RECHAZADO") {
-      const motivoRechazado = "Una parte no está de acuerdo con el cambio";
+      const motivoRechazado = "Se rechazó el cambio de fecha, el turno se cancela";
       this.historial.push(new ModificacionTurno(
           this.id,
           this.paciente?.id ?? null,
-          EstadoTurnoEnum.CONFIRMADO.nombre,
+          EstadoTurnoEnum.CANCELADO.nombre,
           this.estado,
           new Date(Date.now()),
           motivoRechazado,
@@ -214,8 +214,8 @@ export class Turno {
       ));
       this.fechaHoraPropuesta = null;
       this.propuestoPor = null;
-      this.estado = EstadoTurnoEnum.CONFIRMADO.nombre;
-      logger.info('Cambio de fecha rechazado para turno %s, fecha restaurada', this.id);
+      this.estado = EstadoTurnoEnum.CANCELADO.nombre;
+      logger.info('Cambio de fecha rechazado para turno %s, turno cancelado', this.id);
     }
   }
 

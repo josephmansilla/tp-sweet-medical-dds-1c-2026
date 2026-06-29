@@ -1,15 +1,11 @@
-# testing con claude/ia
+# Buscador de turnos (arreglar los filtros)
 
-### implementar periocidad y agendadeturnos --> revisar
-### manejar correctamente notificaciones por endpoints
-### agregar más tests
-### hacer query params para las notificaciones de usuario/pacientes/medicos
-### Hacer las paginaciones de buscar notificaciones en pacientes y medicos y en el historial del paciente.
+# Planes/Coberturas no participan 
 
-### cuando se haga la persistencia los comandos basicos para crear borrar habrá que hacerlos, pero será simple
+# Implementar ordenamientos/Filtrados
 
-###### FIJARSE QUE ESTEN BIEN LOS CODIGOS DE ESTADO
-###### revisar formato de fechas con controllers, services y endpoints (isodate)
+# UX (casi todo)
 
-
-endpoint y controller... para crear entidades basicas
+## - menos importantes -
+- interaccion que arranque desde una pag q no sea el login
+- agregar boton desede admin p/ generar turnos

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { apiClient } from "../../../api/apiClient";
+import { actualizarTurno, proponerCambioFecha, aceptarCambioFecha, rechazarCambioFecha } from "../../../api/apiResources";
 import PacienteSidebar from "../../../components/sidebars/paciente/PacienteSidebar";
 import NotificacionesBell from "../../../components/notificaciones/NotificacionesBell";
 import BuscarTurno from "../../turnos/BuscarTurno";
@@ -90,6 +91,26 @@ const PatientLayout = ({ user, onLogout }) => {
         loadData();
     };
 
+    const handleCancelar = async (turno) => {
+        await actualizarTurno(turno.id, { estado: "CANCELADO", id_paciente: getEntityId(pacienteActual) });
+        loadData();
+    };
+
+    const handleProponerCambio = async (turno, nuevaFecha) => {
+        await proponerCambioFecha(turno.id, nuevaFecha, null, getEntityId(pacienteActual));
+        loadData();
+    };
+
+    const handleAceptarCambio = async (turno) => {
+        await aceptarCambioFecha(turno.id, null, getEntityId(pacienteActual));
+        loadData();
+    };
+
+    const handleRechazarCambio = async (turno) => {
+        await rechazarCambioFecha(turno.id, null, getEntityId(pacienteActual));
+        loadData();
+    };
+
     return (
         <div className="patient-layout">
             <NotificacionesBell user={user} />
@@ -101,6 +122,10 @@ const PatientLayout = ({ user, onLogout }) => {
                         loading={loading}
                         error={error}
                         paciente={pacienteActual}
+                        onCancelar={handleCancelar}
+                        onProponerCambio={handleProponerCambio}
+                        onAceptarCambio={handleAceptarCambio}
+                        onRechazarCambio={handleRechazarCambio}
                         onTurnoModificado={handleTurnoModificado}
                     />
                 )}

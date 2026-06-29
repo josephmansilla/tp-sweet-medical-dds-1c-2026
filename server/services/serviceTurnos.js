@@ -115,6 +115,7 @@ export class TurnoService {
     const turno = await this.obtenerPorId(datosTurno.id_turno);
     const estadoAntes = turno.estado;
     const pacienteAntes = turno.paciente;
+    const propuestoPorAntes = turno.propuestoPor;
     let paciente = null;
     let medico = null;
 
@@ -155,19 +156,49 @@ export class TurnoService {
       estadoAntes,
       pacienteAntes,
       pacienteCargado: paciente,
+      propuestoPorAntes,
     });
 
     return turnoGuardado;
   }
 
-  async notificarCambioDeTurno({ datosTurno, turnoGuardado, estadoAntes, pacienteAntes, pacienteCargado }) {
+  async notificarCambioDeTurno({ datosTurno, turnoGuardado, estadoAntes, pacienteAntes, pacienteCargado, propuestoPorAntes }) {
     try {
       const estadoNuevo = turnoGuardado?.estado;
       const E = EstadoTurnoEnum;
+      const tipo = datosTurno.tipoModificacionEnum;
 
-      // Reserva: el paciente reservo un turno disponible -> avisar al medico
+      const usuarioDelMedico = () => this.obtenerUsuarioIdDeMedico(turnoGuardado.id_medico);
+      const usuarioDelPaciente = () => this.obtenerUsuarioIdDePaciente(pacienteAntes ?? pacienteCargado);
+
+      // --- Propuesta de cambio de fecha -> avisar a la contraparte que debe confirmar ---
+      if (tipo === "PROPONER_CAMBIO_FECHA") {
+        const proponeElMedico = Boolean(datosTurno.id_medico);
+        const usuarioId = proponeElMedico ? await usuarioDelPaciente() : await usuarioDelMedico();
+        if (usuarioId) {
+          await this.notificacionService.crear({
+            usuarioId,
+            mensaje: `Te propusieron cambiar el turno para el ${this.formatearFecha(turnoGuardado.fechaHoraPropuesta)}.`,
+          });
+        }
+        return;
+      }
+
+      // --- Resolucion del cambio de fecha -> avisar a quien propuso ---
+      if (tipo === "ACEPTAR_CAMBIO_FECHA" || tipo === "RECHAZAR_CAMBIO_FECHA") {
+        const usuarioId = propuestoPorAntes === "MEDICO" ? await usuarioDelMedico() : await usuarioDelPaciente();
+        if (usuarioId) {
+          const mensaje = tipo === "ACEPTAR_CAMBIO_FECHA"
+            ? `Aceptaron tu propuesta de cambio de fecha. El turno quedo para el ${this.formatearFecha(turnoGuardado.fechaHora)}.`
+            : `Rechazaron tu propuesta de cambio de fecha. El turno sigue para el ${this.formatearFecha(turnoGuardado.fechaHora)}.`;
+          await this.notificacionService.crear({ usuarioId, mensaje });
+        }
+        return;
+      }
+
+      // --- Reserva: el paciente reservo un turno disponible -> avisar al medico ---
       if (estadoAntes !== E.RESERVADO.nombre && estadoNuevo === E.RESERVADO.nombre) {
-        const usuarioId = await this.obtenerUsuarioIdDeMedico(turnoGuardado.id_medico);
+        const usuarioId = await usuarioDelMedico();
         if (usuarioId) {
           const nombrePaciente = this.nombreActor(pacienteCargado) || "Un paciente";
           await this.notificacionService.crear({
@@ -178,14 +209,9 @@ export class TurnoService {
         return;
       }
 
-      // Confirmacion: el turno paso a CONFIRMADO -> avisar al paciente.
-      // Se excluye el rechazo de cambio de fecha, que tambien deja el turno en CONFIRMADO.
-      if (
-        estadoAntes !== E.CONFIRMADO.nombre &&
-        estadoNuevo === E.CONFIRMADO.nombre &&
-        datosTurno.tipoModificacionEnum !== "RECHAZAR_CAMBIO_FECHA"
-      ) {
-        const usuarioId = await this.obtenerUsuarioIdDePaciente(pacienteAntes ?? pacienteCargado);
+      // --- Confirmacion del medico (RESERVADO -> CONFIRMADO) -> avisar al paciente ---
+      if (estadoAntes !== E.CONFIRMADO.nombre && estadoNuevo === E.CONFIRMADO.nombre) {
+        const usuarioId = await usuarioDelPaciente();
         if (usuarioId) {
           await this.notificacionService.crear({
             usuarioId,
@@ -195,11 +221,11 @@ export class TurnoService {
         return;
       }
 
-      // Cancelacion -> avisar a la contraparte.
+      // --- Cancelacion -> avisar a la contraparte ---
       if (estadoAntes !== E.CANCELADO.nombre && estadoNuevo === E.CANCELADO.nombre) {
         const canceloElPaciente = Boolean(datosTurno.id_paciente) && !datosTurno.id_medico;
         if (canceloElPaciente) {
-          const usuarioId = await this.obtenerUsuarioIdDeMedico(turnoGuardado.id_medico);
+          const usuarioId = await usuarioDelMedico();
           if (usuarioId) {
             await this.notificacionService.crear({
               usuarioId,
@@ -207,7 +233,7 @@ export class TurnoService {
             });
           }
         } else {
-          const usuarioId = await this.obtenerUsuarioIdDePaciente(pacienteAntes ?? pacienteCargado);
+          const usuarioId = await usuarioDelPaciente();
           if (usuarioId) {
             await this.notificacionService.crear({
               usuarioId,

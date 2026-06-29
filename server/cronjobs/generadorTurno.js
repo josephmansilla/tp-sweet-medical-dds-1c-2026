@@ -66,10 +66,12 @@ export class GeneradorTurno {
     }
   }).lean();
 
+  // El hook pre-find popula id_medico, por eso normalizamos el id (puede venir como objeto)
+  const claveTurno = (idMedico, fechaHora) =>
+    `${(idMedico?._id ?? idMedico).toString()}-${new Date(fechaHora).toISOString()}`;
+
   const existentesSet = new Set(
-    turnosExistentes.map(t =>
-      `${t.id_medico.toString()}-${new Date(t.fechaHora).toISOString()}`
-    )
+    turnosExistentes.map(t => claveTurno(t.id_medico, t.fechaHora))
   );
 
   const nuevosTurnos = [];
@@ -105,9 +107,12 @@ export class GeneradorTurno {
 
           cursor.setSeconds(0, 0);
 
-          const key = `${medico._id.toString()}-${cursor.toISOString()}`;
+          const key = claveTurno(medico._id, cursor);
 
           if (existentesSet.has(key)) continue;
+
+          // Tambien lo agregamos para no duplicar dentro de la misma corrida
+          existentesSet.add(key);
 
           nuevosTurnos.push({
             id_medico: medico._id,

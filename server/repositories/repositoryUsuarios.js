@@ -26,6 +26,16 @@ export class UsuarioRepository extends MongoRepository {
     return await this.create(usuario);
   }
 
+  async agregarNotificacion(usuarioId, notificacionId) {
+    logger.trace("UsuarioRepository.agregarNotificacion() llamado para usuario %s", usuarioId);
+    this.validarId(usuarioId);
+    return await this.model.findByIdAndUpdate(
+      usuarioId,
+      { $push: { notificaciones: notificacionId } },
+      { new: true },
+    );
+  }
+
   async eliminar(id) {
     return await this.delete(id);
   }

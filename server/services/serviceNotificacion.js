@@ -1,4 +1,6 @@
 import { NotificacionRepository } from "../repositories/repositoryNotificacion.js";
+import { UsuarioRepository } from "../repositories/repositoryUsuarios.js";
+import { Notificacion } from "../domain/notificaciones/notificacion.js";
 import { BadRequestError, NotFoundError, UnprocessableEntityError } from "../errors/appError.js";
 import { MedicoService } from "./serviceMedicos.js";
 import { PacienteService } from "./servicePacientes.js";
@@ -7,12 +9,23 @@ import logger from "../utils/logger.js";
 export class NotificacionService {
   constructor({
     notificacionRepository = new NotificacionRepository(),
+    usuarioRepository = new UsuarioRepository(),
     medicoService = new MedicoService(),
     pacienteService = new PacienteService(),
   } = {}) {
     this.notificacionRepository = notificacionRepository;
+    this.usuarioRepository = usuarioRepository;
     this.medicoService = medicoService;
     this.pacienteService = pacienteService;
+  }
+
+  async crear({ usuarioId, mensaje } = {}) {
+    this.validarMongoId(usuarioId, "Id de usuario");
+    const notificacion = await Notificacion.from({ mensaje });
+    const guardada = await this.notificacionRepository.guardar(notificacion);
+    await this.usuarioRepository.agregarNotificacion(usuarioId, guardada._id ?? guardada.id);
+    logger.info("Notificacion creada para el usuario %s", usuarioId);
+    return guardada;
   }
 
   async obtenerPorId(id) {

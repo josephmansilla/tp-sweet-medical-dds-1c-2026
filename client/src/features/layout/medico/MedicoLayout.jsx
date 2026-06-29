@@ -3,6 +3,7 @@ import { useParams } from "react-router-dom";
 import { apiClient } from "../../../api/apiClient";
 import { actualizarTurno, aceptarCambioFecha, rechazarCambioFecha, proponerCambioFecha } from "../../../api/apiResources";
 import MedicoSidebar from "../../../components/sidebars/medico/MedicoSidebar";
+import NotificacionesBell from "../../../components/notificaciones/NotificacionesBell";
 import Disponibilidad from "./Disponibilidad";
 import MisTurnos from "./MisTurnos";
 import Servicios from "./Servicios";
@@ -115,6 +116,7 @@ const MedicoLayout = ({ user, onLogout }) => {
 
     return (
         <div className="medico-layout">
+            <NotificacionesBell user={user} />
             <MedicoSidebar activePage={activePage} onNavigate={setActivePage} user={user} onLogout={onLogout} />
             <main className="medico-layout__main">
                 {activePage === "turnos" && (

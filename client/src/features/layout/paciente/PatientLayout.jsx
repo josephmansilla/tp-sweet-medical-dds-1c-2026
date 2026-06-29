@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { apiClient } from "../../../api/apiClient";
 import PacienteSidebar from "../../../components/sidebars/paciente/PacienteSidebar";
+import NotificacionesBell from "../../../components/notificaciones/NotificacionesBell";
 import BuscarTurno from "../../turnos/BuscarTurno";
 import MisTurnos from "../../turnos/MisTurnos";
 import Directorio from "./Directorio";
@@ -91,6 +92,7 @@ const PatientLayout = ({ user, onLogout }) => {
 
     return (
         <div className="patient-layout">
+            <NotificacionesBell user={user} />
             <PacienteSidebar activePage={activePage} onNavigate={setActivePage} user={user} onLogout={onLogout} />
             <main className="patient-layout__main">
                 {activePage === "turnos" && (

@@ -156,6 +156,20 @@ export const asignarUsuarioAMedico = async (medicoId, usuarioId) => {
     return apiClient.patch(`/medicos/${medicoId}/usuario`, { usuarioId });
 };
 
+export const getNotificacionesNoLeidas = async (usuarioId) => {
+    const data = await apiClient.get(`/notificaciones/usuarios/${usuarioId}/no-leidas`);
+    return unwrapResponse(data);
+};
+
+export const getNotificacionesLeidas = async (usuarioId) => {
+    const data = await apiClient.get(`/notificaciones/usuarios/${usuarioId}/leidas`);
+    return unwrapResponse(data);
+};
+
+export const marcarNotificacionLeida = async (notificacionId) => {
+    return apiClient.patch(`/notificaciones/${notificacionId}`, { leida: true });
+};
+
 export const proponerCambioFecha = async (turnoId, fechaHora, medicoId, pacienteId) => {
     return apiClient.patch(`/turnos/${turnoId}`, {
         tipoModificacionEnum: "PROPONER_CAMBIO_FECHA",

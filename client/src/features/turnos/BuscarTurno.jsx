@@ -1,103 +1,248 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { IconClock, IconMapPin, IconSearch } from "../../components/icons/IconsPaciente";
 import { EmptyState } from "../../components/utils/Utils";
 import { reservarTurno } from "../../api/apiResources";
 import { apiClient } from "../../api/apiClient";
 import { normalizeTurno, getEntityId } from "../layout/paciente/patientHelpers";
+import Modal from "../../components/modals/Modal";
 import "./BuscarTurno.css";
 
-const BuscarTurno = ({ turnos = [], paciente, loading, error, onReservar }) => {
-    const [query, setQuery] = useState("");
-    const [especialidad, setEspecialidad] = useState("");
+const BuscarTurno = ({ paciente, loading, error, onReservar }) => {
+    const [step, setStep] = useState(1);
+    const [searchType, setSearchType] = useState("especialidad");
+    const [searchValue, setSearchValue] = useState("");
     const [sede, setSede] = useState("");
-    const [medico, setMedico] = useState("");
-    const [fechaDesde, setFechaDesde] = useState("");
-    const [fechaHasta, setFechaHasta] = useState("");
 
     const [localTurnos, setLocalTurnos] = useState([]);
     const [searching, setSearching] = useState(false);
     const [searchError, setSearchError] = useState("");
 
-    const [reservado, setReservado] = useState(null);
-    const [reservingId, setReservingId] = useState(null);
+    const [selectedDate, setSelectedDate] = useState(null);
+    
+    const [turnoToConfirm, setTurnoToConfirm] = useState(null);
+    const [reserving, setReserving] = useState(false);
     const [reservationError, setReservationError] = useState("");
-
-    useEffect(() => {
-        setLocalTurnos(turnos);
-    }, [turnos]);
+    const [reservado, setReservado] = useState(null);
 
     const handleSearch = async (e) => {
         if (e) e.preventDefault();
         setSearching(true);
         setSearchError("");
-        try {
-            const medicoTrim = medico.trim();
-            // El backend solo acepta un ObjectId en el filtro `medico`.
-            // Si se escribió un nombre, lo filtramos del lado del cliente.
-            const medicoEsId = /^[0-9a-fA-F]{24}$/.test(medicoTrim);
+        setReservationError("");
+        setReservado(null);
 
+        try {
             const params = {};
-            if (especialidad.trim()) params.especialidad = especialidad.trim();
             if (sede.trim()) params.sede = sede.trim();
-            if (medicoTrim && medicoEsId) params.medico = medicoTrim;
-            if (fechaDesde) params.fecha_desde = fechaDesde;
-            if (fechaHasta) params.fecha_hasta = fechaHasta;
+
+            let localMedicoQuery = "";
+            if (searchType === "medico" && searchValue.trim()) {
+                const medicoTrim = searchValue.trim();
+                const medicoEsId = /^[0-9a-fA-F]{24}$/.test(medicoTrim);
+                if (medicoEsId) {
+                    params.medico = medicoTrim;
+                } else {
+                    localMedicoQuery = medicoTrim.toLowerCase();
+                }
+            } else if (searchType === "especialidad" && searchValue.trim()) {
+                params.especialidad = searchValue.trim();
+            }
 
             const res = await apiClient.get("/turnos/disponibles", { params });
             const data = Array.isArray(res?.data) ? res.data : (Array.isArray(res) ? res : []);
             let resultados = data.map(normalizeTurno);
 
-            if (medicoTrim && !medicoEsId) {
-                const termino = medicoTrim.toLowerCase();
-                resultados = resultados.filter((t) => t.medico.toLowerCase().includes(termino));
+            if (searchType === "medico" && localMedicoQuery) {
+                resultados = resultados.filter((t) => t.medico.toLowerCase().includes(localMedicoQuery));
+            }
+
+            if (resultados.length === 0) {
+                setSearchError("No se encontraron turnos disponibles con los criterios ingresados.");
+                setSearching(false);
+                return;
             }
 
             setLocalTurnos(resultados);
+            setStep(2);
         } catch (err) {
             console.error("Error buscando turnos:", err);
-            setSearchError(err.message || "Error al realizar la búsqueda avanzada.");
+            setSearchError(err.message || "Error al realizar la búsqueda. Por favor intentá nuevamente.");
         } finally {
             setSearching(false);
         }
     };
 
     const handleReset = () => {
-        setQuery("");
-        setEspecialidad("");
+        setStep(1);
+        setSearchType("especialidad");
+        setSearchValue("");
         setSede("");
-        setMedico("");
-        setFechaDesde("");
-        setFechaHasta("");
-        setLocalTurnos(turnos);
+        setLocalTurnos([]);
+        setSelectedDate(null);
         setSearchError("");
+        setReservationError("");
+        setReservado(null);
     };
 
-    const filtered = useMemo(() => {
-        const normalizedQuery = query.toLowerCase();
-        return localTurnos.filter(
-            (t) =>
-                t.medico.toLowerCase().includes(normalizedQuery) ||
-                t.especialidad.toLowerCase().includes(normalizedQuery) ||
-                t.sede.toLowerCase().includes(normalizedQuery),
-        );
-    }, [query, localTurnos]);
+    const availableDates = useMemo(() => {
+        const dates = new Set(localTurnos.map(t => t.fecha));
+        return Array.from(dates).sort((a, b) => {
+            const [d1, m1, y1] = a.split('/');
+            const [d2, m2, y2] = b.split('/');
+            return new Date(`${y1}-${m1}-${d1}`) - new Date(`${y2}-${m2}-${d2}`);
+        });
+    }, [localTurnos]);
 
-    const handleReservar = async (turno) => {
-        if (!paciente) return;
+    const turnosForSelectedDate = useMemo(() => {
+        if (!selectedDate) return [];
+        return localTurnos.filter(t => t.fecha === selectedDate);
+    }, [localTurnos, selectedDate]);
+
+    const handleConfirmReservation = async () => {
+        if (!paciente || !turnoToConfirm) return;
+        setReserving(true);
         setReservationError("");
-        setReservingId(turno.id);
 
         try {
             const pacienteId = getEntityId(paciente);
-            await reservarTurno(turno.id, pacienteId);
-            await onReservar?.(turno);
-            setReservado(turno);
+            await reservarTurno(turnoToConfirm.id, pacienteId);
+            await onReservar?.(turnoToConfirm);
+            
+            const turnoReservado = turnoToConfirm;
+            handleReset(); // Reiniciar el wizard
+            setReservado(turnoReservado); // Mostrar success
         } catch (requestError) {
-            setReservationError(requestError.message || "Error al reservar el turno.");
+            setReservationError(requestError.message || "Ocurrió un error al reservar el turno. Por favor, intentá nuevamente.");
+            setTurnoToConfirm(null);
         } finally {
-            setReservingId(null);
+            setReserving(false);
         }
     };
+
+    const renderStep1 = () => (
+        <form className="advanced-filters" onSubmit={handleSearch} role="search" aria-label="Búsqueda avanzada de turnos">
+            <div className="wizard-step-title" id="step1-title">Paso 1: ¿Cómo preferís buscar tu turno?</div>
+            <div className="wizard-search-type" role="radiogroup" aria-labelledby="step1-title">
+                <label className={`radio-card ${searchType === 'especialidad' ? 'active' : ''}`}>
+                    <input 
+                        type="radio" 
+                        name="searchType" 
+                        value="especialidad" 
+                        checked={searchType === 'especialidad'} 
+                        onChange={() => { setSearchType('especialidad'); setSearchValue(''); }} 
+                    />
+                    <span>Buscar por Especialidad o Práctica</span>
+                </label>
+                <label className={`radio-card ${searchType === 'medico' ? 'active' : ''}`}>
+                    <input 
+                        type="radio" 
+                        name="searchType" 
+                        value="medico" 
+                        checked={searchType === 'medico'} 
+                        onChange={() => { setSearchType('medico'); setSearchValue(''); }} 
+                    />
+                    <span>Buscar por Médico</span>
+                </label>
+            </div>
+            
+            <div className="advanced-filters__grid">
+                <label className="form-field">
+                    <span>{searchType === 'especialidad' ? 'Especialidad / Práctica' : 'Nombre del Médico o ID'}</span>
+                    <input
+                        type="text"
+                        placeholder={searchType === 'especialidad' ? 'Ej. Cardiología, Consulta...' : 'Ej. Juan Pérez'}
+                        value={searchValue}
+                        onChange={(e) => setSearchValue(e.target.value)}
+                        aria-label={searchType === 'especialidad' ? 'Ingresar especialidad' : 'Ingresar nombre del médico'}
+                    />
+                </label>
+                <label className="form-field">
+                    <span>Sede (Opcional)</span>
+                    <input
+                        type="text"
+                        placeholder="Ej. Centro, Belgrano..."
+                        value={sede}
+                        onChange={(e) => setSede(e.target.value)}
+                        aria-label="Filtrar por sede"
+                    />
+                </label>
+            </div>
+            
+            <div className="advanced-filters__actions">
+                <button type="button" className="btn-ghost" onClick={handleReset} disabled={searching || loading}>
+                    Limpiar
+                </button>
+                <button type="submit" className="primary-button" disabled={searching || loading}>
+                    {searching ? "Buscando..." : "Siguiente"}
+                </button>
+            </div>
+        </form>
+    );
+
+    const renderStep2 = () => (
+        <div className="wizard-step-container">
+            <div className="wizard-step-header">
+                <div className="wizard-step-title">Paso 2: Seleccioná una fecha disponible</div>
+                <button className="btn-ghost" onClick={() => setStep(1)}>← Volver atrás</button>
+            </div>
+            <div className="dates-grid" role="list" aria-label="Fechas disponibles">
+                {availableDates.map(date => (
+                    <button 
+                        key={date} 
+                        className="date-card"
+                        role="listitem"
+                        aria-label={`Seleccionar fecha ${date}`}
+                        onClick={() => {
+                            setSelectedDate(date);
+                            setStep(3);
+                        }}
+                    >
+                        <IconClock aria-hidden="true" />
+                        <span>{date}</span>
+                    </button>
+                ))}
+            </div>
+            <div className="wizard-step-footer">
+                <button className="btn-ghost btn-ghost--danger" onClick={handleReset}>Cancelar búsqueda</button>
+            </div>
+        </div>
+    );
+
+    const renderStep3 = () => (
+        <div className="wizard-step-container">
+            <div className="wizard-step-header">
+                <div className="wizard-step-title">Paso 3: Elegí el horario para el {selectedDate}</div>
+                <button className="btn-ghost" onClick={() => { setSelectedDate(null); setStep(2); }}>← Volver a fechas</button>
+            </div>
+            <div className="disponibilidad-grid" role="list" aria-label="Horarios disponibles">
+                {turnosForSelectedDate.map((t) => (
+                    <div key={t.id} className="disponibilidad-card" role="listitem">
+                        <div className="disponibilidad-card__top">
+                            <div className="turno-card__avatar" aria-hidden="true">{t.medico.split(" ").pop().charAt(0)}</div>
+                            <div>
+                                <p className="turno-card__medico">{t.medico}</p>
+                                <p className="turno-card__especialidad">{t.especialidad}</p>
+                            </div>
+                        </div>
+                        <div className="turno-card__meta">
+                            <span><IconClock aria-hidden="true" /> {t.hora}</span>
+                            <span><IconMapPin aria-hidden="true" /> {t.sede}</span>
+                        </div>
+                        <button
+                            className="primary-button"
+                            onClick={() => setTurnoToConfirm(t)}
+                            aria-label={`Reservar turno con ${t.medico} a las ${t.hora} en ${t.sede}`}
+                        >
+                            Reservar
+                        </button>
+                    </div>
+                ))}
+            </div>
+            <div className="wizard-step-footer">
+                <button className="btn-ghost btn-ghost--danger" onClick={handleReset}>Cancelar búsqueda</button>
+            </div>
+        </div>
+    );
 
     return (
         <div className="patient-section">
@@ -109,127 +254,59 @@ const BuscarTurno = ({ turnos = [], paciente, loading, error, onReservar }) => {
             </div>
 
             {reservado && (
-                <div className="success-banner">
+                <div className="success-banner" role="alert" aria-live="assertive">
                     <strong>Turno reservado exitosamente</strong>
                     <span>Tu turno con {reservado.medico} el {reservado.fecha} a las {reservado.hora} en {reservado.sede} fue confirmado.</span>
-                    <button className="success-banner__close" onClick={() => setReservado(null)}>✕</button>
+                    <button className="success-banner__close" aria-label="Cerrar notificación" onClick={() => setReservado(null)}>✕</button>
                 </div>
             )}
 
             {(error || searchError || reservationError) && (
-                <div className="patient-state patient-state--error">{error || searchError || reservationError}</div>
+                <div className="patient-state patient-state--error" role="alert" aria-live="assertive">
+                    {error || searchError || reservationError}
+                </div>
             )}
 
             {!paciente && !loading && !error && (
-                <div className="patient-state patient-state--error">
+                <div className="patient-state patient-state--error" role="alert" aria-live="assertive">
                     No se encontró un paciente asociado al usuario logueado.
                 </div>
             )}
 
-            <form className="advanced-filters" onSubmit={handleSearch}>
-                <div className="advanced-filters__grid">
-                    <label className="form-field">
-                        <span>Especialidad / Práctica</span>
-                        <input
-                            type="text"
-                            placeholder="Ej. Cardiología, Consulta..."
-                            value={especialidad}
-                            onChange={(e) => setEspecialidad(e.target.value)}
-                        />
-                    </label>
-                    <label className="form-field">
-                        <span>Sede</span>
-                        <input
-                            type="text"
-                            placeholder="Ej. Centro, Belgrano..."
-                            value={sede}
-                            onChange={(e) => setSede(e.target.value)}
-                        />
-                    </label>
-                    <label className="form-field">
-                        <span>Médico (ID o Nombre)</span>
-                        <input
-                            type="text"
-                            placeholder="Buscar médico..."
-                            value={medico}
-                            onChange={(e) => setMedico(e.target.value)}
-                        />
-                    </label>
-                    <label className="form-field">
-                        <span>Fecha desde</span>
-                        <input
-                            type="date"
-                            value={fechaDesde}
-                            onChange={(e) => setFechaDesde(e.target.value)}
-                        />
-                    </label>
-                    <label className="form-field">
-                        <span>Fecha hasta</span>
-                        <input
-                            type="date"
-                            value={fechaHasta}
-                            onChange={(e) => setFechaHasta(e.target.value)}
-                        />
-                    </label>
-                </div>
-                <div className="advanced-filters__actions">
-                    <button type="button" className="btn-ghost" onClick={handleReset} disabled={searching || loading}>
-                        Limpiar filtros
-                    </button>
-                    <button type="submit" className="primary-button" disabled={searching || loading}>
-                        {searching ? "Buscando..." : "Buscar turnos"}
-                    </button>
-                </div>
-            </form>
-
-            <div className="search-bar">
-                <IconSearch />
-                <input
-                    type="text"
-                    placeholder="Filtrar resultados por médico, especialidad o sede..."
-                    value={query}
-                    onChange={(e) => setQuery(e.target.value)}
-                />
-            </div>
-
             {loading || searching ? (
-                <div className="patient-state">
-                    <div className="patient-state__loader" />
+                <div className="patient-state" role="status" aria-live="polite" aria-busy="true">
+                    <div className="patient-state__loader" aria-hidden="true" />
                     <p>{searching ? "Buscando turnos disponibles..." : "Cargando turnos..."}</p>
                 </div>
             ) : (
-                <div className="disponibilidad-grid">
-                    {filtered.length === 0 ? (
-                        <EmptyState
-                            icon={<IconSearch />}
-                            title={query ? `Sin resultados para "${query}".` : "No hay turnos disponibles con los filtros seleccionados."}
-                            subtitle="Probá modificando las fechas, especialidad o sede en el buscador."
-                        />
-                    ) : (
-                        filtered.map((t) => (
-                            <div key={t.id} className="disponibilidad-card">
-                                <div className="disponibilidad-card__top">
-                                    <div className="turno-card__avatar">{t.medico.split(" ").pop().charAt(0)}</div>
-                                    <div>
-                                        <p className="turno-card__medico">{t.medico}</p>
-                                        <p className="turno-card__especialidad">{t.especialidad}</p>
-                                    </div>
-                                </div>
-                                <div className="turno-card__meta">
-                                    <span><IconClock /> {t.fecha} - {t.hora}</span>
-                                    <span><IconMapPin /> {t.sede}</span>
-                                </div>
-                                <button
-                                    className="primary-button"
-                                    disabled={!paciente || reservingId === t.id}
-                                    onClick={() => handleReservar(t)}
-                                >
-                                    {reservingId === t.id ? "Reservando..." : "Reservar"}
-                                </button>
-                            </div>
-                        ))
-                    )}
-                </div>
+                <>
+                    {step === 1 && renderStep1()}
+                    {step === 2 && renderStep2()}
+                    {step === 3 && renderStep3()}
+                </>
+            )}
+
+            {turnoToConfirm && (
+                <Modal title="Confirmar Reserva" onClose={() => setTurnoToConfirm(null)}>
+                    <div className="modal-form">
+                        <p className="modal-confirm__text">
+                            Estás por reservar un turno para <strong>{turnoToConfirm.especialidad}</strong>.
+                        </p>
+                        <div className="modal-confirm__details">
+                            <p><strong>Médico:</strong> {turnoToConfirm.medico}</p>
+                            <p><strong>Fecha:</strong> {turnoToConfirm.fecha}</p>
+                            <p><strong>Hora:</strong> {turnoToConfirm.hora}</p>
+                            <p><strong>Sede:</strong> {turnoToConfirm.sede}</p>
+                        </div>
+                        <p className="modal-hint">Asegurate de revisar los datos antes de confirmar.</p>
+                        <div className="modal-form__actions">
+                            <button className="btn-ghost" onClick={() => setTurnoToConfirm(null)}>Cancelar</button>
+                            <button className="primary-button" onClick={handleConfirmReservation} disabled={reserving}>
+                                {reserving ? "Reservando..." : "Confirmar Reserva"}
+                            </button>
+                        </div>
+                    </div>
+                </Modal>
             )}
         </div>
     );

@@ -1,40 +1,86 @@
-/* ── Search bar & Filters ────────────────────────────────────────────────── */
-.search-bar {
+/* ── General ─────────────────────────────────────────────────────────────── */
+.patient-section {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+/* ── Wizard Layout ───────────────────────────────────────────────────────── */
+.wizard-step-container {
+    background: white;
+    border: 1px solid #e6eaf0;
+    border-radius: 20px;
+    padding: 24px;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.wizard-step-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #e6eaf0;
+    padding-bottom: 16px;
+    margin-bottom: 8px;
+}
+
+.wizard-step-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: #1f2937;
+    margin-bottom: 16px;
+}
+
+.wizard-step-footer {
+    display: flex;
+    justify-content: flex-end;
+    border-top: 1px solid #e6eaf0;
+    padding-top: 20px;
+    margin-top: 12px;
+}
+
+/* ── Step 1: Radio Cards ─────────────────────────────────────────────────── */
+.wizard-search-type {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.radio-card {
+    flex: 1;
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 0 16px;
-    height: 52px;
+    padding: 16px;
     border: 1px solid #e6eaf0;
-    border-radius: 16px;
-    background: white;
-    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
-    transition: border-color 0.2s, box-shadow 0.2s;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-weight: 500;
+    color: #4b5563;
+    background: #f8fafc;
 }
 
-.search-bar:focus-within {
-    border-color: rgba(30, 126, 52, 0.45);
-    box-shadow: 0 0 0 4px rgba(30, 126, 52, 0.08);
+.radio-card input {
+    margin-right: 12px;
+    accent-color: var(--primary-green);
+    transform: scale(1.2);
 }
 
-.search-bar svg {
-    color: #9ca3af;
-    flex-shrink: 0;
+.radio-card:hover {
+    border-color: #cbd5e1;
+    background: #f1f5f9;
 }
 
-.search-bar input {
-    flex: 1;
-    border: none;
-    outline: none;
-    font-size: 15px;
-    color: #1f2937;
-    background: transparent;
+.radio-card.active {
+    border-color: var(--primary-green);
+    background: rgba(30, 126, 52, 0.04);
+    color: var(--primary-green);
+    box-shadow: 0 0 0 1px var(--primary-green);
 }
 
-.search-bar input::placeholder {
-    color: #c0c8d4;
-}
-
+/* ── Search bar & Filters ────────────────────────────────────────────────── */
 .advanced-filters {
     background: white;
     border: 1px solid #e6eaf0;
@@ -60,7 +106,45 @@
     padding-top: 20px;
 }
 
-/* ── Disponibilidad grid ─────────────────────────────────────────────────── */
+/* ── Step 2: Dates Grid ──────────────────────────────────────────────────── */
+.dates-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 16px;
+}
+
+.date-card {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 20px;
+    border: 1px solid #e6eaf0;
+    border-radius: 16px;
+    background: white;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 500;
+    color: #1f2937;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.02);
+}
+
+.date-card:hover {
+    border-color: var(--primary-green);
+    color: var(--primary-green);
+    background: rgba(30, 126, 52, 0.04);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(30, 126, 52, 0.08);
+}
+
+.date-card svg {
+    width: 20px;
+    height: 20px;
+    color: inherit;
+}
+
+/* ── Step 3: Disponibilidad grid ─────────────────────────────────────────── */
 .disponibilidad-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -96,7 +180,37 @@
     margin-top: 4px;
 }
 
-/* ── Success banner ──────────────────────────────────────────────────────── */
+/* ── Modals & Banners ────────────────────────────────────────────────────── */
+.modal-confirm__text {
+    font-size: 16px;
+    color: #4b5563;
+    margin-bottom: 16px;
+    line-height: 1.5;
+}
+
+.modal-confirm__details {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.modal-confirm__details p {
+    font-size: 15px;
+    color: #1f2937;
+}
+
+.modal-hint {
+    font-size: 13px;
+    color: #64748b;
+    font-style: italic;
+    margin-bottom: 24px;
+}
+
 .success-banner {
     display: flex;
     align-items: center;
@@ -130,7 +244,11 @@
     color: #6b7280;
 }
 
+/* ── Responsive ──────────────────────────────────────────────────────────── */
 @media (max-width: 980px) {
+    .wizard-search-type {
+        flex-direction: column;
+    }
     .advanced-filters__grid {
         grid-template-columns: 1fr;
     }

@@ -103,6 +103,11 @@
     gap: 8px;
 }
 
+.admin-sidebar__logout:hover {
+    background: #fef2f2;
+    color: #dc2626;
+}
+
 @media (max-width: 980px) {
     .admin-sidebar {
         position: static;

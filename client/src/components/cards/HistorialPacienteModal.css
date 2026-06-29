@@ -1,0 +1,178 @@
+.historial-modal {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-height: 70vh;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+.historial-modal__paciente {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+}
+
+.historial-modal__avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, rgba(30, 126, 52, 0.1), rgba(30, 126, 52, 0.25));
+    color: var(--primary-green);
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 20px;
+    flex-shrink: 0;
+}
+
+.historial-modal__paciente-info {
+    flex: 1;
+}
+
+.historial-modal__paciente-nombre {
+    font-weight: 700;
+    font-size: 16px;
+    color: #1f2937;
+    margin: 0 0 6px;
+}
+
+.historial-modal__plan {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+}
+
+.historial-modal__plan-label {
+    color: #6b7280;
+    font-weight: 600;
+}
+
+.historial-modal__plan-nombre {
+    font-weight: 700;
+    color: var(--primary-green);
+    background: rgba(30, 126, 52, 0.08);
+    padding: 2px 8px;
+    border-radius: 6px;
+}
+
+.historial-modal__coberturas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 4px;
+    width: 100%;
+}
+
+.cobertura-badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: #f0f9f4;
+    color: #166534;
+    border: 1px solid #bbf7d0;
+}
+
+.cobertura-badge--no_cubierta {
+    background: #fef2f2;
+    color: #991b1b;
+    border-color: #fecaca;
+}
+
+.cobertura-badge--parcial {
+    background: #fffbeb;
+    color: #92400e;
+    border-color: #fde68a;
+}
+
+.historial-modal__sin-plan {
+    font-size: 13px;
+    color: #9ca3af;
+    font-style: italic;
+    margin: 0;
+}
+
+.historial-modal__divider {
+    height: 1px;
+    background: #e6eaf0;
+}
+
+.historial-modal__section-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #374151;
+    margin: 0;
+}
+
+.historial-modal__loading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #6b7280;
+    font-size: 14px;
+}
+
+.historial-modal__error {
+    color: #dc2626;
+    font-size: 14px;
+    margin: 0;
+}
+
+.historial-modal__empty {
+    color: #9ca3af;
+    font-size: 14px;
+    font-style: italic;
+    margin: 0;
+}
+
+.historial-modal__lista {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.historial-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px;
+    border: 1px solid #e6eaf0;
+    border-radius: 12px;
+    background: #fafbfc;
+}
+
+.historial-item__left {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.historial-item__fecha,
+.historial-item__servicio,
+.historial-item__sede {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 13px;
+    color: #6b7280;
+}
+
+.historial-item__fecha {
+    font-weight: 600;
+    color: #1f2937;
+    font-size: 14px;
+}
+
+.historial-modal__footer {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 4px;
+    border-top: 1px solid #e6eaf0;
+}

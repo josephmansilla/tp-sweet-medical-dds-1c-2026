@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { apiClient } from "../../../api/apiClient";
+import { actualizarTurno, aceptarCambioFecha, rechazarCambioFecha, proponerCambioFecha } from "../../../api/apiResources";
 import MedicoSidebar from "../../../components/sidebars/medico/MedicoSidebar";
 import Disponibilidad from "./Disponibilidad";
 import MisTurnos from "./MisTurnos";
@@ -61,7 +62,7 @@ const MedicoLayout = ({ user, onLogout }) => {
                 const dispRes = await apiClient.get(`/medicos/${matchedMedicoId}/disponibilidades`);
                 disponibilidadesData = Array.isArray(dispRes?.data) ? dispRes.data : (Array.isArray(dispRes) ? dispRes : []);
             } catch (dispErr) {
-                console.warn("No se pudieron cargar disponibilidades del endpoint específico, usando disponibilidades del médico:", dispErr);
+                console.warn("No se pudieron cargar disponibilidades:", dispErr);
                 disponibilidadesData = Array.isArray(matchedMedico.disponibilidades) ? matchedMedico.disponibilidades : [];
             }
 
@@ -72,12 +73,10 @@ const MedicoLayout = ({ user, onLogout }) => {
                 })
                 .map(normalizeTurno);
 
-            const filteredDisponibilidades = disponibilidadesData.map(normalizeDisponibilidad);
-
             setTurnos(filteredTurnos);
             setSedes(sedesData.map(normalizeSede));
             setServicios(serviciosData.map(normalizeServicio));
-            setDisponibilidades(filteredDisponibilidades);
+            setDisponibilidades(disponibilidadesData.map(normalizeDisponibilidad));
         } catch (err) {
             console.error("Error cargando datos del médico:", err);
             setError("No se pudieron cargar los datos. Por favor, intente nuevamente más tarde.");
@@ -91,12 +90,26 @@ const MedicoLayout = ({ user, onLogout }) => {
     }, [loadData]);
 
     useEffect(() => {
-        if (page) {
-            setActivePage(page);
-        }
+        if (page) setActivePage(page);
     }, [page]);
 
-    const handleDataChange = () => {
+    const handleActualizarTurno = async (turnoId, cambios) => {
+        await actualizarTurno(turnoId, cambios);
+        loadData();
+    };
+
+    const handleProponerCambio = async (turno, nuevaFecha) => {
+        await proponerCambioFecha(turno.id, nuevaFecha, getEntityId(medicoActual), null);
+        loadData();
+    };
+
+    const handleAceptarCambio = async (turno) => {
+        await aceptarCambioFecha(turno.id, getEntityId(medicoActual), null);
+        loadData();
+    };
+
+    const handleRechazarCambio = async (turno) => {
+        await rechazarCambioFecha(turno.id, getEntityId(medicoActual), null);
         loadData();
     };
 
@@ -110,7 +123,11 @@ const MedicoLayout = ({ user, onLogout }) => {
                         loading={loading}
                         error={error}
                         medico={medicoActual}
-                        onTurnoModificado={handleDataChange}
+                        onActualizarTurno={handleActualizarTurno}
+                        onProponerCambio={handleProponerCambio}
+                        onAceptarCambio={handleAceptarCambio}
+                        onRechazarCambio={handleRechazarCambio}
+                        onTurnoModificado={loadData}
                     />
                 )}
                 {activePage === "disponibilidad" && (
@@ -120,7 +137,7 @@ const MedicoLayout = ({ user, onLogout }) => {
                         loading={loading}
                         error={error}
                         medico={medicoActual}
-                        onDisponibilidadModificada={handleDataChange}
+                        onDisponibilidadModificada={loadData}
                     />
                 )}
                 {activePage === "servicios" && (
@@ -129,7 +146,7 @@ const MedicoLayout = ({ user, onLogout }) => {
                         loading={loading}
                         error={error}
                         medico={medicoActual}
-                        onServicioModificado={handleDataChange}
+                        onServicioModificado={loadData}
                     />
                 )}
             </main>

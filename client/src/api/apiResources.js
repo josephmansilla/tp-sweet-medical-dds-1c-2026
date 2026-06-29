@@ -4,19 +4,15 @@ const unwrapResponse = (data) => {
     if (Array.isArray(data)) {
         return data;
     }
-
     if (Array.isArray(data?.data)) {
         return data.data;
     }
-
     if (Array.isArray(data?.items)) {
         return data.items;
     }
-
     if (Array.isArray(data?.results)) {
         return data.results;
     }
-
     return [];
 };
 
@@ -41,6 +37,11 @@ export const getTurnos = async () => {
 
 export const getTurnosDisponibles = async () => {
     const data = await apiClient.get("/turnos/disponibles");
+    return unwrapResponse(data);
+};
+
+export const getTurnosPorPaciente = async (pacienteId) => {
+    const data = await apiClient.get(`/turnos/buscar?paciente=${pacienteId}&limit=500`);
     return unwrapResponse(data);
 };
 
@@ -74,6 +75,31 @@ export const getObrasSociales = async () => {
 export const getPlanes = async () => {
     const data = await apiClient.get("/planes");
     return unwrapResponse(data);
+};
+
+export const crearPlan = async (datos) => {
+    const data = await apiClient.post("/planes", datos);
+    return data?.data ?? data;
+};
+
+export const agregarCobertura = async (planId, cobertura) => {
+    const data = await apiClient.post(`/planes/${planId}/coberturas`, cobertura);
+    return data?.data ?? data;
+};
+
+export const modificarCobertura = async (planId, servicioId, cobertura) => {
+    const data = await apiClient.put(`/planes/${planId}/coberturas/${servicioId}`, cobertura);
+    return data?.data ?? data;
+};
+
+export const asignarPlanAPaciente = async (pacienteId, planId) => {
+    const data = await apiClient.post(`/pacientes/${pacienteId}/plan`, { planId });
+    return data?.data ?? data;
+};
+
+export const quitarPlanDePaciente = async (pacienteId) => {
+    const data = await apiClient.delete(`/pacientes/${pacienteId}/plan`);
+    return data?.data ?? data;
 };
 
 export const getServicios = async () => {

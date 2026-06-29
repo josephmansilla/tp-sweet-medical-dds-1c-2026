@@ -23,7 +23,6 @@ export const getNombreCompleto = (entity, fallback = "Sin nombre") => {
     if (!entity || typeof entity !== "object") {
         return fallback;
     }
-
     return [entity.nombre, entity.apellido].filter(Boolean).join(" ") || entity.name || fallback;
 };
 
@@ -31,19 +30,21 @@ export const formatSede = (sede) => {
     if (!sede || typeof sede !== "object") {
         return "Sede sin asignar";
     }
-
     return sede.nombre || "Sede sin asignar";
 };
 
 export const normalizeTurno = (turno) => ({
     id: getEntityId(turno),
     paciente: turno.paciente ? getNombreCompleto(turno.paciente, null) : null,
+    pacienteId: getEntityId(turno.paciente),
+    pacienteRaw: turno.paciente ?? null,
     sede: formatSede(turno.sede),
     fechaHora: turno.fechaHora,
     duracion: turno.duracion,
     costo: turno.costo || 0,
     estado: String(turno.estado || "").toLowerCase(),
     medicoId: getEntityId(turno.id_medico),
+    servicios: Array.isArray(turno.servicios) ? turno.servicios : [],
 });
 
 export const normalizeSede = (sede) => ({

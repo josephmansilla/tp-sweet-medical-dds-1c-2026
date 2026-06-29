@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import TurnoCardMedico from "../../../components/cards/TurnoCardMedico";
 import Modal from "../../../components/modals/Modal";
 import Toast from "../../../components/toast/Toast";
+import HistorialPacienteModal from "../../../components/cards/HistorialPacienteModal";
 import { IconCalendar, IconClock } from "../../../components/icons/IconsMedico";
 import { EmptyState } from "../../../components/utils/Utils";
 import { esProximo } from "../../../components/utils/MedicoUtils";
@@ -151,7 +152,13 @@ const MisTurnos = ({ turnos = [], loading, error, onActualizarTurno, onProponerC
                         ) : (
                             <div className="turnos-list">
                                 {historial.map((t) => (
-                                    <TurnoCardMedico key={t.id} turno={t} acciones onVerPaciente={setViendoPaciente} onEditar={abrirEdicion} />
+                                    <TurnoCardMedico
+                                        key={t.id}
+                                        turno={t}
+                                        acciones
+                                        onVerPaciente={setViendoPaciente}
+                                        onEditar={abrirEdicion}
+                                    />
                                 ))}
                             </div>
                         )}
@@ -168,7 +175,16 @@ const MisTurnos = ({ turnos = [], loading, error, onActualizarTurno, onProponerC
                         {esPendiente ? (
                             <>
                                 <p className="modal-info">
-                                    Se propuso cambiar este turno al <strong>{new Date(editando.fechaHora).toLocaleString("es-AR", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })}</strong>. ¿Aceptás el nuevo horario?
+                                    Se propuso cambiar este turno al{" "}
+                                    <strong>
+                                        {new Date(editando.fechaHora).toLocaleString("es-AR", {
+                                            weekday: "long",
+                                            day: "numeric",
+                                            month: "long",
+                                            hour: "2-digit",
+                                            minute: "2-digit",
+                                        })}
+                                    </strong>. ¿Aceptás el nuevo horario?
                                 </p>
                                 <div className="modal-form__actions">
                                     <button className="btn-ghost btn-ghost--danger" onClick={() => handleRechazar(editando)} disabled={guardando}>
@@ -189,7 +205,9 @@ const MisTurnos = ({ turnos = [], loading, error, onActualizarTurno, onProponerC
                                         onChange={(e) => setNuevaFecha(e.target.value)}
                                     />
                                 </label>
-                                <p className="modal-hint">El turno pasará a <strong>Pendiente de confirmación</strong> hasta que la otra parte acepte.</p>
+                                <p className="modal-hint">
+                                    El turno pasará a <strong>Pendiente de confirmación</strong> hasta que la otra parte acepte.
+                                </p>
                                 <div className="modal-form__actions">
                                     <button className="btn-ghost" onClick={() => setEditando(null)}>
                                         Cancelar
@@ -205,16 +223,10 @@ const MisTurnos = ({ turnos = [], loading, error, onActualizarTurno, onProponerC
             )}
 
             {viendoPaciente && (
-                <Modal title="Historial del paciente" onClose={() => setViendoPaciente(null)}>
-                    <div className="modal-placeholder">
-                        <div className="modal-placeholder__avatar">{viendoPaciente.charAt(0)}</div>
-                        <p className="modal-placeholder__name">{viendoPaciente}</p>
-                        <span>El historial del paciente se implementará en la próxima etapa.</span>
-                        <button className="primary-button" onClick={() => setViendoPaciente(null)}>
-                            Cerrar
-                        </button>
-                    </div>
-                </Modal>
+                <HistorialPacienteModal
+                    paciente={viendoPaciente}
+                    onClose={() => setViendoPaciente(null)}
+                />
             )}
 
             <Toast message={toastError} onClose={() => setToastError("")} />

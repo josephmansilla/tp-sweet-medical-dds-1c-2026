@@ -29,7 +29,14 @@ const TurnoCardMedico = ({ turno, acciones = false, onVerPaciente, onConfirmar, 
         {acciones && (
             <div className="turno-card__actions">
                 {turno.paciente && (
-                    <button className="btn-ghost btn-ghost--patient" onClick={() => onVerPaciente?.(turno.paciente)}>
+                    <button
+                        className="btn-ghost btn-ghost--patient"
+                        onClick={() => onVerPaciente?.({
+                            nombre: turno.paciente,
+                            id: turno.pacienteId,
+                            raw: turno.pacienteRaw,
+                        })}
+                    >
                         <IconUser /> Ver paciente
                     </button>
                 )}

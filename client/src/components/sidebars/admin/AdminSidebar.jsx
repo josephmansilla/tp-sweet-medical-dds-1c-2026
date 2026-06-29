@@ -34,7 +34,12 @@ const AdminSidebar = ({ currentPage, onNavigate, user, onLogout }) => {
     return (
         <aside className="admin-sidebar">
             <div className="admin-sidebar__brand">
-                <div className="admin-sidebar__logo">SM</div>
+                <img
+                    src="/logo192.png"
+                    alt="Logo Sweet Medical"
+                    className="admin-sidebar__logo"
+                    style={{ width: '40px', height: '40px', objectFit: 'contain' }}
+                />
 
                 <div>
                     <strong>Sweet Medical</strong>

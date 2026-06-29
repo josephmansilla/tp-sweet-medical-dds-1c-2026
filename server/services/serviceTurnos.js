@@ -190,7 +190,7 @@ export class TurnoService {
         if (usuarioId) {
           const mensaje = tipo === "ACEPTAR_CAMBIO_FECHA"
             ? `Tu cambio de horario fue aceptado. Turno confirmado para el ${this.formatearFecha(turnoGuardado.fechaHora)}.`
-            : `Tu cambio de horario fue rechazado. Turno cancelado.`;
+            : `Tu cambio de horario fue rechazado. El turno mantiene su fecha original.`;
           await this.notificacionService.crear({ usuarioId, mensaje });
         }
         return;

@@ -72,6 +72,16 @@ export const getObrasSociales = async () => {
     return unwrapResponse(data);
 };
 
+export const crearObraSocial = async (datos) => {
+    const data = await apiClient.post("/obras-sociales", datos);
+    return data?.data ?? data;
+};
+
+export const agregarPlanAObraSocial = async (obraSocialId, planId) => {
+    const data = await apiClient.post(`/obras-sociales/${obraSocialId}/planes`, { planId });
+    return data?.data ?? data;
+};
+
 export const getPlanes = async () => {
     const data = await apiClient.get("/planes");
     return unwrapResponse(data);
@@ -113,6 +123,11 @@ export const createServicio = async (servicio) => {
 
 export const updateServicio = async (servicioId, servicio) => {
     return apiClient.patch(`/servicios/${servicioId}`, servicio);
+};
+
+export const generarTurnos = async () => {
+    const data = await apiClient.post("/turnos/generador");
+    return data;
 };
 
 export const reservarTurno = async (turnoId, pacienteId) => {

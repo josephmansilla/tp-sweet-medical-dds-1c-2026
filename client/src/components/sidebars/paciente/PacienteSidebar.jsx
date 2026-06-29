@@ -1,10 +1,10 @@
-import { IconCalendar, IconHistorial, IconLogout, IconSearch } from "../../icons/IconsPaciente";
+import { IconCalendar, IconHistorial, IconLogout, IconSearch, IconShield } from "../../icons/IconsPaciente";
 import "./PacienteSidebar.css";
 
 const NAV_ITEMS = [
     { key: "turnos", label: "Mis turnos", icon: <IconCalendar /> },
     { key: "buscar", label: "Reservar turno", icon: <IconSearch /> },
-    { key: "directorio", label: "Médicos y sedes", icon: <IconHistorial /> },
+    { key: "directorio", label: "Directorio", icon: <IconHistorial /> },
 ];
 
 const PacienteSidebar = ({ currentPage, onNavigate, user, onLogout }) => (

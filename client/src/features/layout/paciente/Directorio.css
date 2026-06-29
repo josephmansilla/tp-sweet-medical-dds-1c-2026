@@ -4,6 +4,7 @@
     gap: 8px;
     border-bottom: 1px solid #e6eaf0;
     padding-bottom: 0;
+    flex-wrap: wrap;
 }
 
 .dir-tab {
@@ -30,7 +31,7 @@
     background: rgba(30, 126, 52, 0.05);
 }
 
-/* ── Directorio grid ─────────────────────────────────────────────────────── */
+/* ── Directorio grid (médicos / sedes / servicios) ───────────────────────── */
 .dir-grid {
     display: flex;
     flex-direction: column;
@@ -127,4 +128,271 @@
 .dir-card__cta:hover {
     background: rgba(30, 126, 52, 0.1);
     color: var(--primary-green);
+}
+
+/* ── Planes grid ─────────────────────────────────────────────────────────── */
+.dir-planes-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.dir-empty {
+    color: #9ca3af;
+    font-size: 14px;
+    font-style: italic;
+}
+
+.dir-success {
+    color: #166534;
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: 10px;
+    padding: 10px 16px;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.dir-error-msg {
+    color: #991b1b;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 10px;
+    padding: 10px 16px;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+/* ── Plan card ───────────────────────────────────────────────────────────── */
+.dir-plan-card {
+    background: white;
+    border: 1px solid #e6eaf0;
+    border-radius: 18px;
+    overflow: hidden;
+    transition: box-shadow 0.2s;
+}
+
+.dir-plan-card:hover {
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+}
+
+.dir-plan-card--actual {
+    border-color: rgba(30, 126, 52, 0.4);
+    box-shadow: 0 0 0 3px rgba(30, 126, 52, 0.08);
+}
+
+.dir-plan-card__top {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 18px 20px;
+}
+
+.dir-plan-card__avatar {
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, rgba(30, 126, 52, 0.08), rgba(30, 126, 52, 0.18));
+    color: var(--primary-green);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+}
+
+.dir-plan-card__body {
+    flex: 1;
+    min-width: 0;
+}
+
+.dir-plan-card__actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.dir-plan-card__btn-contratar {
+    font-size: 13px;
+    padding: 8px 18px;
+    white-space: nowrap;
+}
+
+.dir-plan-card__btn-ver {
+    font-size: 12px;
+    padding: 5px 12px;
+    color: #6b7280;
+}
+
+.dir-plan-card__badge-actual {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--primary-green);
+    background: rgba(30, 126, 52, 0.08);
+    border: 1px solid rgba(30, 126, 52, 0.25);
+    border-radius: 20px;
+    padding: 4px 12px;
+    white-space: nowrap;
+}
+
+/* ── Coberturas expandidas dentro del plan card ──────────────────────────── */
+.dir-plan-card__coberturas {
+    border-top: 1px solid #e6eaf0;
+    padding: 16px 20px;
+}
+
+.dir-cob-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.dir-cob-table th {
+    text-align: left;
+    color: #6b7280;
+    font-weight: 600;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 6px 10px;
+    border-bottom: 1px solid #e6eaf0;
+}
+
+.dir-cob-table td {
+    padding: 9px 10px;
+    border-bottom: 1px solid #f0f2f5;
+    color: #374151;
+}
+
+.dir-cob-table tr:last-child td {
+    border-bottom: none;
+}
+
+.dir-nivel-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: #f0f9f4;
+    color: #166534;
+    border: 1px solid #bbf7d0;
+}
+
+.dir-nivel-badge--no_cubierta {
+    background: #fef2f2;
+    color: #991b1b;
+    border-color: #fecaca;
+}
+
+.dir-nivel-badge--parcial {
+    background: #fffbeb;
+    color: #92400e;
+    border-color: #fde68a;
+}
+
+/* ── Modal de confirmación ───────────────────────────────────────────────── */
+.dir-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    display: grid;
+    place-items: center;
+    z-index: 1000;
+    padding: 24px;
+}
+
+.dir-modal {
+    background: white;
+    border-radius: 24px;
+    padding: 32px 28px 28px;
+    max-width: 420px;
+    width: 100%;
+    box-shadow: 0 24px 64px rgba(15, 23, 42, 0.18);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.dir-modal__icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 16px;
+    background: rgba(30, 126, 52, 0.1);
+    color: var(--primary-green);
+    display: grid;
+    place-items: center;
+    align-self: center;
+}
+
+.dir-modal__icon svg {
+    width: 26px;
+    height: 26px;
+}
+
+.dir-modal__title {
+    font-size: 20px;
+    font-weight: 800;
+    color: #1f2937;
+    margin: 0;
+    text-align: center;
+}
+
+.dir-modal__body {
+    font-size: 14px;
+    color: #6b7280;
+    margin: 0;
+    text-align: center;
+    line-height: 1.6;
+}
+
+.dir-modal__coberturas {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    background: #f8fafc;
+    border: 1px solid #e6eaf0;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.dir-modal__coberturas li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 14px;
+    font-size: 13px;
+    color: #374151;
+    border-bottom: 1px solid #f0f2f5;
+}
+
+.dir-modal__coberturas li:last-child {
+    border-bottom: none;
+}
+
+.dir-modal__servicio-nombre {
+    font-weight: 500;
+}
+
+.dir-modal__nivel {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--primary-green);
+}
+
+.dir-modal__more {
+    color: #9ca3af;
+    font-style: italic;
+    font-size: 12px;
+    justify-content: center !important;
+}
+
+.dir-modal__actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    margin-top: 4px;
 }

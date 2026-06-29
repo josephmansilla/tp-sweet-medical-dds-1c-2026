@@ -31,6 +31,27 @@
     font-weight: 700;
 }
 
+/* ── Resultado de generación ─────────────────────────────────────────────── */
+.dashboard-resultado {
+    margin-bottom: 22px;
+    padding: 14px 20px;
+    border-radius: 14px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.dashboard-resultado--ok {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    color: #166534;
+}
+
+.dashboard-resultado--error {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #991b1b;
+}
+
 @media (max-width: 980px) {
     .dashboard-grid {
         grid-template-columns: repeat(2, 1fr);

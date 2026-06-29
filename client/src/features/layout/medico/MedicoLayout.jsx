@@ -30,19 +30,17 @@ const MedicoLayout = ({ user, onLogout }) => {
         setLoading(true);
         setError(null);
         try {
-            const [medicosRes, turnosRes, sedesRes, serviciosRes, disponibilidadesRes] = await Promise.all([
+            const [medicosRes, turnosRes, sedesRes, serviciosRes] = await Promise.all([
                 apiClient.get("/medicos"),
                 apiClient.get("/turnos/buscar?limit=500"),
                 apiClient.get("/sedes"),
                 apiClient.get("/servicios"),
-                apiClient.get("/disponibilidades"),
             ]);
 
             const medicosData = Array.isArray(medicosRes?.data) ? medicosRes.data : (Array.isArray(medicosRes) ? medicosRes : []);
             const turnosData = Array.isArray(turnosRes?.data) ? turnosRes.data : (Array.isArray(turnosRes) ? turnosRes : []);
             const sedesData = Array.isArray(sedesRes?.data) ? sedesRes.data : (Array.isArray(sedesRes) ? sedesRes : []);
             const serviciosData = Array.isArray(serviciosRes?.data) ? serviciosRes.data : (Array.isArray(serviciosRes) ? serviciosRes : []);
-            const disponibilidadesData = Array.isArray(disponibilidadesRes?.data) ? disponibilidadesRes.data : (Array.isArray(disponibilidadesRes) ? disponibilidadesRes : []);
 
             const matchedMedico = resolveMedico(medicosData, user);
             setMedicoActual(matchedMedico);
@@ -58,6 +56,15 @@ const MedicoLayout = ({ user, onLogout }) => {
 
             const matchedMedicoId = getEntityId(matchedMedico);
 
+            let disponibilidadesData = [];
+            try {
+                const dispRes = await apiClient.get(`/medicos/${matchedMedicoId}/disponibilidades`);
+                disponibilidadesData = Array.isArray(dispRes?.data) ? dispRes.data : (Array.isArray(dispRes) ? dispRes : []);
+            } catch (dispErr) {
+                console.warn("No se pudieron cargar disponibilidades del endpoint específico, usando disponibilidades del médico:", dispErr);
+                disponibilidadesData = Array.isArray(matchedMedico.disponibilidades) ? matchedMedico.disponibilidades : [];
+            }
+
             const filteredTurnos = turnosData
                 .filter((turno) => {
                     if (!turno) return false;
@@ -65,12 +72,7 @@ const MedicoLayout = ({ user, onLogout }) => {
                 })
                 .map(normalizeTurno);
 
-            const filteredDisponibilidades = disponibilidadesData
-                .filter((disp) => {
-                    if (!disp) return false;
-                    return getEntityId(disp.medico) === matchedMedicoId;
-                })
-                .map(normalizeDisponibilidad);
+            const filteredDisponibilidades = disponibilidadesData.map(normalizeDisponibilidad);
 
             setTurnos(filteredTurnos);
             setSedes(sedesData.map(normalizeSede));

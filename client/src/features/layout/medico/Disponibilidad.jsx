@@ -2,6 +2,8 @@ import { useState } from "react";
 import Modal from "../../../components/modals/Modal";
 import { IconClock, IconEdit, IconMapPin, IconPlus, IconTrash } from "../../../components/icons/IconsMedico";
 import { EmptyState } from "../../../components/utils/Utils";
+import { apiClient } from "../../../api/apiClient";
+import { DIA_SEMANA_UI_A_BACKEND, toBackendTime, getEntityId } from "./medicoHelpers";
 import "./Disponibilidad.css";
 
 const DIAS_SEMANA = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];
@@ -15,7 +17,7 @@ const formVacio = (sedes) => ({
     sede: sedes[0]?.id || "",
 });
 
-const Disponibilidad = ({ disponibilidades = [], sedes = [], loading, error, onCrear, onEditar, onEliminar }) => {
+const Disponibilidad = ({ disponibilidades = [], sedes = [], loading, error, medico, onDisponibilidadModificada }) => {
     const [modal, setModal] = useState(null); // null | "crear" | item (editar)
     const [form, setForm] = useState(formVacio(sedes));
     const [confirmDelete, setConfirmDelete] = useState(null);
@@ -44,14 +46,26 @@ const Disponibilidad = ({ disponibilidades = [], sedes = [], loading, error, onC
         setAccionError("");
 
         try {
+            if (!medico) throw new Error("No hay un médico asignado.");
+            const medicoId = getEntityId(medico);
+
+            const payload = {
+                diaSemana: DIA_SEMANA_UI_A_BACKEND[form.diaSemana] || form.diaSemana,
+                horaDesde: toBackendTime(form.horaDesde),
+                horaHasta: toBackendTime(form.horaHasta),
+                sede: form.sede,
+            };
+
             if (modal === "crear") {
-                await onCrear(form);
+                await apiClient.post(`/medicos/${medicoId}/disponibilidades`, payload);
             } else {
-                await onEditar(modal.id, form);
+                payload.id = modal.id;
+                await apiClient.patch(`/medicos/${medicoId}/disponibilidades/${modal.id}`, payload);
             }
+            onDisponibilidadModificada?.();
             setModal(null);
         } catch (requestError) {
-            setAccionError(requestError.message);
+            setAccionError(requestError.message || "Error al guardar la disponibilidad.");
         } finally {
             setGuardando(false);
         }
@@ -61,10 +75,22 @@ const Disponibilidad = ({ disponibilidades = [], sedes = [], loading, error, onC
         setAccionError("");
 
         try {
-            await onEliminar(item);
+            if (!medico) throw new Error("No hay un médico asignado.");
+            const medicoId = getEntityId(medico);
+
+            const payload = {
+                id: item.id,
+                diaSemana: DIA_SEMANA_UI_A_BACKEND[item.diaSemana] || item.diaSemana,
+                horaDesde: toBackendTime(item.horaDesde),
+                horaHasta: toBackendTime(item.horaHasta),
+                sede: item.sedeId,
+            };
+
+            await apiClient.delete(`/medicos/${medicoId}/disponibilidades/${item.id}`, { data: payload });
+            onDisponibilidadModificada?.();
             setConfirmDelete(null);
         } catch (requestError) {
-            setAccionError(requestError.message);
+            setAccionError(requestError.message || "Error al eliminar la disponibilidad.");
         }
     };
 

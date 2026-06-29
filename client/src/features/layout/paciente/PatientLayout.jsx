@@ -12,7 +12,7 @@ import {
 } from "../../../api/apiResources";
 import PacienteSidebar from "../../../components/sidebars/paciente/PacienteSidebar";
 import NotificacionesBell from "../../../components/notificaciones/NotificacionesBell";
-import BuscarTurno from "../../turnos/BuscarTurno";
+import BuscarTurno from "../../turnos/buscarTurno/BuscarTurno";
 import MisTurnos from "../../turnos/MisTurnos";
 import Directorio from "./Directorio";
 import {

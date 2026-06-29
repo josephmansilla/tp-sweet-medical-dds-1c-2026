@@ -32,7 +32,7 @@ const Dashboard = () => {
             <AdminTopbar
                 title="Dashboard"
                 subtitle="Resumen general del funcionamiento de la clínica."
-                actionLabel={generando ? "Generando..." : "⚡ Generar turnos"}
+                actionLabel={generando ? "Generando..." : " Generar turnos"}
                 onAction={generando ? undefined : handleGenerarTurnos}
             />
 

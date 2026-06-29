@@ -21,6 +21,18 @@ const toDatetimeLocal = (value) => {
     return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 };
 
+const formatFechaLarga = (value) => {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return "fecha no disponible";
+    return date.toLocaleString("es-AR", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        hour: "2-digit",
+        minute: "2-digit",
+    });
+};
+
 const MisTurnos = ({ turnos = [], loading, error, onActualizarTurno, onProponerCambio, onAceptarCambio, onRechazarCambio }) => {
     const [editando, setEditando] = useState(null);
     const [nuevaFecha, setNuevaFecha] = useState("");
@@ -173,28 +185,28 @@ const MisTurnos = ({ turnos = [], loading, error, onActualizarTurno, onProponerC
                 >
                     <div className="modal-form">
                         {esPendiente ? (
-                            <>
+                            editando.propuestoPor === "MEDICO" ? (
                                 <p className="modal-info">
-                                    Se propuso cambiar este turno al{" "}
-                                    <strong>
-                                        {new Date(editando.fechaHora).toLocaleString("es-AR", {
-                                            weekday: "long",
-                                            day: "numeric",
-                                            month: "long",
-                                            hour: "2-digit",
-                                            minute: "2-digit",
-                                        })}
-                                    </strong>. ¿Aceptás el nuevo horario?
+                                    Propusiste cambiar este turno al{" "}
+                                    <strong>{formatFechaLarga(editando.fechaHoraPropuesta)}</strong>.
+                                    Esperando que el paciente acepte o rechace.
                                 </p>
-                                <div className="modal-form__actions">
-                                    <button className="btn-ghost btn-ghost--danger" onClick={() => handleRechazar(editando)} disabled={guardando}>
-                                        Rechazar
-                                    </button>
-                                    <button className="primary-button" onClick={() => handleAceptar(editando)} disabled={guardando}>
-                                        {guardando ? "Guardando..." : "Aceptar cambio"}
-                                    </button>
-                                </div>
-                            </>
+                            ) : (
+                                <>
+                                    <p className="modal-info">
+                                        El paciente propuso cambiar este turno al{" "}
+                                        <strong>{formatFechaLarga(editando.fechaHoraPropuesta)}</strong>. ¿Aceptás el nuevo horario?
+                                    </p>
+                                    <div className="modal-form__actions">
+                                        <button className="btn-ghost btn-ghost--danger" onClick={() => handleRechazar(editando)} disabled={guardando}>
+                                            Rechazar
+                                        </button>
+                                        <button className="primary-button" onClick={() => handleAceptar(editando)} disabled={guardando}>
+                                            {guardando ? "Guardando..." : "Aceptar cambio"}
+                                        </button>
+                                    </div>
+                                </>
+                            )
                         ) : (
                             <>
                                 <label className="form-field">

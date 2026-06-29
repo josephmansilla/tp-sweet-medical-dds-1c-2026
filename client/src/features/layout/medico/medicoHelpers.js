@@ -40,6 +40,8 @@ export const normalizeTurno = (turno) => ({
     pacienteRaw: turno.paciente ?? null,
     sede: formatSede(turno.sede),
     fechaHora: turno.fechaHora,
+    fechaHoraPropuesta: turno.fechaHoraPropuesta ?? null,
+    propuestoPor: turno.propuestoPor ?? null,
     duracion: turno.duracion,
     costo: turno.costo || 0,
     estado: String(turno.estado || "").toLowerCase(),

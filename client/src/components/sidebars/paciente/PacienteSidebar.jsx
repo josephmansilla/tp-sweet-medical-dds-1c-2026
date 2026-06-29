@@ -10,7 +10,12 @@ const NAV_ITEMS = [
 const PacienteSidebar = ({ currentPage, onNavigate, user, onLogout }) => (
     <aside className="patient-sidebar">
         <div className="patient-sidebar__brand">
-            <div className="patient-sidebar__logo">SM</div>
+          <img
+              src="/logo192.png"
+              alt="Logo Sweet Medical"
+              className="admin-sidebar__logo"
+              style={{ width: '40px', height: '40px', objectFit: 'contain' }}
+          />
             <span>Sweet Medical</span>
         </div>
 

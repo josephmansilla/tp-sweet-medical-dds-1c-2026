@@ -82,7 +82,12 @@ const Login = ({ onLogin }) => {
     return (
         <main className="login-page">
             <section className="login-page__hero">
-                <div className="login-page__logo">SM</div>
+                <img
+                    src="/logo192.png"
+                    alt="Logo Sweet Medical"
+                    className="admin-sidebar__logo"
+                    style={{ width: '40px', height: '40px', objectFit: 'contain' }}
+                />
                 <p className="login-page__eyebrow">Sweet Medical</p>
                 <h1>Gestioná tu centro médico de forma simple.</h1>
                 <p className="login-page__description">

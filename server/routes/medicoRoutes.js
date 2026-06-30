@@ -57,6 +57,10 @@ router.route("/:medicoId/servicios/:servicioId")
     .get((req, res, next) => {
       medicoController.tieneServicio(req, res, next)
     })
+router.route("/:medicoId/servicios")
+    .get((req, res, next) => {
+        medicoController.obtenerServicios(req, res, next);
+    });
 
 /* ==== NOTIFICACIONES ==== */
 router.route("/:medicoId/notificaciones")

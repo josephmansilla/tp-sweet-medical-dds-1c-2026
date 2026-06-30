@@ -227,6 +227,23 @@ export class MedicoController {
     }
   }
 
+  async obtenerServicios(req, res, next) {
+    try {
+      const { medicoId } = req.params;
+
+      const servicios = await this.medicoService.obtenerServicios(medicoId);
+
+      console.log("SERVICIOS EN CONTROLLER:", servicios);
+
+      return res.status(200).json({
+        status: "success",
+        data: servicios,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
   asignarUsuario = async (req, res, next) => {
     try {
       logger.info('Asignando usuario %s al medicoId: %s', req.body.usuarioId, req.params.medicoId);

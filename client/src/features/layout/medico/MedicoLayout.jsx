@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { apiClient } from "../../../api/apiClient";
-import { actualizarTurno, aceptarCambioFecha, rechazarCambioFecha, proponerCambioFecha } from "../../../api/apiResources";
 import MedicoSidebar from "../../../components/sidebars/medico/MedicoSidebar";
 import NotificacionesBell from "../../../components/notificaciones/NotificacionesBell";
 import Disponibilidad from "./Disponibilidad";
@@ -15,6 +14,13 @@ import {
     normalizeDisponibilidad,
     resolveMedico,
 } from "./medicoHelpers";
+import {
+    actualizarTurno,
+    aceptarCambioFecha,
+    rechazarCambioFecha,
+    proponerCambioFecha,
+    agregarServicioAMedico,
+} from "../../../api/apiResources";
 import "./MedicoLayout.css";
 
 const MedicoLayout = ({ user, onLogout }) => {
@@ -23,6 +29,7 @@ const MedicoLayout = ({ user, onLogout }) => {
     const [turnos, setTurnos] = useState([]);
     const [sedes, setSedes] = useState([]);
     const [servicios, setServicios] = useState([]);
+    const [todosServicios, setTodosServicios] = useState([]);
     const [disponibilidades, setDisponibilidades] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
@@ -32,17 +39,28 @@ const MedicoLayout = ({ user, onLogout }) => {
         setLoading(true);
         setError(null);
         try {
-            const [medicosRes, turnosRes, sedesRes, serviciosRes] = await Promise.all([
+            const [medicosRes, turnosRes, sedesRes, todosServiciosRes] = await Promise.all([
                 apiClient.get("/medicos"),
                 apiClient.get("/turnos/buscar?limit=500"),
                 apiClient.get("/sedes"),
                 apiClient.get("/servicios"),
             ]);
 
-            const medicosData = Array.isArray(medicosRes?.data) ? medicosRes.data : (Array.isArray(medicosRes) ? medicosRes : []);
-            const turnosData = Array.isArray(turnosRes?.data) ? turnosRes.data : (Array.isArray(turnosRes) ? turnosRes : []);
-            const sedesData = Array.isArray(sedesRes?.data) ? sedesRes.data : (Array.isArray(sedesRes) ? sedesRes : []);
-            const serviciosData = Array.isArray(serviciosRes?.data) ? serviciosRes.data : (Array.isArray(serviciosRes) ? serviciosRes : []);
+            const medicosData = Array.isArray(medicosRes?.data)
+                ? medicosRes.data
+                : (Array.isArray(medicosRes) ? medicosRes : []);
+
+            const turnosData = Array.isArray(turnosRes?.data)
+                ? turnosRes.data
+                : (Array.isArray(turnosRes) ? turnosRes : []);
+
+            const sedesData = Array.isArray(sedesRes?.data)
+                ? sedesRes.data
+                : (Array.isArray(sedesRes) ? sedesRes : []);
+
+            const todosServiciosData = Array.isArray(todosServiciosRes?.data)
+                ? todosServiciosRes.data
+                : (Array.isArray(todosServiciosRes) ? todosServiciosRes : []);
 
             const matchedMedico = resolveMedico(medicosData, user);
             setMedicoActual(matchedMedico);
@@ -51,12 +69,30 @@ const MedicoLayout = ({ user, onLogout }) => {
                 console.warn("No se encontró un médico asociado al usuario actual:", user);
                 setTurnos([]);
                 setSedes(sedesData.map(normalizeSede));
-                setServicios(serviciosData.map(normalizeServicio));
+                setServicios([]);
+                setTodosServicios(todosServiciosData.map(normalizeServicio));
                 setDisponibilidades([]);
                 return;
             }
 
             const matchedMedicoId = getEntityId(matchedMedico);
+
+            let serviciosData = [];
+
+            try {
+                const serviciosRes = await apiClient.get(
+                    `/medicos/${matchedMedicoId}/servicios`
+                );
+
+                console.log("Respuesta del backend:", serviciosRes.data);
+
+                const raw = serviciosRes?.data;
+
+                serviciosData = Array.isArray(raw) ? raw : [];
+            } catch (servErr) {
+                console.warn("No se pudieron cargar los servicios:", servErr);
+                serviciosData = [];
+            }
 
             let disponibilidadesData = [];
             try {
@@ -77,6 +113,7 @@ const MedicoLayout = ({ user, onLogout }) => {
             setTurnos(filteredTurnos);
             setSedes(sedesData.map(normalizeSede));
             setServicios(serviciosData.map(normalizeServicio));
+            setTodosServicios(todosServiciosData.map(normalizeServicio));
             setDisponibilidades(disponibilidadesData.map(normalizeDisponibilidad));
         } catch (err) {
             console.error("Error cargando datos del médico:", err);
@@ -114,6 +151,20 @@ const MedicoLayout = ({ user, onLogout }) => {
         loadData();
     };
 
+    const handleAgregarServicio = async (servicioId) => {
+        await agregarServicioAMedico(
+            getEntityId(medicoActual),
+            servicioId
+        );
+
+        await loadData();
+    };
+
+    const serviciosDisponibles = todosServicios.filter(
+        (servicio) =>
+            !servicios.some((s) => s.id === servicio.id)
+    );
+
     return (
         <div className="medico-layout">
             <NotificacionesBell user={user} />
@@ -145,10 +196,10 @@ const MedicoLayout = ({ user, onLogout }) => {
                 {activePage === "servicios" && (
                     <Servicios
                         servicios={servicios}
+                        serviciosDisponibles={serviciosDisponibles}
                         loading={loading}
                         error={error}
-                        medico={medicoActual}
-                        onServicioModificado={loadData}
+                        onAgregarServicio={handleAgregarServicio}
                     />
                 )}
             </main>

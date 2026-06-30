@@ -46,102 +46,100 @@ export class GeneradorTurno {
   }
 
   async generarTurnosDisponibles({
-  fechaDesde = new Date(),
-  horizonteDias = this.horizonteDias,
-  duracionMinutos = this.duracionMinutosDefault
-} = {}) {
+                                   fechaDesde = new Date(),
+                                   horizonteDias = this.horizonteDias,
+                                   duracionMinutos = this.duracionMinutosDefault
+                                 } = {}) {
 
-  const medicos = await MedicoModel
-    .find({ activo: true })
-    .lean();
+    const ahora = new Date();
 
-  const fechaHasta = this.sumarDias(fechaDesde, horizonteDias);
+    // normalización de fecha de inicio
+    const fechaInicioReal = fechaDesde > ahora ? fechaDesde : ahora;
 
+    const medicos = await MedicoModel.find({ activo: true }).lean();
 
-  const turnosExistentes = await TurnoModel.find({
-    eliminado: false,
-    fechaHora: {
-      $gte: this.inicioDelDia(fechaDesde),
-      $lte: fechaHasta
-    }
-  }).lean();
+    const fechaHasta = this.sumarDias(fechaInicioReal, horizonteDias);
 
-  // El hook pre-find popula id_medico, por eso normalizamos el id (puede venir como objeto)
-  const claveTurno = (idMedico, fechaHora) =>
-    `${(idMedico?._id ?? idMedico).toString()}-${new Date(fechaHora).toISOString()}`;
+    const turnosExistentes = await TurnoModel.find({
+      eliminado: false,
+      fechaHora: {
+        $gte: this.inicioDelDia(fechaInicioReal),
+        $lte: fechaHasta
+      }
+    }).lean();
 
-  const existentesSet = new Set(
-    turnosExistentes.map(t => claveTurno(t.id_medico, t.fechaHora))
-  );
+    const claveTurno = (idMedico, fechaHora) =>
+        `${(idMedico?._id ?? idMedico).toString()}-${new Date(fechaHora).toISOString()}`;
 
-  const nuevosTurnos = [];
+    const existentesSet = new Set(
+        turnosExistentes.map(t => claveTurno(t.id_medico, t.fechaHora))
+    );
 
-  for (const medico of medicos) {
+    const nuevosTurnos = [];
 
+    for (const medico of medicos) {
 
-    for (const disponibilidad of medico.disponibilidades ?? []) {
+      for (const disponibilidad of medico.disponibilidades ?? []) {
 
+        const fechas = this.fechasParaDisponibilidad(
+            fechaInicioReal,
+            horizonteDias,
+            disponibilidad.diaSemana
+        );
 
-      const fechas = this.fechasParaDisponibilidad(
-        fechaDesde,
-        horizonteDias,
-        disponibilidad.diaSemana
-      );
+        for (const fecha of fechas) {
 
+          const inicio = this.aplicarHora(fecha, disponibilidad.horaDesde);
+          const fin = this.aplicarHora(fecha, disponibilidad.horaHasta);
 
-      for (const fecha of fechas) {
+          for (
+              let cursor = new Date(inicio);
+              cursor < fin;
+              cursor = this.sumarMinutos(cursor, duracionMinutos)
+          ) {
 
+            const slot = new Date(cursor);
+            slot.setSeconds(0, 0);
 
-        const inicio = this.aplicarHora(fecha, disponibilidad.horaDesde);
-        const fin = this.aplicarHora(fecha, disponibilidad.horaHasta);
+            // 🔴 FIX CLAVE: evitar turnos en el pasado
+            if (slot <= ahora) continue;
 
-        for (
-          let cursor = new Date(inicio);
-          cursor < fin;
-          cursor = this.sumarMinutos(cursor, duracionMinutos)
-        ) {
+            const finTurno = this.sumarMinutos(slot, duracionMinutos);
+            if (finTurno > fin) break;
 
-          const finTurno = this.sumarMinutos(cursor, duracionMinutos);
+            const key = claveTurno(medico._id, slot);
 
-          if (finTurno > fin) break;
+            if (existentesSet.has(key)) continue;
 
-          cursor.setSeconds(0, 0);
+            existentesSet.add(key);
 
-          const key = claveTurno(medico._id, cursor);
-
-          if (existentesSet.has(key)) continue;
-
-          // Tambien lo agregamos para no duplicar dentro de la misma corrida
-          existentesSet.add(key);
-
-          nuevosTurnos.push({
-            id_medico: medico._id,
-            paciente: null,
-            fechaHora: new Date(cursor),
-            duracion: duracionMinutos,
-            sede: disponibilidad.sede,
-            servicios: medico.servicios,
-            estado: EstadoTurnoEnum.DISPONIBLE.nombre,
-            historial: [],
-            costo: 0,
-            eliminado: false
-          });
+            nuevosTurnos.push({
+              id_medico: medico._id,
+              paciente: null,
+              fechaHora: slot,
+              duracion: duracionMinutos,
+              sede: disponibilidad.sede,
+              servicios: medico.servicios,
+              estado: EstadoTurnoEnum.DISPONIBLE.nombre,
+              historial: [],
+              costo: 0,
+              eliminado: false
+            });
+          }
         }
       }
     }
+
+    let creados = [];
+
+    if (nuevosTurnos.length > 0) {
+      creados = await TurnoModel.insertMany(nuevosTurnos);
+    }
+
+    console.log(`[OK] Turnos creados: ${creados.length}`);
+
+    return creados;
   }
-
-  
-  let creados = [];
-
-  if (nuevosTurnos.length > 0) {
-    creados = await TurnoModel.insertMany(nuevosTurnos);
-  }
-
-  console.log(`[OK] Turnos creados: ${creados.length}`);
-
-  return creados;
-}
 
   fechasParaDisponibilidad(
     fechaDesde,

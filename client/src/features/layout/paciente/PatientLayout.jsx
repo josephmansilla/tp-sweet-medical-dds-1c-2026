@@ -133,8 +133,8 @@ const PatientLayout = ({ user, onLogout }) => {
     return (
         <div className="patient-layout">
             <NotificacionesBell user={user} />
-            <PacienteSidebar activePage={activePage} onNavigate={setActivePage} user={user} onLogout={onLogout} />
-            <main className="patient-layout__main">
+            <PacienteSidebar currentPage={activePage} onNavigate={setActivePage} user={user} onLogout={onLogout} />
+            <main id="patient-main-content" className="patient-layout__main" tabIndex={-1} aria-label="Contenido principal">
                 {activePage === "turnos" && (
                     <MisTurnos
                         turnos={turnos.filter((t) => t.pacienteId === getEntityId(pacienteActual))}

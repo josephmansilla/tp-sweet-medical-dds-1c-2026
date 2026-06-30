@@ -70,7 +70,9 @@ const AdminLayout = ({ user, onLogout }) => {
                 onLogout={onLogout}
             />
 
-            <main className="admin-layout__main">{renderPage()}</main>
+            <main id="admin-main-content" className="admin-layout__main" tabIndex={-1} aria-label="Contenido principal">
+                {renderPage()}
+            </main>
         </div>
     );
 };

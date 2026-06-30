@@ -33,6 +33,8 @@ const roleLabels = {
 const AdminSidebar = ({ currentPage, onNavigate, user, onLogout }) => {
     return (
         <aside className="admin-sidebar">
+            <a href="#admin-main-content" className="skip-link">Saltar al contenido principal</a>
+
             <div className="admin-sidebar__brand">
                 <img
                     src="/logo192.png"
@@ -47,22 +49,23 @@ const AdminSidebar = ({ currentPage, onNavigate, user, onLogout }) => {
                 </div>
             </div>
 
-            <nav className="admin-sidebar__nav">
+            <nav className="admin-sidebar__nav" aria-label="Navegación principal del panel de administración">
                 {navigationItems.map((item) => (
                     <button
                         key={item.id}
                         type="button"
                         className={`admin-sidebar__item ${currentPage === item.id ? "admin-sidebar__item--active" : ""}`}
                         onClick={() => onNavigate(item.id)}
+                        aria-current={currentPage === item.id ? "page" : undefined}
                     >
-                        <span>{item.icon}</span>
+                        <span aria-hidden="true">{item.icon}</span>
                         {item.label}
                     </button>
                 ))}
             </nav>
 
             <div className="admin-sidebar__user">
-                <div className="admin-sidebar__avatar">{user.displayName?.[0] || "U"}</div>
+                <div className="admin-sidebar__avatar" aria-hidden="true">{user.displayName?.[0] || "U"}</div>
 
                 <div>
                     <strong>{user.displayName}</strong>
@@ -70,8 +73,8 @@ const AdminSidebar = ({ currentPage, onNavigate, user, onLogout }) => {
                 </div>
             </div>
 
-            <button className="admin-sidebar__logout" type="button" onClick={onLogout}>
-                <IconLogout />
+            <button className="admin-sidebar__logout" type="button" onClick={onLogout} aria-label="Cerrar sesión">
+                <IconLogout aria-hidden="true" />
                 <span>Cerrar sesión</span>
             </button>
         </aside>

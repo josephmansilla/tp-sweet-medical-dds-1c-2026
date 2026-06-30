@@ -117,8 +117,8 @@ const MedicoLayout = ({ user, onLogout }) => {
     return (
         <div className="medico-layout">
             <NotificacionesBell user={user} />
-            <MedicoSidebar activePage={activePage} onNavigate={setActivePage} user={user} onLogout={onLogout} />
-            <main className="medico-layout__main">
+            <MedicoSidebar currentPage={activePage} onNavigate={setActivePage} user={user} onLogout={onLogout} />
+            <main id="medico-main-content" className="medico-layout__main" tabIndex={-1} aria-label="Contenido principal">
                 {activePage === "turnos" && (
                     <MisTurnos
                         turnos={turnos}

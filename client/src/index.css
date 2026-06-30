@@ -33,6 +33,31 @@ button {
   box-shadow: none;
 }
 
+/* Accesibilidad: indicador de foco visible para navegación por teclado (tab) */
+button:focus-visible,
+a:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid var(--primary-orange);
+  outline-offset: 2px;
+}
+
+/* Accesibilidad: enlace "saltar al contenido", oculto hasta recibir foco por teclado */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: var(--primary-green);
+  color: var(--primary-white);
+  padding: 10px 16px;
+  z-index: 1000;
+  border-radius: 0 0 6px 0;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  left: 0;
+}
+
 html, body, #root {
   height: 100%;
   width: 100%;

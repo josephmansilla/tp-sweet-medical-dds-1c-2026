@@ -6,9 +6,9 @@ import '../../index.css';
 const Navbar = () => {
   return (
       <header className="navbar-bg">
-        <nav className="navbar">
+        <nav className="navbar" aria-label="Navegación principal">
           <div className="navbar-section left">
-            <button className="menu-icon">☰</button>
+            <button className="menu-icon" aria-label="Abrir menú">☰</button>
           </div>
 
           <div className="navbar-section center">
@@ -18,9 +18,9 @@ const Navbar = () => {
           </div>
 
           <div className="navbar-section right">
-            <button className="cart">
-              <FaShoppingCart color="white"/>
-              <span className="cart-count">0</span>
+            <button className="cart" aria-label="Carrito de compras, 0 productos">
+              <FaShoppingCart color="white" aria-hidden="true"/>
+              <span className="cart-count" aria-hidden="true">0</span>
             </button>
           </div>
         </nav>

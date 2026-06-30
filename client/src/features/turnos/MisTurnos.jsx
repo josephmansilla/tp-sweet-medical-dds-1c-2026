@@ -3,8 +3,17 @@ import TurnoCard from "../../components/cards/TurnoCard";
 import Modal from "../../components/modals/Modal";
 import Toast from "../../components/toast/Toast";
 import { IconCalendar, IconClock } from "../../components/icons/IconsPaciente";
-import { EmptyState } from "../../components/utils/Utils";
+import { EmptyState, FiltroEstado } from "../../components/utils/Utils";
 import "../../components/toast/Toast.css";
+
+const FILTROS_ESTADO = [
+    { value: "todos", label: "Todos" },
+    { value: "pendiente_confirmacion", label: "Pendiente de confirmación" },
+    { value: "reservado", label: "Reservado" },
+    { value: "confirmado", label: "Confirmado" },
+    { value: "realizado", label: "Realizado" },
+    { value: "cancelado", label: "Cancelado" },
+];
 
 const toDatetimeLocal = (value) => {
     const date = new Date(value);
@@ -30,9 +39,15 @@ const MisTurnos = ({ turnos = [], loading, error, paciente, onCancelar, onPropon
     const [editando, setEditando] = useState(null);
     const [nuevaFecha, setNuevaFecha] = useState("");
     const [guardando, setGuardando] = useState(false);
+    const [filtroEstado, setFiltroEstado] = useState("todos");
+
+    const turnosFiltrados = useMemo(() => {
+        if (filtroEstado === "todos") return turnos;
+        return turnos.filter((t) => t.estado === filtroEstado);
+    }, [turnos, filtroEstado]);
 
     const { pendientes, proximos, historial } = useMemo(() => {
-        return turnos.reduce(
+        return turnosFiltrados.reduce(
             (groups, turno) => {
                 const fecha = new Date(turno.fechaHora);
                 const esPasado = !Number.isNaN(fecha.getTime()) && fecha < new Date();
@@ -49,7 +64,7 @@ const MisTurnos = ({ turnos = [], loading, error, paciente, onCancelar, onPropon
             },
             { pendientes: [], proximos: [], historial: [] },
         );
-    }, [turnos]);
+    }, [turnosFiltrados]);
 
     const handleCancelar = async (turno) => {
         try {
@@ -126,6 +141,8 @@ const MisTurnos = ({ turnos = [], loading, error, paciente, onCancelar, onPropon
                     <h2>Mis turnos</h2>
                 </div>
             </div>
+
+            <FiltroEstado options={FILTROS_ESTADO} value={filtroEstado} onChange={setFiltroEstado} />
 
             {error && <div className="patient-state patient-state--error">{error}</div>}
 

@@ -71,6 +71,12 @@
     color: #6b7280;
 }
 
+.login-page__back {
+    margin-top: 42px;
+    align-self: flex-start;
+    font-size: 14px;
+}
+
 .login-page__panel {
     display: grid;
     place-items: center;

@@ -4,9 +4,18 @@ import Modal from "../../../components/modals/Modal";
 import Toast from "../../../components/toast/Toast";
 import HistorialPacienteModal from "../../../components/cards/HistorialPacienteModal";
 import { IconCalendar, IconClock } from "../../../components/icons/IconsMedico";
-import { EmptyState } from "../../../components/utils/Utils";
+import { EmptyState, FiltroEstado } from "../../../components/utils/Utils";
 import { esProximo } from "../../../components/utils/MedicoUtils";
 import "../../../components/toast/Toast.css";
+
+const FILTROS_ESTADO = [
+    { value: "todos", label: "Todos" },
+    { value: "pendiente_confirmacion", label: "Pendiente de confirmación" },
+    { value: "reservado", label: "Reservado" },
+    { value: "confirmado", label: "Confirmado" },
+    { value: "realizado", label: "Realizado" },
+    { value: "cancelado", label: "Cancelado" },
+];
 
 const puedeCancelar = (turno) => {
     const fechaTurno = new Date(turno.fechaHora);
@@ -39,9 +48,15 @@ const MisTurnos = ({ turnos = [], loading, error, onActualizarTurno, onProponerC
     const [viendoPaciente, setViendoPaciente] = useState(null);
     const [guardando, setGuardando] = useState(false);
     const [toastError, setToastError] = useState("");
+    const [filtroEstado, setFiltroEstado] = useState("todos");
+
+    const turnosFiltrados = useMemo(() => {
+        if (filtroEstado === "todos") return turnos;
+        return turnos.filter((t) => t.estado === filtroEstado);
+    }, [turnos, filtroEstado]);
 
     const { proximos, historial } = useMemo(() => {
-        return turnos.reduce(
+        return turnosFiltrados.reduce(
             (groups, turno) => {
                 if (esProximo(turno)) {
                     groups.proximos.push(turno);
@@ -52,7 +67,7 @@ const MisTurnos = ({ turnos = [], loading, error, onActualizarTurno, onProponerC
             },
             { proximos: [], historial: [] },
         );
-    }, [turnos]);
+    }, [turnosFiltrados]);
 
     const abrirEdicion = (turno) => {
         setToastError("");
@@ -125,6 +140,8 @@ const MisTurnos = ({ turnos = [], loading, error, onActualizarTurno, onProponerC
                     <h2>Mis turnos</h2>
                 </div>
             </div>
+
+            <FiltroEstado options={FILTROS_ESTADO} value={filtroEstado} onChange={setFiltroEstado} />
 
             {error && <div className="patient-state patient-state--error">{error}</div>}
 

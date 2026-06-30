@@ -79,6 +79,40 @@
     background: white;
 }
 
+/* ── Filtro de estado (chips) ────────────────────────────────────────────── */
+.estado-filtros {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 18px;
+}
+
+.estado-filtros__chip {
+    padding: 8px 16px;
+    border-radius: 999px;
+    border: 1px solid #e6eaf0;
+    background: white;
+    color: #6b7280;
+    font-size: 13px;
+    font-weight: 600;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.estado-filtros__chip:hover {
+    background: #f5f7fb;
+    color: #1f2937;
+}
+
+.estado-filtros__chip--activo {
+    background: var(--primary-green);
+    border-color: var(--primary-green);
+    color: white;
+}
+
+.estado-filtros__chip--activo:hover {
+    background: #166229;
+}
+
 .empty-state svg {
     color: #d1d5db;
     width: 36px;

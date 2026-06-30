@@ -11,7 +11,7 @@ const AdminTopbar = ({ title, subtitle, actionLabel, onAction, secondaryActionLa
 
             <div style={{ display: "flex", gap: "1rem" }}>
                 {secondaryActionLabel && (
-                    <button className="admin-topbar__action" style={{ background: "#3b82f6" }} type="button" onClick={onSecondaryAction}>
+                    <button className="admin-topbar__action" type="button" onClick={onSecondaryAction}>
                         {secondaryActionLabel}
                     </button>
                 )}

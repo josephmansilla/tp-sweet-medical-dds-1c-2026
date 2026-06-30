@@ -1,9 +1,11 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { login, register } from "../../api/apiAuth";
 import "./Login.css";
 
-const Login = ({ onLogin }) => {
-    const [modo, setModo] = useState("login"); // "login" | "registro"
+const Login = ({ onLogin, initialMode = "login" }) => {
+    const navigate = useNavigate();
+    const [modo, setModo] = useState(initialMode); // "login" | "registro"
 
     const [formLogin, setFormLogin] = useState({ username: "", password: "" });
     const [formRegistro, setFormRegistro] = useState({
@@ -77,6 +79,7 @@ const Login = ({ onLogin }) => {
         setModo(nuevoModo);
         setError("");
         setExito("");
+        navigate(nuevoModo === "registro" ? "/registro" : "/login");
     };
 
     return (
@@ -93,10 +96,9 @@ const Login = ({ onLogin }) => {
                 <p className="login-page__description">
                     Administrá servicios, médicos, pacientes y turnos desde un único panel.
                 </p>
-                <div className="login-page__hint">
-                    <strong>Acceso administrador</strong>
-                    <span>Credenciales: admin / admin</span>
-                </div>
+                <button type="button" className="link-button login-page__back" onClick={() => navigate("/")}>
+                    ← Volver al inicio
+                </button>
             </section>
 
             <section className="login-page__panel">

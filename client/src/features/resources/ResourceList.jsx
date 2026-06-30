@@ -52,8 +52,6 @@ const ResourceList = ({ title, subtitle, fetchData, columns, searchKeys = [], se
             <AdminTopbar
                 title={title}
                 subtitle={subtitle}
-                actionLabel="Actualizar"
-                onAction={loadData}
                 secondaryActionLabel={secondaryActionLabel}
                 onSecondaryAction={onSecondaryAction}
             />

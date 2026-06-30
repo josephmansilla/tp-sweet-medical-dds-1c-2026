@@ -19,3 +19,18 @@ export const EmptyState = ({ icon, title, subtitle }) => (
         {subtitle && <span>{subtitle}</span>}
     </div>
 );
+
+export const FiltroEstado = ({ options, value, onChange }) => (
+    <div className="estado-filtros" role="group" aria-label="Filtrar turnos por estado">
+        {options.map((opt) => (
+            <button
+                key={opt.value}
+                type="button"
+                className={`estado-filtros__chip${value === opt.value ? " estado-filtros__chip--activo" : ""}`}
+                onClick={() => onChange(opt.value)}
+            >
+                {opt.label}
+            </button>
+        ))}
+    </div>
+);

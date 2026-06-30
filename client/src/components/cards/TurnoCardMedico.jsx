@@ -1,4 +1,4 @@
-import { IconCheck, IconClock, IconEdit, IconMapPin, IconUser, IconX } from "../icons/IconsMedico";
+import { IconCalendarCheck, IconCheck, IconClock, IconEdit, IconMapPin, IconUser, IconX } from "../icons/IconsMedico";
 import { BadgeEstado, formatFechaHora } from "../utils/MedicoUtils";
 import "./TurnoCardMedico.css";
 
@@ -43,33 +43,37 @@ const TurnoCardMedico = ({ turno, acciones = false, onVerPaciente, onConfirmar, 
                 <div className="turno-card__actions-right">
                     {turno.estado === "reservado" && (
                         <button
-                            className="btn-icon btn-icon--confirm"
-                            title="Confirmar turno"
+                            className="btn-ghost btn-ghost--confirm"
+                            aria-label="Confirmar turno"
                             onClick={() => onConfirmar?.(turno)}
                         >
-                            <IconCheck />
+                            <IconCheck /> Confirmar
                         </button>
                     )}
                     {(turno.estado === "confirmado" || turno.estado === "reservado") && (
                         <>
                             <button
-                                className="btn-icon btn-icon--success"
-                                title="Marcar como realizado"
+                                className="btn-ghost btn-ghost--success"
+                                aria-label="Marcar turno como realizado"
                                 onClick={() => onMarcarRealizado?.(turno)}
                             >
-                                <IconCheck />
+                                <IconCalendarCheck /> Realizado
                             </button>
                             <button
-                                className="btn-icon btn-icon--danger"
-                                title="Cancelar turno"
+                                className="btn-ghost btn-ghost--danger"
+                                aria-label="Cancelar turno"
                                 onClick={() => onCancelar?.(turno)}
                             >
-                                <IconX />
+                                <IconX /> Cancelar
                             </button>
                         </>
                     )}
-                    <button className="btn-icon" title="Editar" onClick={() => onEditar?.(turno)}>
-                        <IconEdit />
+                    <button
+                        className="btn-ghost"
+                        aria-label="Editar turno"
+                        onClick={() => onEditar?.(turno)}
+                    >
+                        <IconEdit /> Editar
                     </button>
                 </div>
             </div>

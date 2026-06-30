@@ -74,6 +74,7 @@
 .turno-card__actions {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: 8px;
     padding-top: 6px;
     border-top: 1px solid #f0f2f5;
@@ -81,6 +82,7 @@
 
 .turno-card__actions-right {
     display: flex;
+    flex-wrap: wrap;
     gap: 6px;
     margin-left: auto;
 }
@@ -95,6 +97,7 @@
     font-weight: 600;
     color: #6b7280;
     background: #f5f7fb;
+    white-space: nowrap;
     transition: background 0.15s, color 0.15s;
 }
 
@@ -105,6 +108,12 @@
 
 .btn-ghost--patient { color: #3b82f6; background: #eff6ff; }
 .btn-ghost--patient:hover { background: #dbeafe; }
+
+.btn-ghost--confirm { color: #2563eb; background: #eff6ff; }
+.btn-ghost--confirm:hover { background: #dbeafe; }
+
+.btn-ghost--success { color: var(--primary-green); background: rgba(30, 126, 52, 0.1); }
+.btn-ghost--success:hover { background: rgba(30, 126, 52, 0.18); }
 
 .btn-icon {
     width: 34px;

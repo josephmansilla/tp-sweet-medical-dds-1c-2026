@@ -83,8 +83,8 @@ const PatientLayout = ({ user, onLogout }) => {
 
             setTurnos(normalizedTurnos);
             setMedicos(medicosData.map(normalizeMedico));
-            setSedes(sedesData.map(normalizeSede));
-            setServicios(serviciosData.map(normalizeServicio));
+            setSedes(sedesData.map((sede) => normalizeSede(sede, medicosData)));
+            setServicios(serviciosData.map((servicio) => normalizeServicio(servicio, medicosData)));
             setPlanes(Array.isArray(planesData) ? planesData.map((p) => ({ ...p, id: p._id || p.id })) : []);
             setObrasSociales(Array.isArray(osData) ? osData.map((os) => ({ ...os, id: os._id || os.id })) : []);
         } catch (err) {

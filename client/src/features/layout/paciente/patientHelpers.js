@@ -86,20 +86,40 @@ export const normalizeMedico = (medico) => ({
     rating: medico.rating || "-",
 });
 
-export const normalizeSede = (sede) => ({
-    id: getEntityId(sede),
-    nombre: sede.nombre || "Sede sin nombre",
-    direccion: formatDireccion(sede.direccion),
-    telefono: sede.telefono || "-",
-    servicios: sede.servicios?.length || 0,
-});
+export const normalizeSede = (sede, medicos = []) => {
+    const sedeId = getEntityId(sede);
+    const serviciosIds = new Set();
+    medicos.forEach((medico) => {
+        const medicoSedeIds = (medico.sedes || []).map(getEntityId);
+        if (!medicoSedeIds.includes(sedeId)) return;
+        (medico.servicios || []).forEach((servicio) => {
+            const servicioId = getEntityId(servicio);
+            if (servicioId) serviciosIds.add(servicioId);
+        });
+    });
 
-export const normalizeServicio = (servicio) => ({
-    id: getEntityId(servicio),
-    nombre: servicio.nombre || "Servicio sin nombre",
-    descripcion: servicio.descripcion || servicio.tipoServicio || "Sin descripcion",
-    medicos: servicio.medicos?.length || 0,
-});
+    return {
+        id: sedeId,
+        nombre: sede.nombre || "Sede sin nombre",
+        direccion: formatDireccion(sede.direccion),
+        telefono: sede.telefono || "-",
+        servicios: serviciosIds.size,
+    };
+};
+
+export const normalizeServicio = (servicio, medicos = []) => {
+    const servicioId = getEntityId(servicio);
+    const medicosCount = medicos.filter((medico) =>
+        (medico.servicios || []).some((s) => getEntityId(s) === servicioId)
+    ).length;
+
+    return {
+        id: servicioId,
+        nombre: servicio.nombre || "Servicio sin nombre",
+        descripcion: servicio.descripcion || servicio.tipoServicio || "Sin descripcion",
+        medicos: medicosCount,
+    };
+};
 
 export const resolvePaciente = (pacientes, user) => {
     const userId = user?.pacienteId || user?.id || user?._id;

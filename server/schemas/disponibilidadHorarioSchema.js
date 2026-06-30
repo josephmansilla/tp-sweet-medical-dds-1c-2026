@@ -5,7 +5,7 @@ import { sedeSchema } from "./sedeSchema.js";
 import { DisponibilidadHoraria } from "../domain/actores/disponbilidad/disponibilidadHoraria.js";
 
 export const disponibilidadHorariaSchema = z.object({
-  id: z.number(),
+  id: z.union([z.string(), z.number()]).optional(),
   diaSemana: z.enum(DiaSemanaEnumValores),
   horaDesde: z.iso.time(),
   horaHasta: z.iso.time(),

@@ -4,8 +4,7 @@
 - Integrante 2: Santiago Nicolas Torres Franco
 - Integrante 3: Lisandro Gabriel Rios
 - Integrante 4: Gianfranco Lema De Filippo
-- Integrante 5: Tatiana Inés Martinez
-- Integrante 6: Gonzalo Ezequiel Gerez
+- Integrante 5: Gonzalo Ezequiel Gerez
 
 ### Enunciados
 - [Pre-entrega](https://docs.google.com/document/d/1Ytqtm7hJdTK3DPiv-6Z5EkwqWf8UeKy5c9B6Nkj0tCY/edit?usp=sharing)
@@ -13,3 +12,4 @@
 - [Entrega 1](https://docs.google.com/document/d/14NseYDiks7dx9kz4Cwc1eqwDq4ksAR_NouxCfkVq_EQ/)
 - [Entrega 1 - Corrección](https://docs.google.com/document/d/1TiQk5HYYXyjH9tkHNuDGv81n01kEpn_BXvdtnhX4VC8/edit?usp=sharing)
 - [Entrega 2](https://docs.google.com/document/d/18Jbmdm0Fr4-ADFsomWHBmBK-YplIsifXviC2f9QSbds/edit?usp=sharing)
+- [Entrega 3](https://docs.google.com/document/d/1yWdHWFbQl-ATL_JK76WpksnAnX-8Nn4dlSdzGnWwt8s/edit?tab=t.0)

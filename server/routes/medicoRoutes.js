@@ -18,6 +18,11 @@ router.route("/:medicoId/sedes")
       medicoController.agregarSede(req, res, next)
     })
 
+router.route("/:medicoId/usuario")
+    .patch((req, res, next) => {
+      medicoController.asignarUsuario(req, res, next)
+    })
+
 /* ==== DISPONIBILIDADES ==== */
 router.route("/:medicoId/disponibilidades")
     .get((req, res, next) => {

@@ -1,0 +1,342 @@
+.welcome-page {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background:
+            radial-gradient(circle at top left, rgba(30, 126, 52, 0.14), transparent 40%),
+            radial-gradient(circle at bottom right, rgba(72, 168, 90, 0.12), transparent 45%),
+            linear-gradient(135deg, #f7fbf8 0%, #eef6ff 100%);
+    overflow-x: hidden;
+}
+
+/* ---------- Nav ---------- */
+
+.welcome-nav {
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 24px 24px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.welcome-nav__brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800;
+    font-size: 18px;
+    color: #1f2937;
+}
+
+.welcome-nav__logo {
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+}
+
+.welcome-nav__actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.welcome-nav__link {
+    background: none;
+    border: none;
+    font-weight: 600;
+    font-size: 14px;
+    color: #374151;
+    cursor: pointer;
+    padding: 8px 4px;
+}
+
+.welcome-nav__link:hover {
+    color: var(--primary-green);
+}
+
+.welcome-nav .primary-button {
+    padding: 10px 20px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 14px;
+}
+
+/* ---------- Hero ---------- */
+
+.welcome-hero {
+    width: 100%;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 72px 24px 56px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.welcome-hero__eyebrow {
+    margin: 0 0 16px;
+    color: var(--primary-green);
+    text-transform: uppercase;
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    font-weight: 700;
+    background: rgba(30, 126, 52, 0.1);
+    padding: 6px 14px;
+    border-radius: 999px;
+}
+
+.welcome-hero h1 {
+    margin: 0;
+    color: #1f2937;
+    font-size: clamp(32px, 5vw, 48px);
+    line-height: 1.12;
+    letter-spacing: -0.03em;
+}
+
+.welcome-hero h1 span {
+    color: var(--primary-green);
+}
+
+.welcome-hero__description {
+    max-width: 520px;
+    margin-top: 20px;
+    color: #6b7280;
+    font-size: 17px;
+    line-height: 1.65;
+}
+
+.welcome-hero__actions {
+    margin-top: 32px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 14px;
+}
+
+.welcome-hero__actions .primary-button,
+.welcome-hero__actions .secondary-button {
+    min-width: 190px;
+    min-height: 50px;
+    border-radius: 14px;
+    font-weight: 700;
+    font-size: 15px;
+}
+
+/* ---------- Botones compartidos ---------- */
+
+.primary-button {
+    background: var(--primary-green);
+    color: white;
+    border: none;
+    box-shadow: 0 12px 26px rgba(30, 126, 52, 0.22);
+    cursor: pointer;
+    transition: background 0.15s, transform 0.15s;
+}
+
+.primary-button:hover {
+    background: #166229;
+    transform: translateY(-1px);
+}
+
+.secondary-button {
+    background: white;
+    color: var(--primary-green);
+    border: 1.5px solid rgba(30, 126, 52, 0.35);
+    cursor: pointer;
+    transition: background 0.15s, transform 0.15s;
+}
+
+.secondary-button:hover {
+    background: rgba(30, 126, 52, 0.06);
+    transform: translateY(-1px);
+}
+
+/* ---------- Features ---------- */
+
+.welcome-features {
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 16px 24px 64px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 20px;
+}
+
+.welcome-feature-card {
+    background: white;
+    border: 1px solid #e6eaf0;
+    border-radius: 20px;
+    padding: 28px 24px;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05);
+    transition: transform 0.18s, box-shadow 0.18s;
+}
+
+.welcome-feature-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 36px rgba(15, 23, 42, 0.09);
+}
+
+.welcome-feature-card__icon {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    background: rgba(30, 126, 52, 0.1);
+    color: var(--primary-green);
+    margin-bottom: 16px;
+}
+
+.welcome-feature-card h3 {
+    margin: 0 0 8px;
+    font-size: 17px;
+    color: #1f2937;
+}
+
+.welcome-feature-card p {
+    margin: 0;
+    color: #6b7280;
+    font-size: 14.5px;
+    line-height: 1.55;
+}
+
+/* ---------- Steps ---------- */
+
+.welcome-steps {
+    width: 100%;
+    background: white;
+    border-top: 1px solid #e6eaf0;
+    border-bottom: 1px solid #e6eaf0;
+    padding: 64px 24px;
+    text-align: center;
+}
+
+.welcome-steps__eyebrow {
+    margin: 0;
+    color: var(--primary-green);
+    text-transform: uppercase;
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    font-weight: 700;
+}
+
+.welcome-steps h2 {
+    margin: 10px 0 40px;
+    color: #1f2937;
+    font-size: clamp(24px, 3vw, 30px);
+}
+
+.welcome-steps__list {
+    max-width: 920px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 28px;
+    text-align: left;
+}
+
+.welcome-step {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.welcome-step__numero {
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--primary-green);
+    color: white;
+    font-weight: 700;
+    font-size: 15px;
+    margin-bottom: 6px;
+}
+
+.welcome-step h4 {
+    margin: 0;
+    color: #1f2937;
+    font-size: 16px;
+}
+
+.welcome-step p {
+    margin: 0;
+    color: #6b7280;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+/* ---------- CTA final ---------- */
+
+.welcome-cta {
+    width: 100%;
+    max-width: 640px;
+    margin: 64px auto;
+    padding: 0 24px;
+    text-align: center;
+}
+
+.welcome-cta h2 {
+    margin: 0 0 10px;
+    color: #1f2937;
+    font-size: clamp(24px, 3vw, 30px);
+}
+
+.welcome-cta p {
+    margin: 0 0 24px;
+    color: #6b7280;
+    font-size: 15.5px;
+}
+
+.welcome-cta .primary-button {
+    min-width: 200px;
+    min-height: 50px;
+    border-radius: 14px;
+    font-weight: 700;
+    font-size: 15px;
+}
+
+/* ---------- Footer ---------- */
+
+.welcome-footer {
+    margin-top: auto;
+    padding: 28px 24px;
+    text-align: center;
+    color: #9ca3af;
+    font-size: 13px;
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 560px) {
+    .welcome-nav {
+        padding: 18px 16px 0;
+    }
+
+    .welcome-nav__actions {
+        gap: 10px;
+    }
+
+    .welcome-nav__link {
+        display: none;
+    }
+
+    .welcome-hero {
+        padding: 48px 16px 40px;
+    }
+
+    .welcome-hero__actions {
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .welcome-hero__actions .primary-button,
+    .welcome-hero__actions .secondary-button {
+        width: 100%;
+    }
+}

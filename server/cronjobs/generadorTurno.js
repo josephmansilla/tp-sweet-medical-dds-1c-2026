@@ -57,9 +57,7 @@ export class GeneradorTurno {
 
   const fechaHasta = this.sumarDias(fechaDesde, horizonteDias);
 
-  console.log("1 - Médicos cargados");
 
-  // 🔥 TRAER TODOS LOS TURNOS EXISTENTES EN UNA SOLA QUERY
   const turnosExistentes = await TurnoModel.find({
     eliminado: false,
     fechaHora: {
@@ -68,22 +66,21 @@ export class GeneradorTurno {
     }
   }).lean();
 
-  // 🔥 SET para lookup O(1)
+  // El hook pre-find popula id_medico, por eso normalizamos el id (puede venir como objeto)
+  const claveTurno = (idMedico, fechaHora) =>
+    `${(idMedico?._id ?? idMedico).toString()}-${new Date(fechaHora).toISOString()}`;
+
   const existentesSet = new Set(
-    turnosExistentes.map(t =>
-      `${t.id_medico.toString()}-${new Date(t.fechaHora).toISOString()}`
-    )
+    turnosExistentes.map(t => claveTurno(t.id_medico, t.fechaHora))
   );
 
   const nuevosTurnos = [];
 
   for (const medico of medicos) {
 
-    console.log("2 - Médico", medico._id);
 
     for (const disponibilidad of medico.disponibilidades ?? []) {
 
-      console.log("3 - Disponibilidad", disponibilidad.diaSemana);
 
       const fechas = this.fechasParaDisponibilidad(
         fechaDesde,
@@ -91,11 +88,9 @@ export class GeneradorTurno {
         disponibilidad.diaSemana
       );
 
-      console.log("4 - Fechas", fechas.length);
 
       for (const fecha of fechas) {
 
-        console.log("5 - Fecha", fecha);
 
         const inicio = this.aplicarHora(fecha, disponibilidad.horaDesde);
         const fin = this.aplicarHora(fecha, disponibilidad.horaHasta);
@@ -110,13 +105,14 @@ export class GeneradorTurno {
 
           if (finTurno > fin) break;
 
-          // 🔥 NORMALIZACIÓN (evita bugs de match)
           cursor.setSeconds(0, 0);
 
-          const key = `${medico._id.toString()}-${cursor.toISOString()}`;
+          const key = claveTurno(medico._id, cursor);
 
-          // 🔥 CHECK EN MEMORIA (NO DB)
           if (existentesSet.has(key)) continue;
+
+          // Tambien lo agregamos para no duplicar dentro de la misma corrida
+          existentesSet.add(key);
 
           nuevosTurnos.push({
             id_medico: medico._id,

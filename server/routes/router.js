@@ -8,8 +8,16 @@ import sedeRouter from "./sedeRoutes.js"
 import servicioRouter from "./servicioRoutes.js"
 import obraSocialRouter from "./obraSocialRoutes.js"
 import usuarioRouter from "./usuarioRoutes.js"
+import authRoutes from "./authRoutes.js"
+import { verifyToken } from "../middlewares/authMiddleware.js"
 
 const router = express.Router()
+
+// Rutas públicas
+router.use("/auth", authRoutes)
+
+// Proteger todas las rutas siguientes con JWT
+router.use(verifyToken)
 
 // Configuración de paths bases para cada recurso
 router.use("/pacientes", pacienteRouter)

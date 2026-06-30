@@ -3,6 +3,9 @@ import logger from "../../utils/logger.js";
 
 export class Usuario {
   id;
+  username;
+  password;
+  rol;
   notificaciones = [];
   activo = true;
 

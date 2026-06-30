@@ -1,0 +1,131 @@
+/* ── Badges ──────────────────────────────────────────────────────────────── */
+.badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.badge--confirmado {
+    background: rgba(30, 126, 52, 0.1);
+    color: var(--primary-green);
+}
+
+.badge--disponible {
+    background: #eff6ff;
+    color: #3b82f6;
+}
+
+.badge--reservado {
+    background: #eff6ff;
+    color: #3b82f6;
+}
+
+.badge--realizado {
+    background: #f0f2f5;
+    color: #6b7280;
+}
+
+.badge--cancelado {
+    background: #fef2f2;
+    color: #dc2626;
+}
+
+/* ── Loading / error states ──────────────────────────────────────────────── */
+.patient-state {
+    min-height: 160px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    color: #9ca3af;
+    font-size: 14px;
+}
+
+.patient-state__loader {
+    width: 28px;
+    height: 28px;
+    border: 3px solid #e6eaf0;
+    border-top-color: var(--primary-green);
+    border-radius: 50%;
+    animation: patient-spin 0.7s linear infinite;
+}
+
+@keyframes patient-spin {
+    to { transform: rotate(360deg); }
+}
+
+.patient-state--error {
+    color: #dc2626;
+    gap: 10px;
+}
+
+/* ── Empty state ─────────────────────────────────────────────────────────── */
+.empty-state {
+    min-height: 220px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    color: #9ca3af;
+    text-align: center;
+    border: 1px dashed #e6eaf0;
+    border-radius: 20px;
+    background: white;
+}
+
+/* ── Filtro de estado (chips) ────────────────────────────────────────────── */
+.estado-filtros {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 18px;
+}
+
+.estado-filtros__chip {
+    padding: 8px 16px;
+    border-radius: 999px;
+    border: 1px solid #e6eaf0;
+    background: white;
+    color: #6b7280;
+    font-size: 13px;
+    font-weight: 600;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.estado-filtros__chip:hover {
+    background: #f5f7fb;
+    color: #1f2937;
+}
+
+.estado-filtros__chip--activo {
+    background: var(--primary-green);
+    border-color: var(--primary-green);
+    color: white;
+}
+
+.estado-filtros__chip--activo:hover {
+    background: #166229;
+}
+
+.empty-state svg {
+    color: #d1d5db;
+    width: 36px;
+    height: 36px;
+}
+
+.empty-state p {
+    font-size: 15px;
+    font-weight: 600;
+    color: #6b7280;
+    margin: 0;
+}
+
+.empty-state span {
+    font-size: 13px;
+}

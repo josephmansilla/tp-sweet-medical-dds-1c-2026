@@ -63,6 +63,10 @@ export class TurnoRepository extends MongoRepository {
       query.id_medico = filtros.medico;
     }
 
+    if (filtros.paciente !== undefined) {
+      query.paciente = filtros.paciente;
+    }
+
     if (filtros.estado !== undefined) {
       query.estado = filtros.estado.trim().toUpperCase();
     }

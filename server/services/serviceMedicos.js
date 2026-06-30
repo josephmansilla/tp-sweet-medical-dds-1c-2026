@@ -2,6 +2,8 @@ import { MedicoRepository } from "../repositories/repositoryMedicos.js";
 import { BadRequestError, NotFoundError } from "../errors/appError.js";
 import { Medico } from "../domain/actores/medico.js";
 import logger from "../utils/logger.js";
+import { TurnoModel } from "../schemas/turnoSchema.js";
+import { GeneradorTurno } from "../cronjobs/generadorTurno.js";
 
 export class MedicoService {
   constructor({
@@ -20,29 +22,85 @@ export class MedicoService {
     return medico.disponibilidades;
   }
 
+  async gestionarCambioDisponibilidad(medicoId, diaSemana) {
+    try {
+      const turnosFuturos = await TurnoModel.find({
+        id_medico: medicoId,
+        estado: "DISPONIBLE",
+        fechaHora: { $gte: new Date() }
+      });
+
+      const DIAS_SEMANA = [
+        "DOMINGO",
+        "LUNES",
+        "MARTES",
+        "MIERCOLES",
+        "JUEVES",
+        "VIERNES",
+        "SABADO"
+      ];
+
+      const idsToDelete = turnosFuturos
+        .filter((t) => {
+          const date = new Date(t.fechaHora);
+          if (isNaN(date.getTime())) return false;
+          return DIAS_SEMANA[date.getDay()] === diaSemana.toUpperCase();
+        })
+        .map((t) => t._id);
+
+      if (idsToDelete.length > 0) {
+        await TurnoModel.deleteMany({ _id: { $in: idsToDelete } });
+        logger.info(`Eliminados ${idsToDelete.length} turnos futuros disponibles para el dia ${diaSemana}`);
+      }
+
+      // Volver a generar los turnos a partir de esta modificacion
+      const generador = new GeneradorTurno();
+      await generador.generarTurnosDisponibles();
+    } catch (error) {
+      logger.error('Error en gestionarCambioDisponibilidad: %s', error.message);
+    }
+  }
+
   async agregarDisponibilidad(id, disponibilidad) {
     const medico = await this.obtenerPorId(id);
     medico.disponibilidades.push(disponibilidad);
     const actualizado = await this.medicoRepository.guardar(medico);
+
+    const generador = new GeneradorTurno();
+    await generador.generarTurnosDisponibles();
+
     return actualizado.disponibilidades;
   }
 
   async eliminarDisponibilidad(id, disponibilidad) {
     const medico = await this.obtenerPorId(id);
+    const oldDisp = medico.disponibilidades.find((d) => String(d.id) === String(disponibilidad.id) || String(d._id) === String(disponibilidad.id)) || disponibilidad;
+
     medico.disponibilidades = medico.disponibilidades.filter(
-      (d) => String(d.id) !== String(disponibilidad.id),
+      (d) => String(d.id) !== String(disponibilidad.id) && String(d._id) !== String(disponibilidad.id),
     );
     const actualizado = await this.medicoRepository.guardar(medico);
+
+    if (oldDisp && oldDisp.diaSemana) {
+      await this.gestionarCambioDisponibilidad(id, oldDisp.diaSemana);
+    }
+
     return actualizado.disponibilidades;
   }
 
   async modificarDisponibilidad(medicoId, disponibilidadId, disponibilidad) {
     const medico = await this.obtenerPorId(medicoId);
+    const oldDisp = medico.disponibilidades.find((d) => String(d.id) === String(disponibilidadId) || String(d._id) === String(disponibilidadId));
+    const targetDiaSemana = oldDisp ? oldDisp.diaSemana : disponibilidad.diaSemana;
+
     medico.disponibilidades = medico.disponibilidades.filter(
-      (d) => String(d.id) !== String(disponibilidadId),
+      (d) => String(d.id) !== String(disponibilidadId) && String(d._id) !== String(disponibilidadId),
     );
     medico.disponibilidades.push(disponibilidad);
     const actualizado = await this.medicoRepository.guardar(medico);
+
+    await this.gestionarCambioDisponibilidad(medicoId, targetDiaSemana);
+
     return actualizado.disponibilidades;
   }
 
@@ -183,5 +241,12 @@ export class MedicoService {
     if (!this.medicoRepository.isValidId(id)) {
       throw new BadRequestError(`${parametro} debe ser un ObjectId valido`);
     }
+  }
+
+  async asignarUsuario(id, usuarioId) {
+    const medico = await this.obtenerPorId(id);
+    this.validarMongoId(usuarioId, "UsuarioId");
+    medico.usuario = usuarioId;
+    return await this.medicoRepository.guardar(medico);
   }
 }

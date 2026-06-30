@@ -4,17 +4,29 @@ import { Turno } from "../domain/turno/turno.js";
 import { EstadoTurnoEnum } from "../domain/enums/estadoTurnoEnum.js";
 import { MedicoService } from "./serviceMedicos.js";
 import { PacienteService } from "./servicePacientes.js";
+import { NotificacionService } from "./serviceNotificacion.js";
 import logger from "../utils/logger.js";
+
+function aplicarComportamientoDeTurno(turno) {
+  for (const nombre of Object.getOwnPropertyNames(Turno.prototype)) {
+    if (nombre === "constructor") continue;
+    if (typeof Turno.prototype[nombre] !== "function") continue;
+    turno[nombre] = Turno.prototype[nombre];
+  }
+  return turno;
+}
 
 export class TurnoService {
   constructor({
     turnoRepository = new TurnoRepository(),
     medicoService = new MedicoService(),
     pacienteService = new PacienteService(),
+    notificacionService = new NotificacionService(),
   } = {}) {
     this.turnoRepository = turnoRepository;
     this.medicoService = medicoService;
     this.pacienteService = pacienteService;
+    this.notificacionService = notificacionService;
   }
 
   async obtenerTodos({ numeroPagina = 1, limitePorPagina = 10, filtros = {}, ordenamiento = {} } = {}) {
@@ -101,6 +113,9 @@ export class TurnoService {
 
   async modificarTurno(datosTurno) {
     const turno = await this.obtenerPorId(datosTurno.id_turno);
+    const estadoAntes = turno.estado;
+    const pacienteAntes = turno.paciente;
+    const propuestoPorAntes = turno.propuestoPor;
     let paciente = null;
     let medico = null;
 
@@ -121,12 +136,167 @@ export class TurnoService {
     }
 
     if (datosTurno.tipoModificacionEnum) {
+      aplicarComportamientoDeTurno(turno);
       await turno.actualizarEstado(datosTurno, medico, paciente);
     } else {
-      Object.assign(turno, datosTurno);
+      // Mapear id_paciente -> paciente para que Mongoose lo guarde en el campo correcto
+      const cambios = { ...datosTurno };
+      if (cambios.id_paciente !== undefined) {
+        cambios.paciente = paciente ? paciente._id ?? paciente.id : cambios.id_paciente;
+        delete cambios.id_paciente;
+      }
+      Object.assign(turno, cambios);
     }
 
-    return await this.turnoRepository.guardar(turno);
+    const turnoGuardado = await this.turnoRepository.guardar(turno);
+
+    await this.notificarCambioDeTurno({
+      datosTurno,
+      turnoGuardado,
+      estadoAntes,
+      pacienteAntes,
+      pacienteCargado: paciente,
+      propuestoPorAntes,
+    });
+
+    return turnoGuardado;
+  }
+
+  async notificarCambioDeTurno({ datosTurno, turnoGuardado, estadoAntes, pacienteAntes, pacienteCargado, propuestoPorAntes }) {
+    try {
+      const estadoNuevo = turnoGuardado?.estado;
+      const E = EstadoTurnoEnum;
+      const tipo = datosTurno.tipoModificacionEnum;
+
+      const usuarioDelMedico = () => this.obtenerUsuarioIdDeMedico(turnoGuardado.id_medico);
+      const usuarioDelPaciente = () => this.obtenerUsuarioIdDePaciente(pacienteAntes ?? pacienteCargado);
+
+      // --- Propuesta de cambio de fecha -> avisar a la contraparte que debe confirmar ---
+      if (tipo === "PROPONER_CAMBIO_FECHA") {
+        const proponeElMedico = Boolean(datosTurno.id_medico);
+        const usuarioId = proponeElMedico ? await usuarioDelPaciente() : await usuarioDelMedico();
+        if (usuarioId) {
+          await this.notificacionService.crear({
+            usuarioId,
+            mensaje: `Te propusieron cambiar el turno para el ${this.formatearFecha(turnoGuardado.fechaHoraPropuesta)}.`,
+          });
+        }
+        return;
+      }
+
+      // --- Resolucion del cambio de fecha -> una sola notificacion a quien propuso ---
+      if (tipo === "ACEPTAR_CAMBIO_FECHA" || tipo === "RECHAZAR_CAMBIO_FECHA") {
+        const usuarioId = propuestoPorAntes === "MEDICO" ? await usuarioDelMedico() : await usuarioDelPaciente();
+        if (usuarioId) {
+          const mensaje = tipo === "ACEPTAR_CAMBIO_FECHA"
+            ? `Tu cambio de horario fue aceptado. Turno confirmado para el ${this.formatearFecha(turnoGuardado.fechaHora)}.`
+            : `Tu cambio de horario fue rechazado. El turno mantiene su fecha original.`;
+          await this.notificacionService.crear({ usuarioId, mensaje });
+        }
+        return;
+      }
+
+      // --- Reserva: el paciente reservo un turno disponible -> avisar al medico ---
+      if (estadoAntes !== E.RESERVADO.nombre && estadoNuevo === E.RESERVADO.nombre) {
+        const usuarioId = await usuarioDelMedico();
+        if (usuarioId) {
+          const nombrePaciente = this.nombreActor(pacienteCargado) || "Un paciente";
+          await this.notificacionService.crear({
+            usuarioId,
+            mensaje: `${nombrePaciente} reservo un turno (${this.nombresServicios(turnoGuardado)}) para el ${this.formatearFecha(turnoGuardado.fechaHora)}.`,
+          });
+        }
+        return;
+      }
+
+      // --- Confirmacion del medico (RESERVADO -> CONFIRMADO) -> avisar al paciente ---
+      if (estadoAntes !== E.CONFIRMADO.nombre && estadoNuevo === E.CONFIRMADO.nombre) {
+        const usuarioId = await usuarioDelPaciente();
+        if (usuarioId) {
+          await this.notificacionService.crear({
+            usuarioId,
+            mensaje: `Tu turno fue confirmado para el ${this.formatearFecha(turnoGuardado.fechaHora)}.`,
+          });
+        }
+        return;
+      }
+
+      // --- Cancelacion -> avisar a la contraparte ---
+      if (estadoAntes !== E.CANCELADO.nombre && estadoNuevo === E.CANCELADO.nombre) {
+        const canceloElPaciente = Boolean(datosTurno.id_paciente) && !datosTurno.id_medico;
+        if (canceloElPaciente) {
+          const usuarioId = await usuarioDelMedico();
+          if (usuarioId) {
+            await this.notificacionService.crear({
+              usuarioId,
+              mensaje: `El paciente cancelo el turno del ${this.formatearFecha(turnoGuardado.fechaHora)}.`,
+            });
+          }
+        } else {
+          const usuarioId = await usuarioDelPaciente();
+          if (usuarioId) {
+            await this.notificacionService.crear({
+              usuarioId,
+              mensaje: `Tu turno del ${this.formatearFecha(turnoGuardado.fechaHora)} fue cancelado.`,
+            });
+          }
+        }
+      }
+    } catch (error) {
+      // Una falla notificando no debe romper la modificacion del turno.
+      logger.error("Error al crear notificacion del turno: %s", error.message);
+    }
+  }
+
+  async obtenerUsuarioIdDeMedico(medicoRef) {
+    const id = this.extraerId(medicoRef);
+    if (!id) return null;
+    try {
+      const medico = await this.medicoService.obtenerPorId(id);
+      return this.extraerId(medico?.usuario);
+    } catch (error) {
+      return null;
+    }
+  }
+
+  async obtenerUsuarioIdDePaciente(pacienteRef) {
+    const id = this.extraerId(pacienteRef);
+    if (!id) return null;
+    try {
+      const paciente = await this.pacienteService.obtenerPorId(id);
+      return this.extraerId(paciente?.usuario);
+    } catch (error) {
+      return null;
+    }
+  }
+
+  extraerId(ref) {
+    if (!ref) return null;
+    if (typeof ref === "object") {
+      // Subdocumento poblado ({id/_id}) u ObjectId crudo (su toString es el hex).
+      if (ref.id) return String(ref.id);
+      if (ref._id) return String(ref._id);
+      return String(ref);
+    }
+    return String(ref);
+  }
+
+  nombreActor(actor) {
+    if (!actor || typeof actor !== "object") return "";
+    return `${actor.nombre ?? ""} ${actor.apellido ?? ""}`.trim();
+  }
+
+  nombresServicios(turno) {
+    const servicios = turno?.servicios ?? [];
+    const nombres = servicios.map((s) => (typeof s === "object" ? s.nombre ?? s.tipo ?? "" : s)).filter(Boolean);
+    return nombres.length > 0 ? nombres.join(", ") : "turno";
+  }
+
+  formatearFecha(fechaHora) {
+    const fecha = new Date(fechaHora);
+    if (Number.isNaN(fecha.getTime())) return "fecha no disponible";
+    const pad = (n) => String(n).padStart(2, "0");
+    return `${pad(fecha.getDate())}/${pad(fecha.getMonth() + 1)}/${fecha.getFullYear()} ${pad(fecha.getHours())}:${pad(fecha.getMinutes())}`;
   }
 
   validarFiltros({ medico, sede, especialidad, practica, fecha_desde, fecha_hasta, estado } = {}) {

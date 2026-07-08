@@ -18,7 +18,8 @@ client/
 .idea
 tests/
 postman/
-docs/
+docs/extras
+docs/consignas
 
 # Documentación
 README.md

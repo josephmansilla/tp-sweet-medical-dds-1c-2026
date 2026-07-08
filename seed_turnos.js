@@ -5,7 +5,6 @@ import { MedicoModel } from "./server/schemas/medicoSchema.js";
 import { SedeModel } from "./server/schemas/sedeSchema.js";
 import { DireccionModel } from "./server/schemas/direccionSchema.js";
 import { ServicioModel } from "./server/schemas/servicioSchema.js";
-import mongoose from "mongoose";
 
 const run = async () => {
     try {

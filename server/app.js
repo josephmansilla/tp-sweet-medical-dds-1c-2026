@@ -8,6 +8,7 @@ import router from "./routes/router.js"
 import { errorHandler } from "./middlewares/errorHandler.js"
 import { notFoundHandler } from "./middlewares/notFoundHandler.js"
 
+// eslint-disable-next-line no-undef
 const swaggerFile = fs.readFileSync(new URL("../docs/swagger.yaml", import.meta.url), "utf-8")
 const swaggerDocument = yaml.parse(swaggerFile)
 dotenv.config()

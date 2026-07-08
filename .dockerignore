@@ -1,5 +1,5 @@
 # Dependencias — siempre se instalan dentro del contenedor
-node_modules
+node_modules/
 
 # Control de versiones
 .git
@@ -14,9 +14,11 @@ server/.env
 # Carpeta del cliente React — tiene su propio Dockerfile en client/
 client/
 
-# Tests y colecciones Postman — no necesarios en producción
+# No necesarios en producción
+.idea
 tests/
 postman/
+docs/
 
 # Documentación
 README.md

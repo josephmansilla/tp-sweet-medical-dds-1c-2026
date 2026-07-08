@@ -13,3 +13,4 @@
 - [Entrega 1 - Corrección](https://docs.google.com/document/d/1TiQk5HYYXyjH9tkHNuDGv81n01kEpn_BXvdtnhX4VC8/edit?usp=sharing)
 - [Entrega 2](https://docs.google.com/document/d/18Jbmdm0Fr4-ADFsomWHBmBK-YplIsifXviC2f9QSbds/edit?usp=sharing)
 - [Entrega 3](https://docs.google.com/document/d/1yWdHWFbQl-ATL_JK76WpksnAnX-8Nn4dlSdzGnWwt8s/edit?tab=t.0)
+- [Entrega 4](https://docs.google.com/document/d/12k1eRT7GM13NBgJzvfIgV7FWIzZoAgrKptnPOPtfaN0/edit?usp=drivesdk)

@@ -4,7 +4,7 @@ const path = require('path');
 
 /**
  * Pruebas básicas del logger
- * Ejecutar: node src/tests/logger.test.js
+ * Ejecutar: node src/tests/logger.tests.js
  */
 
 console.log('🧪 Starting Logger Tests...\n');
@@ -12,7 +12,7 @@ console.log('🧪 Starting Logger Tests...\n');
 // Test 1: Configuración
 console.log('Test 1: Configuración del Logger');
 try {
-  logger.configure('./logs/test.log', 'TRACE');
+  logger.configure('./logs/tests.log', 'TRACE');
   console.log('✅ Logger configurado correctamente\n');
 } catch (error) {
   console.error('❌ Error al configurar logger:', error.message, '\n');
@@ -38,7 +38,7 @@ console.log('✅ Formato de mensajes correcto\n');
 
 // Test 4: Información de línea y archivo
 console.log('Test 4: Información de archivo y línea');
-logger.info('Este log debe mostrar logger.test.js');
+logger.info('Este log debe mostrar logger.tests.js');
 console.log('✅ Información de línea correcta\n');
 
 // Test 5: Cambio de nivel dinámico
@@ -63,7 +63,7 @@ console.log('✅ Logging de errores funciona\n');
 // Test 7: Verificar archivo de log
 console.log('Test 7: Verificando archivo de log');
 setTimeout(() => {
-  const logFile = './logs/test.log';
+  const logFile = './logs/tests.log';
   if (fs.existsSync(logFile)) {
     const content = fs.readFileSync(logFile, 'utf8');
     const lines = content.split('\n').filter(l => l.trim());

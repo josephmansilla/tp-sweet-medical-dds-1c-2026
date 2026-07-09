@@ -53,7 +53,7 @@ const run = async () => {
                 nombre: "Gregory",
                 apellido: "House",
                 matricula: "MN12345",
-                email: "house@test.com",
+                email: "house@tests.com",
                 especialidades: ["Cardiología", "Diagnóstico"],
                 servicios: [servicioDiagnostico._id],
                 activo: true,

@@ -3,7 +3,7 @@ import { MongoDBClient } from "./config/database.js";
 import {GeneradorTurno} from "./cronjobs/generadorTurno.js"
 import { seedAdminUser } from "./utils/seeder.js";
 const port = process.env.CLIENT_PORT || 3001;
-const host = process.env.HOST || '0.0.0.0';
+const host = '0.0.0.0';
 
 const start = async () => {
     try {

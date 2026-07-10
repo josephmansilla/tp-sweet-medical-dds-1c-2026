@@ -12,6 +12,7 @@ import {
 } from "../../../api/apiResources";
 import PacienteSidebar from "../../../components/sidebars/paciente/PacienteSidebar";
 import NotificacionesBell from "../../../components/notificaciones/NotificacionesBell";
+import { NotificacionesProvider } from "../../../components/notificaciones/NotificacionesContext";
 import BuscarTurno from "../../turnos/buscarTurno/BuscarTurno";
 import MisTurnos from "../../turnos/MisTurnos";
 import Directorio from "./Directorio";
@@ -131,47 +132,49 @@ const PatientLayout = ({ user, onLogout }) => {
     };
 
     return (
-        <div className="patient-layout">
-            <NotificacionesBell user={user} />
-            <PacienteSidebar currentPage={activePage} onNavigate={setActivePage} user={user} onLogout={onLogout} />
-            <main id="patient-main-content" className="patient-layout__main" tabIndex={-1} aria-label="Contenido principal">
-                {activePage === "turnos" && (
-                    <MisTurnos
-                        turnos={turnos.filter((t) => t.pacienteId === getEntityId(pacienteActual))}
-                        loading={loading}
-                        error={error}
-                        paciente={pacienteActual}
-                        onCancelar={handleCancelar}
-                        onProponerCambio={handleProponerCambio}
-                        onAceptarCambio={handleAceptarCambio}
-                        onRechazarCambio={handleRechazarCambio}
-                        onTurnoModificado={handleTurnoModificado}
-                    />
-                )}
-                {activePage === "buscar" && (
-                    <BuscarTurno
-                        turnos={turnos.filter((t) => t.estado === "disponible")}
-                        paciente={pacienteActual}
-                        loading={loading}
-                        error={error}
-                        onReservar={handleTurnoModificado}
-                    />
-                )}
-                {activePage === "directorio" && (
-                    <Directorio
-                        medicos={medicos}
-                        sedes={sedes}
-                        servicios={servicios}
-                        planes={planes}
-                        obrasSociales={obrasSociales}
-                        paciente={pacienteActual}
-                        loading={loading}
-                        error={error}
-                        onContratarPlan={handleContratarPlan}
-                    />
-                )}
-            </main>
-        </div>
+        <NotificacionesProvider user={user}>
+            <div className="patient-layout">
+                <NotificacionesBell />
+                <PacienteSidebar currentPage={activePage} onNavigate={setActivePage} user={user} onLogout={onLogout} />
+                <main id="patient-main-content" className="patient-layout__main" tabIndex={-1} aria-label="Contenido principal">
+                    {activePage === "turnos" && (
+                        <MisTurnos
+                            turnos={turnos.filter((t) => t.pacienteId === getEntityId(pacienteActual))}
+                            loading={loading}
+                            error={error}
+                            paciente={pacienteActual}
+                            onCancelar={handleCancelar}
+                            onProponerCambio={handleProponerCambio}
+                            onAceptarCambio={handleAceptarCambio}
+                            onRechazarCambio={handleRechazarCambio}
+                            onTurnoModificado={handleTurnoModificado}
+                        />
+                    )}
+                    {activePage === "buscar" && (
+                        <BuscarTurno
+                            turnos={turnos.filter((t) => t.estado === "disponible")}
+                            paciente={pacienteActual}
+                            loading={loading}
+                            error={error}
+                            onReservar={handleTurnoModificado}
+                        />
+                    )}
+                    {activePage === "directorio" && (
+                        <Directorio
+                            medicos={medicos}
+                            sedes={sedes}
+                            servicios={servicios}
+                            planes={planes}
+                            obrasSociales={obrasSociales}
+                            paciente={pacienteActual}
+                            loading={loading}
+                            error={error}
+                            onContratarPlan={handleContratarPlan}
+                        />
+                    )}
+                </main>
+            </div>
+        </NotificacionesProvider>
     );
 };
 

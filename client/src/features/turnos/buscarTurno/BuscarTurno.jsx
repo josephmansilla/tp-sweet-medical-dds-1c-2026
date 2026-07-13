@@ -1,47 +1,25 @@
 import { useEffect, useState } from "react";
 import { apiClient } from "../../../api/apiClient";
 import { reservarTurno } from "../../../api/apiResources";
-import { getEntityId, getNombreCompleto } from "../../layout/paciente/patientHelpers";
-import Modal from "../../../components/modals/Modal";
+import { getEntityId } from "../../layout/paciente/patientHelpers";
 import PasoTipo from "./PasoTipo";
 import PasoCriterio from "./PasoCriterio";
 import PasoFecha from "./PasoFecha";
 import PasoTurno from "./PasoTurno";
+import WizardSteps from "./WizardSteps";
+import ConfirmarReserva from "./ConfirmarReserva";
+import {
+    mapearTurno,
+    formatearFecha,
+    formatearHora,
+    filtrarFuturos,
+    derivarMedicos,
+    derivarServicios,
+    filtrarPorCriterio,
+    derivarFechas,
+    filtrarPorFecha,
+} from "./buscarTurnoHelpers";
 import "./BuscarTurno.css";
-
-// Deja cada turno del backend con solo lo que necesita el wizard.
-const mapearTurno = (turno) => ({
-    id: getEntityId(turno),
-    medicoId: getEntityId(turno.id_medico),
-    medicoNombre: getNombreCompleto(turno.id_medico, "Médico"),
-    servicios: (turno.servicios || []).map((s) => ({
-        id: getEntityId(s),
-        nombre: s?.nombre || "Servicio",
-        costoConsulta: s?.costoConsulta ?? 0,
-        duracionEnMinutos: s?.duracionEnMinutos ?? 30,
-    })),
-    sedeNombre: turno.sede?.nombre || "Sede",
-    fechaHora: turno.fechaHora,
-});
-
-// Clave del dia (YYYY-MM-DD en hora local) para agrupar turnos por fecha.
-const claveDia = (fechaHora) => {
-    const f = new Date(fechaHora);
-    const pad = (n) => String(n).padStart(2, "0");
-    return `${f.getFullYear()}-${pad(f.getMonth() + 1)}-${pad(f.getDate())}`;
-};
-
-const formatearFecha = (fechaHora) => {
-    const f = new Date(fechaHora);
-    if (Number.isNaN(f.getTime())) return "";
-    return f.toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long" });
-};
-
-const formatearHora = (fechaHora) => {
-    const f = new Date(fechaHora);
-    if (Number.isNaN(f.getTime())) return "";
-    return f.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" });
-};
 
 const BuscarTurno = ({ paciente, onReservar }) => {
     // Plan del paciente para calcular coberturas (puede no tener).
@@ -84,56 +62,13 @@ const BuscarTurno = ({ paciente, onReservar }) => {
         cargar();
     }, []);
 
-    // ── Derivaciones (arrays chicos, se calculan en cada render) ──
-    const ahora = new Date();
-    const futuros = disponibles.filter((t) => new Date(t.fechaHora) >= ahora);
-
-    // Medicos distintos que tienen turnos, filtrados por lo escrito.
-    const medicos = [];
-    const medicosVistos = new Set();
-    for (const t of futuros) {
-        if (t.medicoId && !medicosVistos.has(t.medicoId)) {
-            medicosVistos.add(t.medicoId);
-            medicos.push({ id: t.medicoId, nombre: t.medicoNombre });
-        }
-    }
-    const medicosFiltrados = medicos.filter((m) =>
-        m.nombre.toLowerCase().includes(termino.trim().toLowerCase())
-    );
-
-    // Servicios distintos que tienen turnos.
-    const servicios = [];
-    const serviciosVistos = new Set();
-    for (const t of futuros) {
-        for (const s of t.servicios) {
-            if (s.id && !serviciosVistos.has(s.id)) {
-                serviciosVistos.add(s.id);
-                servicios.push(s);
-            }
-        }
-    }
-
-    // Turnos que cumplen el criterio del paso 1.
-    const turnosCriterio = futuros.filter((t) => {
-        if (tipo === "nombre" && medicoSel) return t.medicoId === medicoSel.id;
-        if (tipo === "servicio" && servicioSel) return t.servicios.some((s) => s.id === servicioSel.id);
-        return false;
-    });
-
-    // Fechas (dias) distintas del criterio, ordenadas cronologicamente.
-    const fechasMap = new Map();
-    for (const t of turnosCriterio) {
-        const clave = claveDia(t.fechaHora);
-        if (!fechasMap.has(clave)) {
-            fechasMap.set(clave, { clave, fechaHora: t.fechaHora, label: formatearFecha(t.fechaHora) });
-        }
-    }
-    const fechas = [...fechasMap.values()].sort((a, b) => new Date(a.fechaHora) - new Date(b.fechaHora));
-
-    // Turnos de la fecha elegida, ordenados por hora.
-    const turnosFecha = turnosCriterio
-        .filter((t) => claveDia(t.fechaHora) === fechaSel)
-        .sort((a, b) => new Date(a.fechaHora) - new Date(b.fechaHora));
+    // Datos derivados para cada paso (la logica vive en buscarTurnoHelpers).
+    const futuros = filtrarFuturos(disponibles);
+    const medicos = derivarMedicos(futuros, termino);
+    const servicios = derivarServicios(futuros);
+    const turnosCriterio = filtrarPorCriterio(futuros, tipo, medicoSel, servicioSel);
+    const fechas = derivarFechas(turnosCriterio);
+    const turnosFecha = filtrarPorFecha(turnosCriterio, fechaSel);
 
     // ── Handlers ──
     const reiniciar = () => {
@@ -229,11 +164,7 @@ const BuscarTurno = ({ paciente, onReservar }) => {
                 </div>
             </div>
 
-            <ol className="wizard-steps">
-                <li className={`wizard-steps__item${paso >= 1 ? " wizard-steps__item--activo" : ""}`}>1. Tipo de búsqueda</li>
-                <li className={`wizard-steps__item${paso >= 3 ? " wizard-steps__item--activo" : ""}`}>2. Fecha</li>
-                <li className={`wizard-steps__item${paso >= 4 ? " wizard-steps__item--activo" : ""}`}>3. Turno</li>
-            </ol>
+            <WizardSteps paso={paso} />
 
             {exito && (
                 <div className="success-banner" role="alert" aria-live="assertive">
@@ -265,7 +196,7 @@ const BuscarTurno = ({ paciente, onReservar }) => {
                     tipo={tipo}
                     termino={termino}
                     onTermino={setTermino}
-                    medicos={medicosFiltrados}
+                    medicos={medicos}
                     servicios={servicios}
                     onElegirMedico={elegirMedico}
                     onElegirServicio={elegirServicio}
@@ -278,34 +209,19 @@ const BuscarTurno = ({ paciente, onReservar }) => {
                 <PasoTurno
                     turnos={turnosFecha}
                     plan={plan}
-                    formatearHora={formatearHora}
                     onReservar={setTurnoAConfirmar}
                     deshabilitado={!paciente}
                 />
             )}
 
             {turnoAConfirmar && (
-                <Modal title="Confirmar reserva" onClose={() => { if (!reservando) setTurnoAConfirmar(null); }}>
-                    <div className="modal-form">
-                        <p className="modal-confirm__text">
-                            ¿Confirmás la reserva del turno con <strong>{turnoAConfirmar.medicoNombre}</strong>?
-                        </p>
-                        <div className="modal-confirm__details">
-                            <p><strong>Fecha:</strong> {formatearFecha(turnoAConfirmar.fechaHora)}</p>
-                            <p><strong>Hora:</strong> {formatearHora(turnoAConfirmar.fechaHora)}</p>
-                            <p><strong>Sede:</strong> {turnoAConfirmar.sedeNombre}</p>
-                        </div>
-                        {errorReserva && <div className="patient-state patient-state--error" role="alert">{errorReserva}</div>}
-                        <div className="modal-form__actions">
-                            <button type="button" className="btn-ghost" onClick={() => setTurnoAConfirmar(null)} disabled={reservando}>
-                                Cancelar
-                            </button>
-                            <button type="button" className="primary-button" onClick={confirmarReserva} disabled={reservando}>
-                                {reservando ? "Reservando..." : "Confirmar reserva"}
-                            </button>
-                        </div>
-                    </div>
-                </Modal>
+                <ConfirmarReserva
+                    turno={turnoAConfirmar}
+                    error={errorReserva}
+                    reservando={reservando}
+                    onCancelar={() => setTurnoAConfirmar(null)}
+                    onConfirmar={confirmarReserva}
+                />
             )}
         </div>
     );

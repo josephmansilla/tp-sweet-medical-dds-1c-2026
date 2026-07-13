@@ -2,11 +2,12 @@ import { IconClock, IconMapPin } from "../../../components/icons/IconsPaciente";
 import { EmptyState } from "../../../components/utils/Utils";
 import { BadgeCobertura } from "./BadgeCobertura";
 import { getCoberturaParaServicio, calcularCostoConCobertura } from "./CoberturaUtils";
+import { formatearHora } from "./buscarTurnoHelpers";
 
 // Paso 4: turnos de la fecha elegida. Por cada servicio del turno se muestra la
 // cobertura del plan del paciente y el monto a abonar. Al reservar se pide
 // confirmacion (el modal lo maneja el orquestador).
-const PasoTurno = ({ turnos, plan, formatearHora, onReservar, deshabilitado }) => (
+const PasoTurno = ({ turnos, plan, onReservar, deshabilitado }) => (
     <div className="wizard-paso">
         <h3 className="wizard-paso__titulo">Elegí un turno</h3>
 

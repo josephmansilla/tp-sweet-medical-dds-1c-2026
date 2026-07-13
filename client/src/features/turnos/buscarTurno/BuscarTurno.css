@@ -1,150 +1,266 @@
-/* ── General ─────────────────────────────────────────────────────────────── */
 .patient-section {
     display: flex;
     flex-direction: column;
     gap: 24px;
 }
 
-/* ── Wizard Layout ───────────────────────────────────────────────────────── */
-.wizard-step-container {
-    background: white;
-    border: 1px solid #e6eaf0;
-    border-radius: 20px;
-    padding: 24px;
-    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+/* ── Stepper ─────────────────────────────────────────────────────────────── */
+.wizard-steps {
     display: flex;
-    flex-direction: column;
-    gap: 20px;
+    gap: 8px;
+    list-style: none;
+    padding: 0;
+    margin: 4px 0 8px;
+    flex-wrap: wrap;
 }
 
-.wizard-step-header {
+.wizard-steps__item {
+    flex: 1;
+    min-width: 120px;
+    text-align: center;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: #f1f5f9;
+    color: #94a3b8;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.wizard-steps__item--activo {
+    background: rgba(30, 126, 52, 0.1);
+    color: var(--primary-green);
+}
+
+/* ── Navegacion ──────────────────────────────────────────────────────────── */
+.wizard-nav {
     display: flex;
     justify-content: space-between;
-    align-items: center;
-    border-bottom: 1px solid #e6eaf0;
-    padding-bottom: 16px;
-    margin-bottom: 8px;
+    gap: 12px;
 }
 
-.wizard-step-title {
-    font-size: 18px;
-    font-weight: 600;
-    color: #1f2937;
-    margin-bottom: 16px;
-}
-
-.wizard-step-footer {
-    display: flex;
-    justify-content: flex-end;
-    border-top: 1px solid #e6eaf0;
-    padding-top: 20px;
-    margin-top: 12px;
-}
-
-/* ── Step 1: Radio Cards ─────────────────────────────────────────────────── */
-.wizard-search-type {
-    display: flex;
-    gap: 16px;
-    margin-bottom: 24px;
-}
-
-.radio-card {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    padding: 16px;
-    border: 1px solid #e6eaf0;
-    border-radius: 12px;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    font-weight: 500;
-    color: #4b5563;
-    background: #f8fafc;
-}
-
-.radio-card input {
-    margin-right: 12px;
-    accent-color: var(--primary-green);
-    transform: scale(1.2);
-}
-
-.radio-card:hover {
-    border-color: #cbd5e1;
-    background: #f1f5f9;
-}
-
-.radio-card.active {
-    border-color: var(--primary-green);
-    background: rgba(30, 126, 52, 0.04);
-    color: var(--primary-green);
-    box-shadow: 0 0 0 1px var(--primary-green);
-}
-
-/* ── Search bar & Filters ────────────────────────────────────────────────── */
-.advanced-filters {
-    background: white;
-    border: 1px solid #e6eaf0;
-    border-radius: 20px;
-    padding: 24px;
-    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+/* ── Paso ────────────────────────────────────────────────────────────────── */
+.wizard-paso {
     display: flex;
     flex-direction: column;
-    gap: 20px;
-}
-
-.advanced-filters__grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
     gap: 16px;
 }
 
-.advanced-filters__actions {
+.wizard-paso__titulo {
+    margin: 0;
+    font-size: 18px;
+    color: #1f2937;
+}
+
+/* ── Opciones (paso tipo) ────────────────────────────────────────────────── */
+.wizard-opciones {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+}
+
+.wizard-opcion {
     display: flex;
-    justify-content: flex-end;
-    gap: 12px;
-    border-top: 1px solid #e6eaf0;
-    padding-top: 20px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 24px;
+    border: 1px solid #e6eaf0;
+    border-radius: 20px;
+    background: white;
+    cursor: pointer;
+    text-align: left;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    transition: box-shadow 0.2s, transform 0.2s, border-color 0.2s;
 }
 
-/* ── Step 2: Dates Grid ──────────────────────────────────────────────────── */
-.dates-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-    gap: 16px;
+.wizard-opcion:hover {
+    border-color: rgba(30, 126, 52, 0.45);
+    box-shadow: 0 10px 32px rgba(15, 23, 42, 0.1);
+    transform: translateY(-2px);
 }
 
-.date-card {
+.wizard-opcion svg {
+    color: var(--primary-green);
+}
+
+.wizard-opcion__titulo {
+    font-size: 16px;
+    font-weight: 700;
+    color: #1f2937;
+}
+
+.wizard-opcion__desc {
+    font-size: 13px;
+    color: #6b7280;
+}
+
+/* ── Lista seleccionable (medicos / servicios / fechas) ──────────────────── */
+.wizard-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.wizard-lista__item {
     display: flex;
     align-items: center;
-    justify-content: center;
+    gap: 10px;
+    padding: 16px 18px;
+    border: 1px solid #e6eaf0;
+    border-radius: 14px;
+    background: white;
+    cursor: pointer;
+    text-align: left;
+    font-size: 15px;
+    color: #1f2937;
+    text-transform: capitalize;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.wizard-lista__item:hover {
+    border-color: rgba(30, 126, 52, 0.45);
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+}
+
+.wizard-lista__item svg {
+    color: var(--primary-green);
+    flex-shrink: 0;
+}
+
+/* ── Servicios + cobertura dentro de la tarjeta de turno ─────────────────── */
+.wizard-servicios {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    border-top: 1px solid #f1f5f9;
+    padding-top: 12px;
+}
+
+.wizard-servicio {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.wizard-servicio__info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.wizard-servicio__nombre {
+    font-size: 14px;
+    color: #1f2937;
+}
+
+.wizard-servicio__costo {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+}
+
+/* ── Aviso de plan ───────────────────────────────────────────────────────── */
+.plan-aviso {
+    font-size: 13px;
+    padding: 8px 12px;
+    border-radius: 8px;
+}
+
+.plan-aviso--con-plan {
+    background: rgba(30, 126, 52, 0.07);
+    color: #166534;
+    border: 1px solid rgba(30, 126, 52, 0.2);
+}
+
+.plan-aviso--sin-plan {
+    background: #fffbeb;
+    color: #92400e;
+    border: 1px solid #fde68a;
+}
+
+/* ── Badges de cobertura ─────────────────────────────────────────────────── */
+.badge-cobertura {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 8px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+
+.badge-cobertura--total {
+    background: rgba(30, 126, 52, 0.1);
+    color: #166534;
+}
+
+.badge-cobertura--parcial {
+    background: #fffbeb;
+    color: #92400e;
+}
+
+.badge-cobertura--ninguna {
+    background: #fef2f2;
+    color: #991b1b;
+}
+
+/* ── Precios ─────────────────────────────────────────────────────────────── */
+.costo-original {
+    text-decoration: line-through;
+    color: #9ca3af;
+    font-size: 12px;
+}
+
+.costo-final {
+    font-weight: 600;
+    color: #1f2937;
+}
+
+.costo-gratis {
+    font-weight: 700;
+    color: var(--primary-green);
+}
+
+/* ── Search bar ──────────────────────────────────────────────────────────── */
+.search-bar {
+    display: flex;
+    align-items: center;
     gap: 12px;
-    padding: 20px;
+    padding: 0 16px;
+    height: 52px;
     border: 1px solid #e6eaf0;
     border-radius: 16px;
     background: white;
-    cursor: pointer;
-    font-size: 16px;
-    font-weight: 500;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.search-bar:focus-within {
+    border-color: rgba(30, 126, 52, 0.45);
+    box-shadow: 0 0 0 4px rgba(30, 126, 52, 0.08);
+}
+
+.search-bar svg {
+    color: #9ca3af;
+    flex-shrink: 0;
+}
+
+.search-bar input {
+    flex: 1;
+    border: none;
+    outline: none;
+    font-size: 15px;
     color: #1f2937;
-    transition: all 0.2s ease;
-    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.02);
+    background: transparent;
 }
 
-.date-card:hover {
-    border-color: var(--primary-green);
-    color: var(--primary-green);
-    background: rgba(30, 126, 52, 0.04);
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(30, 126, 52, 0.08);
+.search-bar input::placeholder {
+    color: #c0c8d4;
 }
 
-.date-card svg {
-    width: 20px;
-    height: 20px;
-    color: inherit;
-}
-
-/* ── Step 3: Disponibilidad grid ─────────────────────────────────────────── */
+/* ── Grilla de turnos ────────────────────────────────────────────────────── */
 .disponibilidad-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -180,7 +296,7 @@
     margin-top: 4px;
 }
 
-/* ── Modals & Banners ────────────────────────────────────────────────────── */
+/* ── Modal de confirmacion ───────────────────────────────────────────────── */
 .modal-confirm__text {
     font-size: 16px;
     color: #4b5563;
@@ -204,13 +320,7 @@
     color: #1f2937;
 }
 
-.modal-hint {
-    font-size: 13px;
-    color: #64748b;
-    font-style: italic;
-    margin-bottom: 24px;
-}
-
+/* ── Banner de exito ─────────────────────────────────────────────────────── */
 .success-banner {
     display: flex;
     align-items: center;
@@ -244,376 +354,8 @@
     color: #6b7280;
 }
 
-/* ── Select Inputs ───────────────────────────────────────────────────────── */
-.form-select {
-    width: 100%;
-    padding: 12px 16px;
-    border: 1px solid #e6eaf0;
-    border-radius: 12px;
-    font-size: 15px;
-    color: #1f2937;
-    background-color: #f8fafc;
-    transition: all 0.2s ease;
-    appearance: none;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2364748b'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: right 16px center;
-    background-size: 16px;
-}
-
-.form-select:hover {
-    border-color: #cbd5e1;
-}
-
-.form-select:focus {
-    outline: none;
-    border-color: var(--primary-green);
-    background-color: white;
-    box-shadow: 0 0 0 4px rgba(30, 126, 52, 0.1);
-}
-
-/* ═══════════════════════════════════════════════════════════════════════════
-   PASO 4 – Selección de servicios y cobertura
-   ═══════════════════════════════════════════════════════════════════════════ */
-
-/* Banner de turno seleccionado */
-.turno-seleccionado-banner {
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
-    border-radius: 16px;
-    padding: 16px 20px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-
-.turno-seleccionado-info {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 16px;
-    font-size: 14px;
-    color: #374151;
-}
-
-.turno-seleccionado-info span {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-}
-
-.turno-seleccionado-info svg {
-    width: 14px;
-    height: 14px;
-    color: var(--primary-green);
-}
-
-.plan-aviso {
-    font-size: 13px;
-    padding: 8px 12px;
-    border-radius: 8px;
-    margin-top: 4px;
-}
-
-.plan-aviso--con-plan {
-    background: rgba(30, 126, 52, 0.07);
-    color: #166534;
-    border: 1px solid rgba(30, 126, 52, 0.2);
-}
-
-.plan-aviso--sin-plan {
-    background: #fffbeb;
-    color: #92400e;
-    border: 1px solid #fde68a;
-}
-
-/* Grid de servicios */
-.servicios-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-    gap: 14px;
-}
-
-.servicios-vacio {
-    font-size: 14px;
-    color: #6b7280;
-    text-align: center;
-    padding: 24px 0;
-}
-
-/* Tarjeta de servicio */
-.servicio-card {
-    display: flex;
-    align-items: flex-start;
-    gap: 14px;
-    padding: 16px;
-    border: 1.5px solid #e6eaf0;
-    border-radius: 16px;
-    background: white;
-    cursor: pointer;
-    text-align: left;
-    transition: all 0.2s ease;
-    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
-}
-
-.servicio-card:hover {
-    border-color: #94a3b8;
-    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.07);
-}
-
-.servicio-card--selected {
-    border-color: var(--primary-green);
-    background: rgba(30, 126, 52, 0.04);
-    box-shadow: 0 0 0 1px var(--primary-green), 0 4px 14px rgba(30, 126, 52, 0.1);
-}
-
-.servicio-card__check {
-    flex-shrink: 0;
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    border: 2px solid #cbd5e1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 14px;
-    font-weight: 700;
-    color: #94a3b8;
-    transition: all 0.15s;
-}
-
-.servicio-card--selected .servicio-card__check {
-    background: var(--primary-green);
-    border-color: var(--primary-green);
-    color: white;
-}
-
-.servicio-card__body {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-}
-
-.servicio-card__nombre {
-    font-size: 15px;
-    font-weight: 600;
-    color: #1f2937;
-    margin: 0;
-}
-
-.servicio-card__desc {
-    font-size: 12px;
-    color: #6b7280;
-    margin: 0 0 4px;
-    line-height: 1.4;
-}
-
-.servicio-card__meta {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    flex-wrap: wrap;
-    margin-top: 4px;
-}
-
-.servicio-card__duracion {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    font-size: 12px;
-    color: #64748b;
-}
-
-.servicio-card__duracion svg {
-    width: 13px;
-    height: 13px;
-}
-
-.servicio-card__costo {
-    font-size: 13px;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-}
-
-/* Precios */
-.costo-original {
-    text-decoration: line-through;
-    color: #9ca3af;
-    font-size: 12px;
-}
-
-.costo-final {
-    font-weight: 600;
-    color: #1f2937;
-}
-
-.costo-gratis {
-    font-weight: 700;
-    color: var(--primary-green);
-}
-
-/* Badges de cobertura */
-.badge-cobertura {
-    display: inline-flex;
-    align-items: center;
-    padding: 3px 8px;
-    border-radius: 20px;
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.02em;
-    margin-top: 6px;
-}
-
-.badge-cobertura--total {
-    background: rgba(30, 126, 52, 0.1);
-    color: #166534;
-}
-
-.badge-cobertura--parcial {
-    background: #fffbeb;
-    color: #92400e;
-}
-
-.badge-cobertura--ninguna {
-    background: #fef2f2;
-    color: #991b1b;
-}
-
-/* Resumen de reserva */
-.resumen-reserva {
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
-    border-radius: 16px;
-    padding: 20px;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-}
-
-.resumen-reserva__titulo {
-    font-size: 15px;
-    font-weight: 700;
-    color: #1f2937;
-    margin: 0;
-    padding-bottom: 12px;
-    border-bottom: 1px solid #e2e8f0;
-}
-
-.resumen-reserva__servicios {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-
-.resumen-item {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
-    font-size: 14px;
-}
-
-.resumen-item__nombre {
-    font-weight: 500;
-    color: #374151;
-    flex: 1;
-    min-width: 120px;
-}
-
-.resumen-item__duracion {
-    color: #6b7280;
-    font-size: 12px;
-    white-space: nowrap;
-}
-
-.resumen-item__costo {
-    font-weight: 600;
-    color: #1f2937;
-    white-space: nowrap;
-    margin-left: auto;
-}
-
-.resumen-item__ahorro {
-    font-size: 12px;
-    font-weight: 400;
-    color: var(--primary-green);
-}
-
-/* Footer del resumen */
-.resumen-reserva__footer {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 16px;
-    padding-top: 14px;
-    border-top: 1px solid #e2e8f0;
-    flex-wrap: wrap;
-}
-
-.resumen-totales {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-}
-
-.resumen-total-fila {
-    display: flex;
-    gap: 8px;
-    align-items: baseline;
-    font-size: 14px;
-    color: #374151;
-}
-
-.resumen-total-fila span {
-    color: #6b7280;
-}
-
-.resumen-total-turnos strong {
-    color: #1f2937;
-}
-
-.resumen-total-costo strong {
-    font-size: 18px;
-    color: #1f2937;
-}
-
-.resumen-ahorro-total {
-    font-size: 13px;
-}
-
-.turnos-multiples {
-    color: #b45309 !important;
-}
-
-.turnos-aviso {
-    font-size: 12px;
-    font-weight: 400;
-    color: #b45309;
-    margin-left: 4px;
-}
-
-/* ── Responsive ──────────────────────────────────────────────────────────── */
 @media (max-width: 980px) {
-    .wizard-search-type {
-        flex-direction: column;
-    }
-    .advanced-filters__grid {
-        grid-template-columns: 1fr;
-    }
     .disponibilidad-grid {
         grid-template-columns: 1fr;
-    }
-    .servicios-grid {
-        grid-template-columns: 1fr;
-    }
-    .resumen-reserva__footer {
-        flex-direction: column;
-        align-items: stretch;
-    }
-    .resumen-reserva__footer .primary-button {
-        width: 100%;
-        justify-content: center;
     }
 }

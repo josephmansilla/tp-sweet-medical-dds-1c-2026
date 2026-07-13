@@ -152,10 +152,7 @@ const PatientLayout = ({ user, onLogout }) => {
                     )}
                     {activePage === "buscar" && (
                         <BuscarTurno
-                            turnos={turnos.filter((t) => t.estado === "disponible")}
                             paciente={pacienteActual}
-                            loading={loading}
-                            error={error}
                             onReservar={handleTurnoModificado}
                         />
                     )}

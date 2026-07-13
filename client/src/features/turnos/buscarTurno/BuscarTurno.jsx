@@ -1,166 +1,224 @@
-import { useMemo, useState, useEffect } from "react";
-import { reservarTurno } from "../../../api/apiResources";
+import { useEffect, useState } from "react";
 import { apiClient } from "../../../api/apiClient";
-import { normalizeTurno, getEntityId } from "../../layout/paciente/patientHelpers";
+import { reservarTurno } from "../../../api/apiResources";
+import { getEntityId, getNombreCompleto } from "../../layout/paciente/patientHelpers";
 import Modal from "../../../components/modals/Modal";
+import PasoTipo from "./PasoTipo";
+import PasoCriterio from "./PasoCriterio";
+import PasoFecha from "./PasoFecha";
+import PasoTurno from "./PasoTurno";
 import "./BuscarTurno.css";
-import {Paso1} from "./Paso1";
-import {Paso2, Paso3} from "./Paso2y3";
-import {Paso4} from "./Paso4";
-import {calcularTurnosNecesarios} from "./CoberturaUtils";
 
-const BuscarTurno = ({ paciente, loading, error, onReservar }) => {
-    const [step, setStep] = useState(1);
-    const [searchType, setSearchType] = useState("especialidad");
-    const [searchValue, setSearchValue] = useState("");
-    const [sede, setSede] = useState("");
+// Deja cada turno del backend con solo lo que necesita el wizard.
+const mapearTurno = (turno) => ({
+    id: getEntityId(turno),
+    medicoId: getEntityId(turno.id_medico),
+    medicoNombre: getNombreCompleto(turno.id_medico, "Médico"),
+    servicios: (turno.servicios || []).map((s) => ({
+        id: getEntityId(s),
+        nombre: s?.nombre || "Servicio",
+        costoConsulta: s?.costoConsulta ?? 0,
+        duracionEnMinutos: s?.duracionEnMinutos ?? 30,
+    })),
+    sedeNombre: turno.sede?.nombre || "Sede",
+    fechaHora: turno.fechaHora,
+});
 
-    const [localTurnos, setLocalTurnos] = useState([]);
-    const [searching, setSearching] = useState(false);
-    const [searchError, setSearchError] = useState("");
+// Clave del dia (YYYY-MM-DD en hora local) para agrupar turnos por fecha.
+const claveDia = (fechaHora) => {
+    const f = new Date(fechaHora);
+    const pad = (n) => String(n).padStart(2, "0");
+    return `${f.getFullYear()}-${pad(f.getMonth() + 1)}-${pad(f.getDate())}`;
+};
 
-    const [selectedDate, setSelectedDate] = useState(null);
-    const [selectedTurno, setSelectedTurno] = useState(null);
-    const [serviciosDelMedico, setServiciosDelMedico] = useState([]);
-    const [serviciosSeleccionados, setServiciosSeleccionados] = useState([]);
+const formatearFecha = (fechaHora) => {
+    const f = new Date(fechaHora);
+    if (Number.isNaN(f.getTime())) return "";
+    return f.toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long" });
+};
 
-    const [turnoToConfirm, setTurnoToConfirm] = useState(null);
-    const [reserving, setReserving] = useState(false);
-    const [reservationError, setReservationError] = useState("");
-    const [reservado, setReservado] = useState(null);
+const formatearHora = (fechaHora) => {
+    const f = new Date(fechaHora);
+    if (Number.isNaN(f.getTime())) return "";
+    return f.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" });
+};
 
-    const [availableServicios, setAvailableServicios] = useState([]);
-    const [availableMedicos, setAvailableMedicos] = useState([]);
-    const [availableSedes, setAvailableSedes] = useState([]);
+const BuscarTurno = ({ paciente, onReservar }) => {
+    // Plan del paciente para calcular coberturas (puede no tener).
+    const plan = paciente?.plan ?? null;
 
-    const planPaciente = paciente?.plan ?? null;
+    // Datos (una sola llamada al backend).
+    const [disponibles, setDisponibles] = useState([]);
+    const [cargando, setCargando] = useState(true);
+    const [errorCarga, setErrorCarga] = useState("");
 
+    // Estado del wizard.
+    const [paso, setPaso] = useState(1);
+    const [tipo, setTipo] = useState(null);
+    const [termino, setTermino] = useState("");
+    const [medicoSel, setMedicoSel] = useState(null);
+    const [servicioSel, setServicioSel] = useState(null);
+    const [fechaSel, setFechaSel] = useState(null);
+
+    // Reserva.
+    const [turnoAConfirmar, setTurnoAConfirmar] = useState(null);
+    const [reservando, setReservando] = useState(false);
+    const [errorReserva, setErrorReserva] = useState("");
+    const [exito, setExito] = useState("");
+
+    // Carga inicial: unica llamada al backend (limit=500 para traer todos).
     useEffect(() => {
-        const fetchSugerencias = async () => {
+        const cargar = async () => {
+            setCargando(true);
+            setErrorCarga("");
             try {
-                const [resServicios, resMedicos, resSedes] = await Promise.all([
-                    apiClient.get("/servicios"),
-                    apiClient.get("/medicos"),
-                    apiClient.get("/sedes"),
-                ]);
-                const toArray = (r) => Array.isArray(r?.data) ? r.data : (Array.isArray(r) ? r : []);
-                setAvailableServicios([...new Set(toArray(resServicios).map((s) => s.nombre).filter(Boolean))]);
-                setAvailableMedicos([...new Set(toArray(resMedicos).map((m) => `${m.nombre} ${m.apellido}`).filter((n) => n !== " "))]);
-                setAvailableSedes([...new Set(toArray(resSedes).map((s) => s.nombre).filter(Boolean))]);
-            } catch (err) {
-                console.error("Error al cargar datos para sugerencias:", err);
+                const res = await apiClient.get("/turnos/disponibles?limit=500");
+                const data = Array.isArray(res?.data) ? res.data : [];
+                setDisponibles(data.map(mapearTurno));
+            } catch (e) {
+                setErrorCarga("No se pudieron cargar los turnos disponibles.");
+            } finally {
+                setCargando(false);
             }
         };
-        fetchSugerencias();
+        cargar();
     }, []);
 
-    const handleReset = () => {
-        setStep(1);
-        setSearchType("especialidad");
-        setSearchValue("");
-        setSede("");
-        setLocalTurnos([]);
-        setSelectedDate(null);
-        setSelectedTurno(null);
-        setServiciosDelMedico([]);
-        setServiciosSeleccionados([]);
-        setSearchError("");
-        setReservationError("");
-        setReservado(null);
-        setTurnoToConfirm(null);
-    };
+    // ── Derivaciones (arrays chicos, se calculan en cada render) ──
+    const ahora = new Date();
+    const futuros = disponibles.filter((t) => new Date(t.fechaHora) >= ahora);
 
-    const handleSearch = async (e) => {
-        if (e) e.preventDefault();
-        setSearching(true);
-        setSearchError("");
-        setReservationError("");
-        setReservado(null);
-
-        try {
-            const res = await apiClient.get("/turnos/disponibles");
-            const data = Array.isArray(res?.data) ? res.data : (Array.isArray(res) ? res : []);
-            let resultados = data.map(normalizeTurno);
-
-            if (searchType === "medico" && searchValue.trim()) {
-                const q = searchValue.trim().toLowerCase();
-                resultados = resultados.filter((t) => t.medico.toLowerCase().includes(q));
-            } else if (searchType === "especialidad" && searchValue.trim()) {
-                const q = searchValue.trim().toLowerCase();
-                resultados = resultados.filter((t) => t.especialidad.toLowerCase().includes(q));
-            }
-
-            if (sede.trim()) {
-                resultados = resultados.filter((t) => t.sede.toLowerCase().includes(sede.trim().toLowerCase()));
-            }
-
-            if (resultados.length === 0) {
-                setSearchError("No se encontraron turnos disponibles con los criterios ingresados.");
-                return;
-            }
-
-            setLocalTurnos(resultados);
-            setStep(2);
-        } catch (err) {
-            console.error("Error buscando turnos:", err);
-            setSearchError(err.message || "Error al realizar la búsqueda. Por favor intentá nuevamente.");
-        } finally {
-            setSearching(false);
+    // Medicos distintos que tienen turnos, filtrados por lo escrito.
+    const medicos = [];
+    const medicosVistos = new Set();
+    for (const t of futuros) {
+        if (t.medicoId && !medicosVistos.has(t.medicoId)) {
+            medicosVistos.add(t.medicoId);
+            medicos.push({ id: t.medicoId, nombre: t.medicoNombre });
         }
-    };
-
-    const handleSeleccionarTurno = (turno) => {
-        setSelectedTurno(turno);
-        setServiciosSeleccionados([]);
-        const medico = turno.raw?.id_medico;
-        setServiciosDelMedico(Array.isArray(medico?.servicios) ? medico.servicios : []);
-        setStep(4);
-    };
-
-    const handleToggleServicio = (servicio) => {
-        setServiciosSeleccionados((prev) => {
-            const ya = prev.find((s) => String(getEntityId(s)) === String(getEntityId(servicio)));
-            return ya
-                ? prev.filter((s) => String(getEntityId(s)) !== String(getEntityId(servicio)))
-                : [...prev, servicio];
-        });
-    };
-
-    const handleConfirmReservation = async () => {
-        if (!paciente || !turnoToConfirm) return;
-        setReserving(true);
-        setReservationError("");
-        try {
-            await reservarTurno(turnoToConfirm.id, getEntityId(paciente));
-            await onReservar?.(turnoToConfirm);
-            const turnoReservado = turnoToConfirm;
-            handleReset();
-            setReservado(turnoReservado);
-        } catch (requestError) {
-            setReservationError(requestError.message || "Ocurrió un error al reservar el turno. Por favor, intentá nuevamente.");
-            setTurnoToConfirm(null);
-        } finally {
-            setReserving(false);
-        }
-    };
-
-    const availableDates = useMemo(() => {
-        const dates = new Set(localTurnos.map((t) => t.fecha));
-        return Array.from(dates).sort((a, b) => {
-            const [d1, m1, y1] = a.split("/");
-            const [d2, m2, y2] = b.split("/");
-            return new Date(`${y1}-${m1}-${d1}`) - new Date(`${y2}-${m2}-${d2}`);
-        });
-    }, [localTurnos]);
-
-    const turnosForSelectedDate = useMemo(
-        () => (selectedDate ? localTurnos.filter((t) => t.fecha === selectedDate) : []),
-        [localTurnos, selectedDate]
+    }
+    const medicosFiltrados = medicos.filter((m) =>
+        m.nombre.toLowerCase().includes(termino.trim().toLowerCase())
     );
 
-    // Datos para el modal de confirmación
-    const totalMinutos = serviciosSeleccionados.reduce((acc, s) => acc + (s.duracionEnMinutos ?? 30), 0);
-    const turnosNecesarios = calcularTurnosNecesarios(serviciosSeleccionados);
+    // Servicios distintos que tienen turnos.
+    const servicios = [];
+    const serviciosVistos = new Set();
+    for (const t of futuros) {
+        for (const s of t.servicios) {
+            if (s.id && !serviciosVistos.has(s.id)) {
+                serviciosVistos.add(s.id);
+                servicios.push(s);
+            }
+        }
+    }
+
+    // Turnos que cumplen el criterio del paso 1.
+    const turnosCriterio = futuros.filter((t) => {
+        if (tipo === "nombre" && medicoSel) return t.medicoId === medicoSel.id;
+        if (tipo === "servicio" && servicioSel) return t.servicios.some((s) => s.id === servicioSel.id);
+        return false;
+    });
+
+    // Fechas (dias) distintas del criterio, ordenadas cronologicamente.
+    const fechasMap = new Map();
+    for (const t of turnosCriterio) {
+        const clave = claveDia(t.fechaHora);
+        if (!fechasMap.has(clave)) {
+            fechasMap.set(clave, { clave, fechaHora: t.fechaHora, label: formatearFecha(t.fechaHora) });
+        }
+    }
+    const fechas = [...fechasMap.values()].sort((a, b) => new Date(a.fechaHora) - new Date(b.fechaHora));
+
+    // Turnos de la fecha elegida, ordenados por hora.
+    const turnosFecha = turnosCriterio
+        .filter((t) => claveDia(t.fechaHora) === fechaSel)
+        .sort((a, b) => new Date(a.fechaHora) - new Date(b.fechaHora));
+
+    // ── Handlers ──
+    const reiniciar = () => {
+        setPaso(1);
+        setTipo(null);
+        setTermino("");
+        setMedicoSel(null);
+        setServicioSel(null);
+        setFechaSel(null);
+        setTurnoAConfirmar(null);
+        setErrorReserva("");
+    };
+
+    const elegirTipo = (nuevoTipo) => {
+        setTipo(nuevoTipo);
+        setTermino("");
+        setMedicoSel(null);
+        setServicioSel(null);
+        setPaso(2);
+    };
+
+    const elegirMedico = (medico) => {
+        setMedicoSel(medico);
+        setFechaSel(null);
+        setPaso(3);
+    };
+
+    const elegirServicio = (servicio) => {
+        setServicioSel(servicio);
+        setFechaSel(null);
+        setPaso(3);
+    };
+
+    const elegirFecha = (clave) => {
+        setFechaSel(clave);
+        setPaso(4);
+    };
+
+    const volver = () => {
+        setErrorReserva("");
+        if (paso === 2) {
+            setTipo(null);
+            setPaso(1);
+        } else if (paso === 3) {
+            setMedicoSel(null);
+            setServicioSel(null);
+            setPaso(2);
+        } else if (paso === 4) {
+            setFechaSel(null);
+            setPaso(3);
+        }
+    };
+
+    const confirmarReserva = async () => {
+        if (!turnoAConfirmar || !paciente) return;
+        setReservando(true);
+        setErrorReserva("");
+        try {
+            await reservarTurno(turnoAConfirmar.id, getEntityId(paciente));
+            // Sacamos el turno reservado del listado local.
+            setDisponibles((prev) => prev.filter((t) => t.id !== turnoAConfirmar.id));
+            setExito(
+                `Turno reservado con ${turnoAConfirmar.medicoNombre} el ${formatearFecha(turnoAConfirmar.fechaHora)} a las ${formatearHora(turnoAConfirmar.fechaHora)}.`
+            );
+            setTurnoAConfirmar(null);
+            onReservar?.();
+            reiniciar();
+        } catch (e) {
+            setErrorReserva(e.message || "No se pudo reservar el turno. Puede que ya haya sido tomado.");
+        } finally {
+            setReservando(false);
+        }
+    };
+
+    // ── Render ──
+    if (cargando) {
+        return (
+            <div className="patient-section">
+                <div className="patient-state" role="status" aria-busy="true">
+                    <div className="patient-state__loader" aria-hidden="true" />
+                    <p>Cargando turnos disponibles...</p>
+                </div>
+            </div>
+        );
+    }
 
     return (
         <div className="patient-section">
@@ -171,100 +229,79 @@ const BuscarTurno = ({ paciente, loading, error, onReservar }) => {
                 </div>
             </div>
 
-            {reservado && (
+            <ol className="wizard-steps">
+                <li className={`wizard-steps__item${paso >= 1 ? " wizard-steps__item--activo" : ""}`}>1. Tipo de búsqueda</li>
+                <li className={`wizard-steps__item${paso >= 3 ? " wizard-steps__item--activo" : ""}`}>2. Fecha</li>
+                <li className={`wizard-steps__item${paso >= 4 ? " wizard-steps__item--activo" : ""}`}>3. Turno</li>
+            </ol>
+
+            {exito && (
                 <div className="success-banner" role="alert" aria-live="assertive">
                     <strong>Turno reservado exitosamente</strong>
-                    <span>Tu turno con {reservado.medico} el {reservado.fecha} a las {reservado.hora} en {reservado.sede} fue confirmado.</span>
-                    <button className="success-banner__close" aria-label="Cerrar notificación" onClick={() => setReservado(null)}>✕</button>
+                    <span>{exito}</span>
+                    <button className="success-banner__close" aria-label="Cerrar" onClick={() => setExito("")}>✕</button>
                 </div>
             )}
 
-            {(error || searchError || reservationError) && (
-                <div className="patient-state patient-state--error" role="alert" aria-live="assertive">
-                    {error || searchError || reservationError}
-                </div>
-            )}
+            {errorCarga && <div className="patient-state patient-state--error" role="alert">{errorCarga}</div>}
 
-            {!paciente && !loading && !error && (
-                <div className="patient-state patient-state--error" role="alert" aria-live="assertive">
+            {!paciente && (
+                <div className="patient-state patient-state--error" role="alert">
                     No se encontró un paciente asociado al usuario logueado.
                 </div>
             )}
 
-            {loading || searching ? (
-                <div className="patient-state" role="status" aria-live="polite" aria-busy="true">
-                    <div className="patient-state__loader" aria-hidden="true" />
-                    <p>{searching ? "Buscando turnos disponibles..." : "Cargando turnos..."}</p>
+            {paso > 1 && (
+                <div className="wizard-nav">
+                    <button type="button" className="btn-ghost" onClick={volver}>← Volver</button>
+                    <button type="button" className="btn-ghost" onClick={reiniciar}>Empezar de nuevo</button>
                 </div>
-            ) : (
-                <>
-                    {step === 1 && (
-                        <Paso1
-                            searchType={searchType} setSearchType={setSearchType}
-                            searchValue={searchValue} setSearchValue={setSearchValue}
-                            sede={sede} setSede={setSede}
-                            availableServicios={availableServicios}
-                            availableMedicos={availableMedicos}
-                            availableSedes={availableSedes}
-                            searching={searching} loading={loading}
-                            onSearch={handleSearch} onReset={handleReset}
-                        />
-                    )}
-                    {step === 2 && (
-                        <Paso2
-                            availableDates={availableDates}
-                            onSelectDate={(date) => { setSelectedDate(date); setStep(3); }}
-                            onReset={handleReset}
-                            onBack={() => setStep(1)}
-                        />
-                    )}
-                    {step === 3 && (
-                        <Paso3
-                            selectedDate={selectedDate}
-                            turnos={turnosForSelectedDate}
-                            onSelectTurno={handleSeleccionarTurno}
-                            onReset={handleReset}
-                            onBack={() => { setSelectedDate(null); setStep(2); }}
-                        />
-                    )}
-                    {step === 4 && (
-                        <Paso4
-                            selectedTurno={selectedTurno}
-                            planPaciente={planPaciente}
-                            serviciosDelMedico={serviciosDelMedico}
-                            serviciosSeleccionados={serviciosSeleccionados}
-                            onToggleServicio={handleToggleServicio}
-                            onConfirmar={() => setTurnoToConfirm(selectedTurno)}
-                            onReset={handleReset}
-                            onBack={() => { setSelectedTurno(null); setServiciosSeleccionados([]); setStep(3); }}
-                        />
-                    )}
-                </>
             )}
 
-            {turnoToConfirm && (
-                <Modal title="Confirmar Reserva" onClose={() => setTurnoToConfirm(null)}>
+            {paso === 1 && <PasoTipo onElegir={elegirTipo} />}
+
+            {paso === 2 && (
+                <PasoCriterio
+                    tipo={tipo}
+                    termino={termino}
+                    onTermino={setTermino}
+                    medicos={medicosFiltrados}
+                    servicios={servicios}
+                    onElegirMedico={elegirMedico}
+                    onElegirServicio={elegirServicio}
+                />
+            )}
+
+            {paso === 3 && <PasoFecha fechas={fechas} onElegir={elegirFecha} />}
+
+            {paso === 4 && (
+                <PasoTurno
+                    turnos={turnosFecha}
+                    plan={plan}
+                    formatearHora={formatearHora}
+                    onReservar={setTurnoAConfirmar}
+                    deshabilitado={!paciente}
+                />
+            )}
+
+            {turnoAConfirmar && (
+                <Modal title="Confirmar reserva" onClose={() => { if (!reservando) setTurnoAConfirmar(null); }}>
                     <div className="modal-form">
                         <p className="modal-confirm__text">
-                            Estás por reservar un turno con <strong>{turnoToConfirm.medico}</strong>.
+                            ¿Confirmás la reserva del turno con <strong>{turnoAConfirmar.medicoNombre}</strong>?
                         </p>
                         <div className="modal-confirm__details">
-                            <p><strong>Fecha:</strong> {turnoToConfirm.fecha}</p>
-                            <p><strong>Hora:</strong> {turnoToConfirm.hora}</p>
-                            <p><strong>Sede:</strong> {turnoToConfirm.sede}</p>
-                            <p><strong>Servicios:</strong> {serviciosSeleccionados.map((s) => s.nombre).join(", ")}</p>
-                            <p><strong>Duración total:</strong> {totalMinutos} min ({turnosNecesarios} turno{turnosNecesarios > 1 ? "s" : ""})</p>
+                            <p><strong>Fecha:</strong> {formatearFecha(turnoAConfirmar.fechaHora)}</p>
+                            <p><strong>Hora:</strong> {formatearHora(turnoAConfirmar.fechaHora)}</p>
+                            <p><strong>Sede:</strong> {turnoAConfirmar.sedeNombre}</p>
                         </div>
-                        {turnosNecesarios > 1 && (
-                            <p className="modal-hint" style={{ color: "#b45309" }}>
-                                ⚠ Esta consulta requiere {turnosNecesarios} turnos consecutivos de 30 min cada uno.
-                            </p>
-                        )}
-                        <p className="modal-hint">Asegurate de revisar los datos antes de confirmar.</p>
+                        {errorReserva && <div className="patient-state patient-state--error" role="alert">{errorReserva}</div>}
                         <div className="modal-form__actions">
-                            <button className="btn-ghost" onClick={() => setTurnoToConfirm(null)}>Cancelar</button>
-                            <button className="primary-button" onClick={handleConfirmReservation} disabled={reserving}>
-                                {reserving ? "Reservando..." : "Confirmar Reserva"}
+                            <button type="button" className="btn-ghost" onClick={() => setTurnoAConfirmar(null)} disabled={reservando}>
+                                Cancelar
+                            </button>
+                            <button type="button" className="primary-button" onClick={confirmarReserva} disabled={reservando}>
+                                {reservando ? "Reservando..." : "Confirmar reserva"}
                             </button>
                         </div>
                     </div>

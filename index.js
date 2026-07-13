@@ -1,7 +1,7 @@
 import express from 'express';
 
 const app = express();
-const port = process.env.CLIENT_PORT;
+const port = process.env.CLIENT_PORT || 3000;
 const host =  /*'localhost'*/ '0.0.0.0'
 
 app.listen(port, host, async () => {

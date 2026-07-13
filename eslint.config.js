@@ -9,6 +9,7 @@ export default [
       globals: {
         console: "readonly",
         process: "readonly",
+        window: "readonly",
       }
     },
     rules: {

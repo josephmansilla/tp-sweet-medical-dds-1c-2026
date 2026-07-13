@@ -15,7 +15,12 @@ dotenv.config()
 
 const app = express()
 app.use(express.json())
-app.use(cors())
+app.use(cors({
+  origin: [
+    "https://sweet-medical-2026-g1.duckdns.org"
+  ],
+  credentials: true
+}));
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument))
 app.use("/sweetmedical/v1", router)
 

@@ -1,6 +1,9 @@
 import axios from "axios";
 
-const API_BASE_URL = window.env.REACT_APP_API_URL || "http://localhost:3000/sweetmedical/v1";
+const API_BASE_URL =
+    process.env.REACT_APP_API_URL ||
+    (typeof window !== "undefined" && window._env_?.REACT_APP_API_URL) ||
+    "http://localhost:3000/sweetmedical/v1";
 
 const axiosClient = axios.create({
     baseURL: API_BASE_URL,

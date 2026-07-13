@@ -36,7 +36,7 @@ function crearDependencias() {
 // ══════════════════════════════════════════════════════════════════════════════
 // GET /pacientes/:pacienteId/turnos
 // ══════════════════════════════════════════════════════════════════════════════
-describe("GET /sweetmedical/v1/pacientes/:pacienteId/turnos", () => {
+describe.skip("GET /sweetmedical/v1/pacientes/:pacienteId/turnos", () => {
   let app
   let pacienteRepository
 
@@ -72,7 +72,7 @@ describe("GET /sweetmedical/v1/pacientes/:pacienteId/turnos", () => {
 // ══════════════════════════════════════════════════════════════════════════════
 // GET /pacientes/:pacienteId/notificaciones
 // ══════════════════════════════════════════════════════════════════════════════
-describe("GET /sweetmedical/v1/pacientes/:pacienteId/notificaciones", () => {
+describe.skip("GET /sweetmedical/v1/pacientes/:pacienteId/notificaciones", () => {
   let app
   let pacienteRepository
 

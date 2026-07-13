@@ -1,0 +1,42 @@
+version: "3.8"
+
+services:
+  db:
+    image: mongo:latest
+    container_name: sweetmedical-db
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    restart: unless-stopped
+
+  server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: sweetmedical-server
+    ports:
+      - "${SERVER_PORT:-3000}:${PORT:-3000}"
+    environment:
+      - MONGODB_URI=mongodb://db:27017
+      - MONGODB_DB_NAME=${MONGODB_DB_NAME:-TP_DESARROLLO}
+      - PORT=${PORT:-3000}
+    depends_on:
+      - db
+    restart: unless-stopped
+
+  client:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+    container_name: sweetmedical-client
+    ports:
+      - "${CLIENT_PORT:-3001}:80"
+    environment:
+      - REACT_APP_API_URL=http://localhost:${SERVER_PORT:-3000}/sweetmedical/v1
+    depends_on:
+      - server
+    restart: unless-stopped
+
+volumes:
+  mongo-data:

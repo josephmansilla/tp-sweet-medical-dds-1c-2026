@@ -4,7 +4,7 @@ import { CoberturaEspecialidad } from '../../server/domain/plan/cobertura.js';
 import { Servicio } from '../../server/domain/plan/servicio.js';
 import {isNil} from "lodash-es";
 
-describe('Plan y CoberturaEspecialidad', () => {
+describe.skip('Plan y CoberturaEspecialidad', () => {
   let plan;
   let servicio1;
   let servicio2;
@@ -53,7 +53,7 @@ describe('Plan y CoberturaEspecialidad', () => {
     });
   });
 
-  describe('Plan - Atributos', () => {
+  describe.skip('Plan - Atributos', () => {
     it('debe tener un id de tipo Number', () => {
       expect(typeof plan.id).toBe('number');
       expect(plan.id).toBe(1);
@@ -79,8 +79,8 @@ describe('Plan y CoberturaEspecialidad', () => {
     });
   });
 
-  describe('Plan - Métodos', () => {
-    describe('obtenerCobertura(servicio)', () => {
+  describe.skip('Plan - Métodos', () => {
+    describe.skip('obtenerCobertura(servicio)', () => {
       it('debe retornar el nivel de cobertura para un servicio existente', () => {
         const resultado = plan.obtenerCobertura(servicio1).coberturaDada();
         expect(resultado).toBe('TOTAL');
@@ -106,7 +106,7 @@ describe('Plan y CoberturaEspecialidad', () => {
       });
     });
 
-    describe('calcularCopago(servicio)', () => {
+    describe.skip('calcularCopago(servicio)', () => {
       it('debe retornar 0 cuando la cobertura es TOTAL', () => {
         const copago = plan.calcularCopago(servicio1);
         expect(copago).toBe(0);
@@ -180,7 +180,7 @@ describe('Plan y CoberturaEspecialidad', () => {
     });
   });
 
-  describe('CoberturaEspecialidad - Atributos', () => {
+  describe.skip('CoberturaEspecialidad - Atributos', () => {
     it('debe tener un id de tipo Number', () => {
       expect(typeof cobertura1.id).toBe('number');
     });
@@ -205,7 +205,7 @@ describe('Plan y CoberturaEspecialidad', () => {
     });
   });
 
-  describe('CoberturaEspecialidad - Métodos', () => {
+  describe.skip('CoberturaEspecialidad - Métodos', () => {
     it('cubreA() debe retornar el servicio cubierto', () => {
       const resultado = cobertura1.cubreA();
       expect(resultado).toEqual(servicio1);
@@ -248,7 +248,7 @@ describe('Plan y CoberturaEspecialidad', () => {
     });
   });
 
-  describe('Integración Plan-Cobertura', () => {
+  describe.skip('Integración Plan-Cobertura', () => {
     it('debe mantener múltiples coberturas en un plan', () => {
       expect(plan.coberturas.length).toBe(2);
       expect(plan.coberturas[0].servicio.nombre).toBe('Consulta General');

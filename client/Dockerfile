@@ -33,7 +33,9 @@ COPY --from=build /app/build /usr/share/nginx/html
 # nginx:alpine ejecuta automáticamente todos los scripts en
 # /docker-entrypoint.d/ antes de arrancar nginx.
 # Permite cambiar REACT_APP_API_URL desde Portainer sin rebuildar la imagen.
+COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY env.sh /docker-entrypoint.d/40-env-config.sh
+RUN sed -i 's/\r$//' /docker-entrypoint.d/40-env-config.sh
 RUN chmod +x /docker-entrypoint.d/40-env-config.sh
 
 EXPOSE 80

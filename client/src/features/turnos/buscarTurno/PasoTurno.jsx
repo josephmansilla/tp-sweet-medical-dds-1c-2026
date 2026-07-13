@@ -24,7 +24,13 @@ const PasoTurno = ({ turnos, plan, onReservar, deshabilitado }) => (
         ) : (
             <div className="disponibilidad-grid">
                 {turnos.map((turno) => (
-                    <div key={turno.id} className="disponibilidad-card">
+                    <div 
+                        key={turno.id} 
+                        className={`disponibilidad-card ${deshabilitado ? 'disponibilidad-card--disabled' : ''}`}
+                        onClick={() => {
+                            if (!deshabilitado) onReservar(turno);
+                        }}
+                    >
                         <div className="disponibilidad-card__top">
                             <div className="turno-card__avatar">{turno.medicoNombre.split(" ").pop().charAt(0)}</div>
                             <div>
@@ -64,10 +70,6 @@ const PasoTurno = ({ turnos, plan, onReservar, deshabilitado }) => (
                                 );
                             })}
                         </div>
-
-                        <button type="button" className="primary-button" disabled={deshabilitado} onClick={() => onReservar(turno)}>
-                            Reservar
-                        </button>
                     </div>
                 ))}
             </div>

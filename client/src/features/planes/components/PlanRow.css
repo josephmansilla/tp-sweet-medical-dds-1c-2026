@@ -1,0 +1,130 @@
+/* CSS para PlanRow.css */
+.plan-row {
+    background: var(--surface-color, #ffffff);
+    border: 1px solid var(--border-color, #e2e8f0);
+    border-radius: 8px;
+    margin-bottom: 0.75rem;
+    overflow: hidden;
+    transition: all 0.2s ease;
+}
+
+.plan-row--expanded {
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+
+.plan-row__header {
+    padding: 1rem 1.25rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+    background: var(--surface-color, #ffffff);
+}
+
+.plan-row__header:hover {
+    background: var(--background-color, #f8fafc);
+}
+
+.plan-row__info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.plan-row__nombre {
+    font-weight: 600;
+    font-size: 1.05rem;
+    color: var(--text-color, #1e293b);
+}
+
+.plan-row__coberturas-count {
+    font-size: 0.85rem;
+    color: var(--text-muted, #64748b);
+}
+
+.plan-row__chevron {
+    color: var(--text-muted, #64748b);
+    font-size: 0.875rem;
+    transition: transform 0.2s;
+}
+
+.plan-row__body {
+    padding: 1.25rem;
+    border-top: 1px solid var(--border-color, #e2e8f0);
+    background: var(--background-color, #f8fafc);
+}
+
+.plan-row__empty {
+    color: var(--text-muted, #64748b);
+    font-size: 0.9rem;
+    font-style: italic;
+    margin: 0 0 1rem 0;
+}
+
+.coberturas-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 1.25rem;
+    background: var(--surface-color, #ffffff);
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid var(--border-color, #e2e8f0);
+}
+
+.coberturas-table th,
+.coberturas-table td {
+    padding: 0.75rem 1rem;
+    text-align: left;
+    font-size: 0.9rem;
+    border-bottom: 1px solid var(--border-color, #e2e8f0);
+}
+
+.coberturas-table th {
+    background: var(--background-color, #f8fafc);
+    font-weight: 600;
+    color: var(--text-muted, #64748b);
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+}
+
+.coberturas-table tr:last-child td {
+    border-bottom: none;
+}
+
+.plan-row__add-btn {
+    width: 100%;
+    padding: 0.75rem;
+    border: 2px dashed var(--border-color, #e2e8f0);
+    border-radius: 6px;
+    color: var(--primary-color, #2563eb);
+    font-weight: 500;
+    transition: all 0.2s;
+}
+
+.plan-row__add-btn:hover {
+    background: var(--primary-color-light, #eff6ff);
+    border-color: var(--primary-color, #2563eb);
+}
+
+.plan-row__edit-form,
+.plan-row__add-form {
+    background: var(--surface-color, #ffffff);
+    border: 1px solid var(--border-color, #e2e8f0);
+    border-radius: 8px;
+    padding: 1.25rem;
+    margin-top: 1rem;
+}
+
+.plan-row__edit-title {
+    font-weight: 600;
+    margin-bottom: 1rem;
+    color: var(--text-color, #1e293b);
+}
+
+.plan-row__error {
+    color: #ef4444;
+    font-size: 0.875rem;
+    margin: 1rem 0 0 0;
+}

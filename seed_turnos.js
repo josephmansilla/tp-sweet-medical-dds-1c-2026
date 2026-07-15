@@ -5,7 +5,6 @@ import { MedicoModel } from "./server/schemas/medicoSchema.js";
 import { SedeModel } from "./server/schemas/sedeSchema.js";
 import { DireccionModel } from "./server/schemas/direccionSchema.js";
 import { ServicioModel } from "./server/schemas/servicioSchema.js";
-import mongoose from "mongoose";
 
 const run = async () => {
     try {
@@ -53,7 +52,7 @@ const run = async () => {
                 nombre: "Gregory",
                 apellido: "House",
                 matricula: "MN12345",
-                email: "house@test.com",
+                email: "house@tests.com",
                 especialidades: ["Cardiología", "Diagnóstico"],
                 servicios: [servicioDiagnostico._id],
                 activo: true,

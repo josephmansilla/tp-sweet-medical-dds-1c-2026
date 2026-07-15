@@ -13,7 +13,7 @@ const run = async () => {
             console.log("No hay médicos, creando uno de prueba...");
             await MedicoModel.create({
                 nombre: "Dr. Gregory House",
-                email: "house@test.com",
+                email: "house@tests.com",
                 especialidades: ["Diagnóstico"],
                 servicios: ["Consulta de Diagnóstico Avanzado"],
                 activo: true,

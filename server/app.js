@@ -8,13 +8,19 @@ import router from "./routes/router.js"
 import { errorHandler } from "./middlewares/errorHandler.js"
 import { notFoundHandler } from "./middlewares/notFoundHandler.js"
 
+// eslint-disable-next-line no-undef
 const swaggerFile = fs.readFileSync(new URL("../docs/swagger.yaml", import.meta.url), "utf-8")
 const swaggerDocument = yaml.parse(swaggerFile)
 dotenv.config()
 
 const app = express()
 app.use(express.json())
-app.use(cors())
+app.use(cors({
+  origin: [
+    "https://sweet-medical-2026-g1.duckdns.org"
+  ],
+  credentials: true
+}));
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument))
 app.use("/sweetmedical/v1", router)
 

@@ -37,6 +37,7 @@ function crearDependencias() {
 // GET /:medicoId/disponibilidades
 // ══════════════════════════════════════════════════════════════════════════════
 describe.skip("GET /sweetmedical/v1/medicos/:medicoId/disponibilidades", () => {
+
   let app
   let medicoRepository
 
@@ -72,6 +73,7 @@ describe.skip("GET /sweetmedical/v1/medicos/:medicoId/disponibilidades", () => {
 // POST /:medicoId/disponibilidades
 // ══════════════════════════════════════════════════════════════════════════════
 describe.skip("POST /sweetmedical/v1/medicos/:medicoId/disponibilidades", () => {
+
   let app
   let medicoRepository
 
@@ -132,6 +134,7 @@ describe.skip("POST /sweetmedical/v1/medicos/:medicoId/disponibilidades", () => 
 // PATCH /:medicoId/disponibilidades/:disponibilidadId
 // ══════════════════════════════════════════════════════════════════════════════
 describe.skip("PATCH /sweetmedical/v1/medicos/:medicoId/disponibilidades/:disponibilidadId", () => {
+  
   let app
   let medicoRepository
 
@@ -179,6 +182,7 @@ describe.skip("PATCH /sweetmedical/v1/medicos/:medicoId/disponibilidades/:dispon
 // DELETE /:medicoId/disponibilidades/:disponibilidadId
 // ══════════════════════════════════════════════════════════════════════════════
 describe.skip("DELETE /sweetmedical/v1/medicos/:medicoId/disponibilidades/:disponibilidadId", () => {
+  
   let app
   let medicoRepository
 
@@ -226,6 +230,7 @@ describe.skip("DELETE /sweetmedical/v1/medicos/:medicoId/disponibilidades/:dispo
 // POST /:medicoId/servicios
 // ══════════════════════════════════════════════════════════════════════════════
 describe.skip("POST /sweetmedical/v1/medicos/:medicoId/servicios", () => {
+
   let app
   let medicoRepository
 

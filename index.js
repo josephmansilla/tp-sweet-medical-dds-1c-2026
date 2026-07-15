@@ -1,11 +1,11 @@
 import express from 'express';
 
 const app = express();
-const port = process.env.CLIENT_PORT || 3000;
-const host =  /*'localhost'*/ '0.0.0.0'
+const port = process.env.PORT || 3001;
+const host =  /*'localhost'*/ 'localhost'
 
 app.listen(port, host, async () => {
-  console.log(`Servidor corriendo en http://${host}:${port}`);
+  console.log(`1. Servidor corriendo en http://${host}:${port}`);
   try {
     const res = await fetch(`http://localhost:${port}/seed_turnos`, { method: 'POST' })
     const { data } = await res.json()

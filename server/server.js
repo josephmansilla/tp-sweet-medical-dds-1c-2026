@@ -2,7 +2,7 @@ import app from "./app.js";
 import { MongoDBClient } from "./config/database.js";
 import {GeneradorTurno} from "./cronjobs/generadorTurno.js"
 import { seedAdminUser } from "./utils/seeder.js";
-const port = process.env.PORT || 3000;
+const port = process.env.PORT || 3001;
 const host = process.env.HOST || 'localhost';
 
 const start = async () => {
@@ -17,7 +17,7 @@ const start = async () => {
         generadorTurnos.iniciarCron();
 
         app.listen(port, host, () => {
-      console.log(`Servidor corriendo en http://${host}:${port}`);
+      console.log(`2. Servidor corriendo en http://${host}:${port}`);
     });
 
   } catch (error) {

@@ -18,6 +18,8 @@ app.use(express.json())
 app.use(cors({
   origin: [
     "https://sweet-medical-2026-g1.duckdns.org"
+      ,"http://localhost:3000"
+      // agregar otro para permitir el acceso por otra ruta o port
   ],
   credentials: true
 }));

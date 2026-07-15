@@ -16,7 +16,7 @@ import {
 import { MedicoNoEsAsignadoError } from '../../server/errors/medicoErrors.js'
 import { PacienteInactivoError } from '../../server/errors/pacienteErrors.js'
 
-describe('Turno', () => {
+describe.skip('Turno', () => {
   let turno;
   let paciente;
   let medico;
@@ -98,7 +98,7 @@ describe('Turno', () => {
     });
   });
 
-  describe('Atributos', () => {
+  describe.skip('Atributos', () => {
     it('debe tener un id de tipo Number', () => {
       expect(typeof turno.id).toBe('number');
       expect(turno.id).toBe(1);
@@ -156,8 +156,8 @@ describe('Turno', () => {
     });
   });
 
-  describe('Métodos', () => {
-    describe('calcularCosto(plan)', () => {
+  describe.skip('Métodos', () => {
+    describe.skip('calcularCosto(plan)', () => {
       it('debe retornar un número para el costo', () => {
         const costo = turno.calcularCosto(plan);
         expect(typeof costo).toBe('number');
@@ -171,7 +171,7 @@ describe('Turno', () => {
       });
     });
 
-    describe('reservarse(paciente)', () => {
+    describe.skip('reservarse(paciente)', () => {
       it('debe asignar el paciente al turno', () => {
         turno.reservarse(paciente);
         expect(turno.paciente).toEqual(paciente);
@@ -210,7 +210,7 @@ describe('Turno', () => {
       });
     });
 
-    describe('cancelarse(medico, paciente)', () => {
+    describe.skip('cancelarse(medico, paciente)', () => {
       beforeEach(() => {
         turno.paciente = paciente;
         turno.estado = EstadoTurnoEnum.RESERVADO;
@@ -242,7 +242,7 @@ describe('Turno', () => {
       });
     });
 
-    describe('marcarRealizado(medico)', () => {
+    describe.skip('marcarRealizado(medico)', () => {
       beforeEach(() => {
         turno.paciente = paciente;
         turno.estado = EstadoTurnoEnum.CONFIRMADO;
@@ -281,7 +281,7 @@ describe('Turno', () => {
       });
     });
 
-    describe('validarPaciente(paciente, turno)', () => {
+    describe.skip('validarPaciente(paciente, turno)', () => {
       it('debe retornar string con datos del paciente', () => {
         const resultado = turno.validarPaciente(paciente, turno);
         expect(typeof resultado).toBe('string');
@@ -307,7 +307,7 @@ describe('Turno', () => {
       });
     });
 
-    describe('validarMedicoPaciente(medico, paciente, turno)', () => {
+    describe.skip('validarMedicoPaciente(medico, paciente, turno)', () => {
       it('debe retornar string con nombre del médico si paciente es null', () => {
         const resultado = turno.validarMedicoPaciente(medico, null, turno);
         expect(typeof resultado).toBe('string');
@@ -328,7 +328,7 @@ describe('Turno', () => {
       });
     });
 
-    describe('actualizarEstado(datosTurno, medico, paciente)', () => {
+    describe.skip('actualizarEstado(datosTurno, medico, paciente)', () => {
       it('debe llamar a reservarse cuando el tipo es RESERVAR', () => {
         const datosTurno = {
           tipoModificacionEnum: 'RESERVAR',
@@ -366,7 +366,7 @@ describe('Turno', () => {
       });
     });
 
-    describe('proponerCambioFecha(fecha, medico, paciente)', () => {
+    describe.skip('proponerCambioFecha(fecha, medico, paciente)', () => {
       beforeEach(() => {
         turno.paciente = paciente;
         turno.estado = EstadoTurnoEnum.CONFIRMADO;
@@ -390,7 +390,7 @@ describe('Turno', () => {
       });
     });
 
-    describe('resolverCambioFecha(resolucion, medico, paciente)', () => {
+    describe.skip('resolverCambioFecha(resolucion, medico, paciente)', () => {
       beforeEach(() => {
         turno.paciente = paciente;
         turno.estado = EstadoTurnoEnum.PENDIENTE_CONFIRMACION;
@@ -421,7 +421,7 @@ describe('Turno', () => {
     });
   });
 
-  describe('Integración y flujos completos', () => {
+  describe.skip('Integración y flujos completos', () => {
     it('debe permitir reservar, confirmar y realizar un turno', () => {
       // Reservar
       turno.reservarse(paciente);

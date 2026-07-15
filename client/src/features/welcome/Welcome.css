@@ -112,12 +112,12 @@
     margin-top: 32px;
     display: flex;
     flex-wrap: wrap;
-    justify-content: center;
     gap: 14px;
 }
 
 .welcome-hero__actions .primary-button,
 .welcome-hero__actions .secondary-button {
+    justify-content: center;
     min-width: 190px;
     min-height: 50px;
     border-radius: 14px;

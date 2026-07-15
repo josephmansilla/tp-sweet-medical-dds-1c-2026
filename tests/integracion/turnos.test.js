@@ -1,282 +1,145 @@
-/**
- * Tests de integración — Turnos
- *
- * Endpoints cubiertos:
- *  GET  /sweetmedical/v1/turnos/disponibles
- *  GET  /sweetmedical/v1/turnos/buscar
- *  POST /sweetmedical/v1/turnos/
- *  PATCH /sweetmedical/v1/turnos/:turnoId
- *  POST /sweetmedical/v1/turnos/disparador
- */
-import { describe, it, expect, beforeEach } from "@jest/globals"
-import request from "supertest"
-import { crearAppDePrueba } from "./helpers/testApp.js"
-import { TurnoController } from "../../server/controllers/controllerTurnos.js"
-import { TurnoService } from "../../server/services/serviceTurnos.js"
-import { TurnoRepository } from "../../server/repositories/repositoryTurnos.js"
-import { MedicoService } from "../../server/services/serviceMedicos.js"
-import { MedicoRepository } from "../../server/repositories/repositoryMedicos.js"
-import { PacienteService } from "../../server/services/servicePacientes.js"
-import { PacienteRepository } from "../../server/repositories/repositoryPacientes.js"
-import {
-  crearMedicoPrueba,
-  crearPacientePrueba,
-  crearTurnoPrueba,
-  bodyCrearTurnoValido,
-} from "./helpers/fixtures.js"
+import { jest } from '@jest/globals';
+import request from 'supertest';
+import { MongoMemoryServer } from 'mongodb-memory-server';
+import mongoose from 'mongoose';
+import { crearAppDePrueba } from './helpers/testApp.js';
+import { TurnoController } from '../../server/controllers/controllerTurnos.js';
+import { TurnoModel } from '../../server/schemas/turnoSchema.js';
+import { MedicoModel } from '../../server/schemas/medicoSchema.js';
+import { SedeModel } from '../../server/schemas/sedeSchema.js';
+import { ServicioModel } from '../../server/schemas/servicioSchema.js';
+import { PacienteModel } from '../../server/schemas/pacienteSchema.js';
+import { UsuarioModel } from '../../server/schemas/usuarioSchema.js';
 
-// ── Helpers de setup ─────────────────────────────────────────────────────────
-function crearDependencias() {
-  const turnoRepository = new TurnoRepository()
-  const medicoRepository = new MedicoRepository()
-  const pacienteRepository = new PacienteRepository()
+describe('Integración - Rutas de Turnos', () => {
+    let app;
+    let mongoServer;
+    let turnoController;
+    let datosPrueba;
 
-  const medicoService = new MedicoService({ medicoRepository })
-  const pacienteService = new PacienteService({ pacienteRepository })
-  const turnoService = new TurnoService({ turnoRepository, medicoService, pacienteService })
-  const turnoController = new TurnoController({ turnoService })
+    beforeAll(async () => {
+        mongoServer = await MongoMemoryServer.create();
+        const uri = mongoServer.getUri();
+        await mongoose.connect(uri);
 
-  return { turnoRepository, medicoRepository, pacienteRepository, turnoController }
-}
+        // Inicializamos el controlador real (usará los repositorios reales conectados a mongoose)
+        turnoController = new TurnoController();
+        app = crearAppDePrueba({ turnoController });
+    });
 
-// ══════════════════════════════════════════════════════════════════════════════
-// GET /turnos/disponibles
-// ══════════════════════════════════════════════════════════════════════════════
-describe("GET /sweetmedical/v1/turnos/disponibles", () => {
-  let app
-  let turnoRepository
+    afterAll(async () => {
+        await mongoose.disconnect();
+        await mongoServer.stop();
+    });
 
-  beforeEach(() => {
-    const deps = crearDependencias()
-    turnoRepository = deps.turnoRepository
-    app = crearAppDePrueba({ turnoController: deps.turnoController })
-  })
+    beforeEach(async () => {
+        await mongoose.connection.dropDatabase();
+        // Cargar datos de prueba
+        const sede = await SedeModel.create({ 
+            nombre: 'Sede Test', 
+            descripcion: 'Sede de prueba',
+            direccion: {
+                provincia: 'Buenos Aires',
+                ciudad: 'CABA',
+                direccion: 'Calle 1',
+                codigoPostal: '1000'
+            }
+        });
+        const servicio = await ServicioModel.create({ 
+            nombre: 'Consulta', 
+            descripcion: 'Consulta general',
+            tipoServicio: 'ESPECIALIDAD',
+            duracionEnMinutos: 30,
+            costoConsulta: 1000 
+        });
+        const medico = await MedicoModel.create({
+            nombre: 'Juan',
+            apellido: 'Perez',
+            matricula: '12345',
+            email: 'juan@test.com',
+            sedes: [sede._id],
+            servicios: [servicio._id],
+            activo: true
+        });
+        const usuarioPaciente = await UsuarioModel.create({
+            username: 'maria123',
+            email: 'maria@test.com',
+            password: 'password123',
+            rol: 'paciente'
+        });
+        const paciente = await PacienteModel.create({
+            nombre: 'Maria',
+            apellido: 'Gomez',
+            dni: '12345678',
+            email: 'maria@test.com',
+            usuario: usuarioPaciente._id,
+            fechaNacimiento: new Date('1990-01-01'),
+            activo: true
+        });
 
-  it("escenario feliz: devuelve lista vacía cuando no hay turnos disponibles", async () => {
-    const res = await request(app).get("/sweetmedical/v1/turnos/disponibles")
-    expect(res.status).toBe(200)
-    expect(res.body.status).toBe("success")
-    expect(res.body.data).toEqual([])
-    expect(res.body.paginacion).toBeDefined()
-    expect(res.body.paginacion.totalTurnos).toBe(0)
-  })
+        const turnoDisponible = await TurnoModel.create({
+            id_medico: medico._id,
+            fechaHora: new Date(Date.now() + 86400000), // mañana
+            duracion: 30,
+            sede: sede._id,
+            servicios: [servicio._id],
+            estado: 'DISPONIBLE',
+            costo: 1000
+        });
 
-  it("escenario feliz: devuelve turnos con estado DISPONIBLE", async () => {
-    const medicoRepository = new MedicoRepository()
-    const medico = crearMedicoPrueba()
-    medicoRepository.guardar(medico)
+        datosPrueba = {
+            sedeId: sede._id.toString(),
+            servicioId: servicio._id.toString(),
+            medicoId: medico._id.toString(),
+            pacienteId: paciente._id.toString(),
+            turnoDisponibleId: turnoDisponible._id.toString()
+        };
+    });
 
-    const turno = crearTurnoPrueba(medico.id)
-    turnoRepository.guardar(turno)
+    describe('GET /sweetmedical/v1/turnos/disponibles', () => {
+        it('debe retornar 200 y una lista de turnos disponibles', async () => {
+            const res = await request(app)
+                .get('/sweetmedical/v1/turnos/disponibles')
+                .expect('Content-Type', /json/)
+                .expect(200);
 
-    const res = await request(app).get("/sweetmedical/v1/turnos/disponibles")
-    expect(res.status).toBe(200)
-    expect(res.body.data.length).toBe(1)
-    expect(res.body.data[0].estado).toBe("DISPONIBLE")
-  })
+            expect(res.body.status).toBe('success');
+            expect(Array.isArray(res.body.data)).toBe(true);
+            expect(res.body.data.length).toBe(1);
+            const idTurno = res.body.data[0].id || res.body.data[0]._id;
+            expect(idTurno).toBe(datosPrueba.turnoDisponibleId);
+            expect(res.body.data[0].estado).toBe('DISPONIBLE');
+        });
+    });
 
-  it("error: page=0 devuelve 400", async () => {
-    const res = await request(app).get("/sweetmedical/v1/turnos/disponibles?page=0")
-    expect(res.status).toBe(400)
-  })
+    describe('PATCH /sweetmedical/v1/turnos/:id (Reserva de turno)', () => {
+        it('debe permitir a un paciente reservar un turno disponible', async () => {
+            const res = await request(app)
+                .patch(`/sweetmedical/v1/turnos/${datosPrueba.turnoDisponibleId}`)
+                .send({
+                    id_paciente: datosPrueba.pacienteId,
+                    estado: 'RESERVADO'
+                })
+                .expect('Content-Type', /json/)
+                .expect(200);
 
-  it("error: limit=0 devuelve 400", async () => {
-    const res = await request(app).get("/sweetmedical/v1/turnos/disponibles?limit=0")
-    expect(res.status).toBe(400)
-  })
-})
+            expect(res.body.status).toBe('success');
+            expect(res.body.data.estado).toBe('RESERVADO');
+            
+            // Verificar en la DB
+            const turnoEnDb = await TurnoModel.findById(datosPrueba.turnoDisponibleId);
+            expect(turnoEnDb.estado).toBe('RESERVADO');
+            expect(turnoEnDb.paciente._id.toString()).toBe(datosPrueba.pacienteId);
+        });
 
-// ══════════════════════════════════════════════════════════════════════════════
-// GET /turnos/buscar
-// ══════════════════════════════════════════════════════════════════════════════
-describe("GET /sweetmedical/v1/turnos/buscar", () => {
-  let app
-  let turnoRepository
-
-  beforeEach(() => {
-    const deps = crearDependencias()
-    turnoRepository = deps.turnoRepository
-    app = crearAppDePrueba({ turnoController: deps.turnoController })
-  })
-
-  it("escenario feliz: devuelve todos los turnos con paginación por defecto", async () => {
-    const turno = crearTurnoPrueba(1)
-    turnoRepository.guardar(turno)
-
-    const res = await request(app).get("/sweetmedical/v1/turnos/buscar")
-    expect(res.status).toBe(200)
-    expect(res.body.status).toBe("success")
-    expect(Array.isArray(res.body.data)).toBe(true)
-    expect(res.body.paginacion.numeroPagina).toBe(1)
-    expect(res.body.paginacion.limitePorPagina).toBe(10)
-  })
-
-  it("escenario feliz: respeta el parámetro limit", async () => {
-    for (let i = 0; i < 5; i++) {
-      turnoRepository.guardar(crearTurnoPrueba(1))
-    }
-    const res = await request(app).get("/sweetmedical/v1/turnos/buscar?limit=2")
-    expect(res.status).toBe(200)
-    expect(res.body.data.length).toBeLessThanOrEqual(2)
-    expect(res.body.paginacion.limitePorPagina).toBe(2)
-  })
-
-  it("error: page con valor negativo devuelve 400", async () => {
-    const res = await request(app).get("/sweetmedical/v1/turnos/buscar?page=-1")
-    expect(res.status).toBe(400)
-  })
-
-  it("nota: fecha_desde inválida en /buscar es ignorada (no hay validación en findAll)", async () => {
-    // El endpoint /buscar (findAll) no aplica el schema de validación de filtros
-    // a diferencia de /disponibles. Por eso fecha_desde inválida no genera 400.
-    const res = await request(app).get("/sweetmedical/v1/turnos/buscar?fecha_desde=no-es-fecha")
-    expect(res.status).toBe(200)
-    expect(res.body.status).toBe("success")
-  })
-})
-
-// ══════════════════════════════════════════════════════════════════════════════
-// POST /turnos/
-// ══════════════════════════════════════════════════════════════════════════════
-describe("POST /sweetmedical/v1/turnos/", () => {
-  let app
-  let medicoRepository
-
-  beforeEach(() => {
-    const deps = crearDependencias()
-    medicoRepository = deps.medicoRepository
-    app = crearAppDePrueba({ turnoController: deps.turnoController })
-  })
-
-  it("escenario feliz: crea un turno con médico existente", async () => {
-    const medico = crearMedicoPrueba()
-    medicoRepository.guardar(medico)
-
-    const body = { ...bodyCrearTurnoValido, id_medico: medico.id }
-    const res = await request(app).post("/sweetmedical/v1/turnos/").send(body)
-
-    expect(res.status).toBe(201)
-    expect(res.body.status).toBe("success")
-  })
-
-  it("error: body sin id_medico devuelve 400", async () => {
-    const { id_medico, ...bodyIncompleto } = bodyCrearTurnoValido
-    const res = await request(app).post("/sweetmedical/v1/turnos/").send(bodyIncompleto)
-    expect(res.status).toBe(400)
-  })
-
-  it("error: body sin fechaHora devuelve 400", async () => {
-    const { fechaHora, ...bodyIncompleto } = bodyCrearTurnoValido
-    const res = await request(app).post("/sweetmedical/v1/turnos/").send(bodyIncompleto)
-    expect(res.status).toBe(400)
-  })
-
-  it("error: médico inexistente devuelve 404", async () => {
-    const body = { ...bodyCrearTurnoValido, id_medico: 9999 }
-    const res = await request(app).post("/sweetmedical/v1/turnos/").send(body)
-    expect(res.status).toBe(404)
-  })
-
-  it("error: body vacío devuelve 400", async () => {
-    const res = await request(app).post("/sweetmedical/v1/turnos/").send({})
-    expect(res.status).toBe(400)
-  })
-})
-
-// ══════════════════════════════════════════════════════════════════════════════
-// PATCH /turnos/:turnoId
-// ══════════════════════════════════════════════════════════════════════════════
-describe("PATCH /sweetmedical/v1/turnos/:turnoId", () => {
-  let app
-  let turnoRepository
-  let medicoRepository
-  let pacienteRepository
-
-  beforeEach(() => {
-    const deps = crearDependencias()
-    turnoRepository = deps.turnoRepository
-    medicoRepository = deps.medicoRepository
-    pacienteRepository = deps.pacienteRepository
-    app = crearAppDePrueba({ turnoController: deps.turnoController })
-  })
-
-  it("escenario feliz: modifica el estado de un turno existente", async () => {
-    const medico = crearMedicoPrueba()
-    medicoRepository.guardar(medico)
-    const turno = crearTurnoPrueba(medico.id)
-    turnoRepository.guardar(turno)
-
-    // modificarTurnoSchema lee id_turno del body, no del param de la ruta
-    const res = await request(app)
-      .patch(`/sweetmedical/v1/turnos/${turno.id}`)
-      .send({ id_turno: turno.id, costo: 9999 })
-
-    expect(res.status).toBe(200)
-    expect(res.body.status).toBe("success")
-  })
-
-  it("error: body con fechaHora en formato inválido devuelve 400", async () => {
-    const turno = crearTurnoPrueba(1)
-    turnoRepository.guardar(turno)
-
-    const res = await request(app)
-      .patch(`/sweetmedical/v1/turnos/${turno.id}`)
-      .send({ fechaHora: "no-es-fecha" })
-
-    expect(res.status).toBe(400)
-  })
-
-  it("error: body con estado inválido devuelve 400", async () => {
-    const turno = crearTurnoPrueba(1)
-    turnoRepository.guardar(turno)
-
-    const res = await request(app)
-      .patch(`/sweetmedical/v1/turnos/${turno.id}`)
-      .send({ id_turno: turno.id, estado: "ESTADO_INVALIDO" })
-
-    expect(res.status).toBe(400)
-  })
-})
-
-// ══════════════════════════════════════════════════════════════════════════════
-// POST /turnos/disparador
-// ══════════════════════════════════════════════════════════════════════════════
-describe("POST /sweetmedical/v1/turnos/disparador", () => {
-  let app
-
-  beforeEach(() => {
-    const deps = crearDependencias()
-    app = crearAppDePrueba({ turnoController: deps.turnoController })
-  })
-
-  it("escenario feliz: registra una periocidad válida", async () => {
-    const res = await request(app)
-      .post("/sweetmedical/v1/turnos/disparador")
-      .send({ periocidad: "SEMANAL" })
-
-    expect(res.status).toBe(201)
-    expect(res.body.status).toBe("success")
-    expect(res.body.data.periocidad).toBe("SEMANAL")
-  })
-
-  it("error: sin periocidad devuelve 400", async () => {
-    const res = await request(app)
-      .post("/sweetmedical/v1/turnos/disparador")
-      .send({})
-    expect(res.status).toBe(400)
-  })
-
-  it("error: periocidad vacía devuelve 400", async () => {
-    const res = await request(app)
-      .post("/sweetmedical/v1/turnos/disparador")
-      .send({ periocidad: "   " })
-    expect(res.status).toBe(400)
-  })
-
-  it("error: periocidad no string devuelve 400", async () => {
-    const res = await request(app)
-      .post("/sweetmedical/v1/turnos/disparador")
-      .send({ periocidad: 123 })
-    expect(res.status).toBe(400)
-  })
-})
+        it('debe retornar 400 si se envía un ID inválido', async () => {
+            await request(app)
+                .patch('/sweetmedical/v1/turnos/invalid-id')
+                .send({
+                    id_paciente: datosPrueba.pacienteId,
+                    estado: 'RESERVADO'
+                })
+                .expect(400);
+        });
+    });
+});

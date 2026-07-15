@@ -3,6 +3,7 @@ import { useParams } from "react-router-dom";
 import { apiClient } from "../../../api/apiClient";
 import MedicoSidebar from "../../../components/sidebars/medico/MedicoSidebar";
 import NotificacionesBell from "../../../components/notificaciones/NotificacionesBell";
+import { NotificacionesProvider } from "../../../components/notificaciones/NotificacionesContext";
 import Disponibilidad from "./Disponibilidad";
 import MisTurnos from "./MisTurnos";
 import Servicios from "./Servicios";
@@ -166,44 +167,46 @@ const MedicoLayout = ({ user, onLogout }) => {
     );
 
     return (
-        <div className="medico-layout">
-            <NotificacionesBell user={user} />
-            <MedicoSidebar currentPage={activePage} onNavigate={setActivePage} user={user} onLogout={onLogout} />
-            <main id="medico-main-content" className="medico-layout__main" tabIndex={-1} aria-label="Contenido principal">
-                {activePage === "turnos" && (
-                    <MisTurnos
-                        turnos={turnos}
-                        loading={loading}
-                        error={error}
-                        medico={medicoActual}
-                        onActualizarTurno={handleActualizarTurno}
-                        onProponerCambio={handleProponerCambio}
-                        onAceptarCambio={handleAceptarCambio}
-                        onRechazarCambio={handleRechazarCambio}
-                        onTurnoModificado={loadData}
-                    />
-                )}
-                {activePage === "disponibilidad" && (
-                    <Disponibilidad
-                        disponibilidades={disponibilidades}
-                        sedes={sedes}
-                        loading={loading}
-                        error={error}
-                        medico={medicoActual}
-                        onDisponibilidadModificada={loadData}
-                    />
-                )}
-                {activePage === "servicios" && (
-                    <Servicios
-                        servicios={servicios}
-                        serviciosDisponibles={serviciosDisponibles}
-                        loading={loading}
-                        error={error}
-                        onAgregarServicio={handleAgregarServicio}
-                    />
-                )}
-            </main>
-        </div>
+        <NotificacionesProvider user={user}>
+            <div className="medico-layout">
+                <NotificacionesBell />
+                <MedicoSidebar currentPage={activePage} onNavigate={setActivePage} user={user} onLogout={onLogout} />
+                <main id="medico-main-content" className="medico-layout__main" tabIndex={-1} aria-label="Contenido principal">
+                    {activePage === "turnos" && (
+                        <MisTurnos
+                            turnos={turnos}
+                            loading={loading}
+                            error={error}
+                            medico={medicoActual}
+                            onActualizarTurno={handleActualizarTurno}
+                            onProponerCambio={handleProponerCambio}
+                            onAceptarCambio={handleAceptarCambio}
+                            onRechazarCambio={handleRechazarCambio}
+                            onTurnoModificado={loadData}
+                        />
+                    )}
+                    {activePage === "disponibilidad" && (
+                        <Disponibilidad
+                            disponibilidades={disponibilidades}
+                            sedes={sedes}
+                            loading={loading}
+                            error={error}
+                            medico={medicoActual}
+                            onDisponibilidadModificada={loadData}
+                        />
+                    )}
+                    {activePage === "servicios" && (
+                        <Servicios
+                            servicios={servicios}
+                            serviciosDisponibles={serviciosDisponibles}
+                            loading={loading}
+                            error={error}
+                            onAgregarServicio={handleAgregarServicio}
+                        />
+                    )}
+                </main>
+            </div>
+        </NotificacionesProvider>
     );
 };
 

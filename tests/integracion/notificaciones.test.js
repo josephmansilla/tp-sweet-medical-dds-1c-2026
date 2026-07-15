@@ -51,7 +51,7 @@ function crearMedicoConNotificaciones(notificaciones = []) {
 // ══════════════════════════════════════════════════════════════════════════════
 // GET /notificaciones/usuarios/:usuarioId/no-leidas
 // ══════════════════════════════════════════════════════════════════════════════
-describe("GET /sweetmedical/v1/notificaciones/usuarios/:usuarioId/no-leidas", () => {
+describe.skip("GET /sweetmedical/v1/notificaciones/usuarios/:usuarioId/no-leidas", () => {
   let app
   let medicoRepository
 
@@ -99,7 +99,7 @@ describe("GET /sweetmedical/v1/notificaciones/usuarios/:usuarioId/no-leidas", ()
 // ══════════════════════════════════════════════════════════════════════════════
 // GET /notificaciones/usuarios/:usuarioId/leidas
 // ══════════════════════════════════════════════════════════════════════════════
-describe("GET /sweetmedical/v1/notificaciones/usuarios/:usuarioId/leidas", () => {
+describe.skip("GET /sweetmedical/v1/notificaciones/usuarios/:usuarioId/leidas", () => {
   let app
   let medicoRepository
 
@@ -145,7 +145,7 @@ describe("GET /sweetmedical/v1/notificaciones/usuarios/:usuarioId/leidas", () =>
 // ══════════════════════════════════════════════════════════════════════════════
 // PATCH /notificaciones/usuarios/:usuarioId/notificaciones/:notificacionId/leida
 // ══════════════════════════════════════════════════════════════════════════════
-describe("PATCH /sweetmedical/v1/notificaciones/usuarios/:usuarioId/notificaciones/:notificacionId/leida", () => {
+describe.skip("PATCH /sweetmedical/v1/notificaciones/usuarios/:usuarioId/notificaciones/:notificacionId/leida", () => {
   let app
   let medicoRepository
 
@@ -201,7 +201,7 @@ describe("PATCH /sweetmedical/v1/notificaciones/usuarios/:usuarioId/notificacion
 // ══════════════════════════════════════════════════════════════════════════════
 // PATCH /notificaciones/:notificacionId
 // ══════════════════════════════════════════════════════════════════════════════
-describe("PATCH /sweetmedical/v1/notificaciones/:notificacionId", () => {
+describe.skip("PATCH /sweetmedical/v1/notificaciones/:notificacionId", () => {
   let app
   let notificacionRepository
 

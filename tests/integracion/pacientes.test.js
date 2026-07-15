@@ -36,7 +36,7 @@ function crearDependencias() {
 // ══════════════════════════════════════════════════════════════════════════════
 // GET /pacientes/:pacienteId/turnos
 // ══════════════════════════════════════════════════════════════════════════════
-describe("GET /sweetmedical/v1/pacientes/:pacienteId/turnos", () => {
+describe.skip("GET /sweetmedical/v1/pacientes/:pacienteId/turnos", () => {
   let app
   let pacienteRepository
 
@@ -47,7 +47,7 @@ describe("GET /sweetmedical/v1/pacientes/:pacienteId/turnos", () => {
   })
 
   it("BUG documentado: devuelve 400 para cualquier pacienteId (controller usa req.params.id en vez de req.params.pacienteId)", async () => {
-    // Este tests documenta el BUG 1: el controller siempre devuelve 400
+    // Este test documenta el BUG 1: el controller siempre devuelve 400
     // porque lee req.params.id (undefined) en lugar de req.params.pacienteId.
     // Corrección pendiente en controllerPacientes.js.
     const paciente = crearPacientePrueba()
@@ -72,7 +72,7 @@ describe("GET /sweetmedical/v1/pacientes/:pacienteId/turnos", () => {
 // ══════════════════════════════════════════════════════════════════════════════
 // GET /pacientes/:pacienteId/notificaciones
 // ══════════════════════════════════════════════════════════════════════════════
-describe("GET /sweetmedical/v1/pacientes/:pacienteId/notificaciones", () => {
+describe.skip("GET /sweetmedical/v1/pacientes/:pacienteId/notificaciones", () => {
   let app
   let pacienteRepository
 

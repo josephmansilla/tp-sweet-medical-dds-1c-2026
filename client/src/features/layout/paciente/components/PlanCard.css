@@ -1,0 +1,128 @@
+/* CSS for PlanCard */
+.dir-plan-card {
+    background: var(--surface-color, #ffffff);
+    border: 1px solid var(--border-color, #e2e8f0);
+    border-radius: 12px;
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    transition: all 0.2s;
+}
+
+.dir-plan-card:hover {
+    border-color: var(--primary-color, #2563eb);
+    box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.1);
+}
+
+.dir-plan-card--actual {
+    border-color: var(--success-color, #10b981);
+    background: #f0fdf4;
+}
+
+.dir-plan-card__top {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+}
+
+.dir-plan-card__avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: #f1f5f9;
+    color: var(--primary-color, #2563eb);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.dir-plan-card--actual .dir-plan-card__avatar {
+    background: #d1fae5;
+    color: var(--success-color, #10b981);
+}
+
+.dir-plan-card__body {
+    flex: 1;
+}
+
+.dir-card__name {
+    font-weight: 600;
+    color: var(--text-color, #1e293b);
+    font-size: 1.05rem;
+}
+
+.dir-card__sub {
+    font-size: 0.9rem;
+    color: var(--text-muted, #64748b);
+}
+
+.dir-card__meta {
+    font-size: 0.85rem;
+    color: var(--text-muted, #64748b);
+    margin-top: 0.25rem;
+}
+
+.dir-plan-card__actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.5rem;
+}
+
+.dir-plan-card__badge-actual {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.25rem 0.75rem;
+    background: #d1fae5;
+    color: var(--success-color, #10b981);
+    font-size: 0.85rem;
+    font-weight: 600;
+    border-radius: 99px;
+}
+
+.dir-plan-card__btn-contratar {
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+}
+
+.dir-plan-card__btn-ver {
+    font-size: 0.85rem;
+    padding: 0;
+}
+
+.dir-plan-card__coberturas {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border-color, #e2e8f0);
+}
+
+.dir-cob-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+}
+
+.dir-cob-table th {
+    text-align: left;
+    color: var(--text-muted, #64748b);
+    padding-bottom: 0.5rem;
+    font-weight: 500;
+}
+
+.dir-cob-table td {
+    padding: 0.5rem 0;
+    border-top: 1px solid #f1f5f9;
+}
+
+.dir-nivel-badge {
+    padding: 0.2rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+.dir-nivel-badge--total { background: #d1fae5; color: #047857; }
+.dir-nivel-badge--parcial { background: #fef3c7; color: #b45309; }
+.dir-nivel-badge--no_cubierta { background: #fee2e2; color: #b91c1c; }

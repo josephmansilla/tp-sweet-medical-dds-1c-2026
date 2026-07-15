@@ -21,8 +21,8 @@ export const filtrosBusquedaTurnoSchema = z.object({
   estado: z.enum(EstadoTurnoEnumValores).optional(),
   fecha_desde: z.iso.datetime().optional(),
   fecha_hasta: z.iso.datetime().optional(),
-  page: z.number().positive().optional(),
-  limit: z.number().positive().optional(),
+  page: z.coerce.number().positive().optional(),
+  limit: z.coerce.number().positive().optional(),
   sortBy: z.enum(['costo', 'fechaHora']).optional(), // Para ordenamiento
   sortOrder: z.enum(['asc', 'desc']).optional(), // Para ordenamiento
 });

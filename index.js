@@ -1,10 +1,16 @@
 import express from 'express';
-import { MongoDBClient } from "./config/database.js"
 
 const app = express();
-const PORT = process.env.PORT;
-const host = 'localhost';
+const port = process.env.PORT || 3001;
+const host =  /*'localhost'*/ 'localhost'
 
-app.listen(PORT, host, () => {
-  console.log(`Servidor corriendo en http://${host}:${PORT}`);
+app.listen(port, host, async () => {
+  console.log(`1. Servidor corriendo en http://${host}:${port}`);
+  try {
+    const res = await fetch(`http://localhost:${port}/seed_turnos`, { method: 'POST' })
+    const { data } = await res.json()
+    console.log(`Seed: ${data.length} turnos cargados`)
+  } catch (err) {
+    console.error('Error en seed:', err.message)
+  }
 });

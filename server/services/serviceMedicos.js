@@ -4,6 +4,7 @@ import { Medico } from "../domain/actores/medico.js";
 import logger from "../utils/logger.js";
 import { TurnoModel } from "../schemas/turnoSchema.js";
 import { GeneradorTurno } from "../cronjobs/generadorTurno.js";
+import {MedicoModel} from "../schemas/medicoSchema.js";
 
 export class MedicoService {
   constructor({
@@ -161,6 +162,8 @@ export class MedicoService {
     return actualizado.servicios;
   }
 
+
+
   async agregarSede(id, sedeId) {
     const medico = await this.obtenerPorId(id);
     if (!sedeId || typeof sedeId !== "string") {
@@ -195,6 +198,16 @@ export class MedicoService {
       return false;
     });
     return !!encontrado;
+  }
+
+  async obtenerServicios(medicoId) {
+    const medico = await this.obtenerPorId(medicoId);
+
+    if (!medico) {
+      throw new NotFoundError("No existe el médico");
+    }
+
+    return medico.servicios;
   }
 
   async obtenerPorId(id) {

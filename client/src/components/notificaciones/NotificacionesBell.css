@@ -5,6 +5,15 @@
     z-index: 1000;
 }
 
+/* Capa transparente detras del panel: captura los clicks de afuera para cerrarlo.
+   Va por debajo de .notif-bell para que el boton y el panel sigan siendo clickeables. */
+.notif-bell__backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+    background: transparent;
+}
+
 .notif-bell__boton {
     position: relative;
     display: flex;

@@ -1,0 +1,13 @@
+/* CSS para CoberturaForm.css */
+.planes-cobertura-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.planes-cobertura-form__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+}

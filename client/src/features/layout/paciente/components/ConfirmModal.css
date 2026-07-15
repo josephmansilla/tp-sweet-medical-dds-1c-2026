@@ -1,0 +1,98 @@
+/* CSS for ConfirmModal */
+.dir-modal-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(15, 23, 42, 0.4);
+    backdrop-filter: blur(2px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 1rem;
+    animation: fadeIn 0.2s ease;
+}
+
+.dir-modal {
+    background: var(--surface-color, #ffffff);
+    width: 100%;
+    max-width: 400px;
+    border-radius: 16px;
+    padding: 2rem;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+    animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.dir-modal__icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: #eff6ff;
+    color: var(--primary-color, #2563eb);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1rem;
+}
+.dir-modal__icon svg { width: 28px; height: 28px; }
+
+.dir-modal__title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--text-color, #1e293b);
+    margin-bottom: 0.5rem;
+}
+
+.dir-modal__body {
+    color: var(--text-muted, #64748b);
+    font-size: 0.95rem;
+    line-height: 1.5;
+    margin-bottom: 1.5rem;
+}
+
+.dir-modal__coberturas {
+    width: 100%;
+    list-style: none;
+    padding: 0;
+    margin: 0 0 1.5rem 0;
+    background: #f8fafc;
+    border: 1px solid var(--border-color, #e2e8f0);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.dir-modal__coberturas li {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: 0.85rem;
+}
+.dir-modal__coberturas li:last-child { border-bottom: none; }
+
+.dir-modal__servicio-nombre {
+    color: var(--text-color, #1e293b);
+    font-weight: 500;
+}
+
+.dir-modal__nivel { font-weight: 600; }
+.dir-modal__nivel.nivel--total { color: #047857; }
+.dir-modal__nivel.nivel--parcial { color: #b45309; }
+.dir-modal__nivel.nivel--no_cubierta { color: #b91c1c; }
+
+.dir-modal__more {
+    justify-content: center !important;
+    color: var(--text-muted, #64748b) !important;
+    font-style: italic;
+    background: #f1f5f9;
+}
+
+.dir-modal__actions {
+    display: flex;
+    gap: 1rem;
+    width: 100%;
+}
+.dir-modal__actions button { flex: 1; justify-content: center; }

@@ -1,5 +1,9 @@
 /* ── Sidebar ─────────────────────────────────────────────────────────────── */
 .medico-sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
     display: flex;
     flex-direction: column;
     padding: 28px 20px;
@@ -137,8 +141,16 @@
         margin-right: auto;
     }
 
-    .medico-sidebar__user { display: none; }
+    .medico-sidebar__user {
+        display: none;
+    }
 
-    .medico-sidebar__nav { flex-direction: row; flex: unset; }
-    .medico-sidebar__nav-item span { display: none; }
+    .medico-sidebar__nav {
+        flex-direction: row;
+        flex: unset;
+    }
+
+    .medico-sidebar__nav-item span {
+        display: none;
+    }
 }

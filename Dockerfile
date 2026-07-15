@@ -26,7 +26,6 @@ RUN npm ci --omit=dev
 # contenedor (ver client/Dockerfile).
 # ─────────────────────────────────────────────
 COPY server/ ./server/
-COPY docs/ ./docs/
 
 EXPOSE 20000
 

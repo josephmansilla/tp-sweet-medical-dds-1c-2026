@@ -2,6 +2,10 @@
 
 > **Trabajo Práctico Integrador — Cátedra de Desarrollo de Software (UTN - FRBA) | 1C 2026**
 
+| [Joseph Mansilla](https://github.com/josephmansilla) | [Santiago Torres](https://github.com/SantiagoTorres24) | [Gianfranco Lema](https://github.com/GianLema) | [Gonzalo Gerez](https://github.com/gonzger) | [Lisandro Rios](https://github.com/LisandroRios) | 
+|:--:|:--:|:--:|:--:|:--:|
+| <img src="https://avatars.githubusercontent.com/u/162230766?s=400&u=6ac208c05e9fedd414fefc12db5c38efe1c6fcd8&v=4" alt="Joseph Mansilla" width="76" height="76"> | <img src="https://avatars.githubusercontent.com/u/135065796?v=4" alt="Santiago Torres" width="76" height="76"> | <img src="https://avatars.githubusercontent.com/u/129530201?v=4" alt="Gian Franco Lema" width="76" height="76"> | <img src="https://avatars.githubusercontent.com/u/83315700?v=4" alt="Gonza Gerez" width="76" height="76"> | <img src="https://avatars.githubusercontent.com/u/134737216?v=4" alt="Lisandro Rios" width="76" height="76"> | 
+
 ---
 
 ## 📌 Resumen Ejecutivo 

@@ -2,9 +2,22 @@
 
 > **Trabajo Práctico Integrador — Cátedra de Desarrollo de Software (UTN - FRBA) | 1C 2026**
 
+![React](https://img.shields.io/badge/react-%2320232a.svg?style=for-the-badge&logo=react&logoColor=%2361DAFB)
+![JavaScript](https://img.shields.io/badge/javascript-%23F7DF1E.svg?style=for-the-badge&logo=javascript&logoColor=black)
+![Node.js](https://img.shields.io/badge/node.js-%23339933.svg?style=for-the-badge&logo=nodedotjs&logoColor=white)
+![Express.js](https://img.shields.io/badge/express.js-%23404d59.svg?style=for-the-badge&logo=express&logoColor=%2361DAFB)
+![Oracle Cloud](https://img.shields.io/badge/Oracle-F80000?style=for-the-badge&logo=oracle&logoColor=white)
+![Docker](https://img.shields.io/badge/docker-%230db7ed.svg?style=for-the-badge&logo=docker&logoColor=white)
+![NGINX](https://img.shields.io/badge/nginx-%23009639.svg?style=for-the-badge&logo=nginx&logoColor=white)
+![Portainer](https://img.shields.io/badge/Portainer-13346B?style=for-the-badge&logo=portainer&logoColor=white)
+![Swagger](https://img.shields.io/badge/-Swagger-%23C5FA29?style=for-the-badge&logo=swagger&logoColor=black)
+
+
+
 | [Joseph Mansilla](https://github.com/josephmansilla) | [Santiago Torres](https://github.com/SantiagoTorres24) | [Gianfranco Lema](https://github.com/GianLema) | [Gonzalo Gerez](https://github.com/gonzger) | [Lisandro Rios](https://github.com/LisandroRios) | 
 |:--:|:--:|:--:|:--:|:--:|
 | <img src="https://avatars.githubusercontent.com/u/162230766?s=400&u=6ac208c05e9fedd414fefc12db5c38efe1c6fcd8&v=4" alt="Joseph Mansilla" width="76" height="76"> | <img src="https://avatars.githubusercontent.com/u/135065796?v=4" alt="Santiago Torres" width="76" height="76"> | <img src="https://avatars.githubusercontent.com/u/129530201?v=4" alt="Gian Franco Lema" width="76" height="76"> | <img src="https://avatars.githubusercontent.com/u/83315700?v=4" alt="Gonza Gerez" width="76" height="76"> | <img src="https://avatars.githubusercontent.com/u/134737216?v=4" alt="Lisandro Rios" width="76" height="76"> | 
+
 
 ---
 
@@ -124,6 +137,24 @@ La solución aplica principios de **Clean Architecture** y **Domain-Driven Desig
 | **CI/CD** | GitHub Actions | Integración continua para la suite de pruebas E2E. |
 | **Documentación** | Swagger / OpenAPI 3.0, PlantUML | Documentación de API interactiva y diagramado UML de dominio. |
 
+
+#### Frontend
+![React](https://img.shields.io/badge/react-%2320232a.svg?style=for-the-badge&logo=react&logoColor=%2361DAFB)
+![JavaScript](https://img.shields.io/badge/javascript-%23F7DF1E.svg?style=for-the-badge&logo=javascript&logoColor=black)
+
+#### Backend
+![Node.js](https://img.shields.io/badge/node.js-%23339933.svg?style=for-the-badge&logo=nodedotjs&logoColor=white)
+![Express.js](https://img.shields.io/badge/express.js-%23404d59.svg?style=for-the-badge&logo=express&logoColor=%2361DAFB)
+
+#### DevOps & Cloud
+![Oracle Cloud](https://img.shields.io/badge/Oracle-F80000?style=for-the-badge&logo=oracle&logoColor=white)
+![Docker](https://img.shields.io/badge/docker-%230db7ed.svg?style=for-the-badge&logo=docker&logoColor=white)
+![NGINX](https://img.shields.io/badge/nginx-%23009639.svg?style=for-the-badge&logo=nginx&logoColor=white)
+![Portainer](https://img.shields.io/badge/Portainer-13346B?style=for-the-badge&logo=portainer&logoColor=white)
+
+#### Documentación y Testing
+![Swagger](https://img.shields.io/badge/-Swagger-%23C5FA29?style=for-the-badge&logo=swagger&logoColor=black)
+![Jest](https://img.shields.io/badge/-Jest-%23C21325?style=for-the-badge&logo=jest&logoColor=white)
 ---
 
 ## 📂 Estructura del Repositorio

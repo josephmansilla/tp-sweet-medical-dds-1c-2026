@@ -1,5 +1,7 @@
-# 🩺 Sweet Medical — Plataforma Integrada de Gestión de Turnos Médicos y Coberturas de Salud
+# Sweet Medical — Plataforma Integrada de Gestión de Turnos Médicos y Coberturas de Salud
 
+[![UTN FRBA](https://img.shields.io/badge/UTN-FRBA-005BBB.svg)](https://www.frba.utn.edu.ar/)
+[![Course Period](https://img.shields.io/badge/cursada-1C%202026-blue.svg)](#sobre-la-cursada)
 > **Trabajo Práctico Integrador — Cátedra de Desarrollo de Software (UTN - FRBA) | 1C 2026**
 
 ![React](https://img.shields.io/badge/react-%2320232a.svg?style=for-the-badge&logo=react&logoColor=%2361DAFB)
